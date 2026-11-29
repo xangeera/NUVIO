@@ -1749,9 +1749,11 @@ html[data-theme=dark] #hl{--hl-bad:#ff8a78}
 #study .sy-crit li.bad b{color:var(--sy-bad)}
 </style>
 <style id="nuvio-tabs-even">
-/* нижняя панель: 7 равных колонок; размер подписи (--tab-fs) подбирает скрипт NUVIO_TABS_FIT по реальному шрифту устройства */
-html:not(#_) .tabs{gap:0!important;padding:5px!important}
-html:not(#_) .tabs button{flex:1 1 0!important;min-width:0!important;padding:4px 1px!important;font-size:var(--tab-fs,max(8.5px,min(11px,calc((100vw - 26px) / 33))))!important;letter-spacing:-.015em!important;line-height:1.15!important;white-space:nowrap!important;overflow:visible!important;text-align:center!important}
+/* Five equal columns; fixed icon and label rows keep every tab on the same baseline. */
+html:not(#_) .tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:0!important;padding:5px!important}
+html:not(#_) .tabs button{display:grid!important;grid-template-rows:24px 14px;align-content:center;justify-items:center;gap:4px!important;flex:1 1 0!important;min-width:0!important;margin:0!important;padding:4px 1px!important;font-size:var(--tab-fs,11px)!important;letter-spacing:-.015em!important;line-height:14px!important;white-space:nowrap!important;overflow:visible!important;text-align:center!important}
+html:not(#_) .tabs button:before{grid-row:1;align-self:center;justify-self:center}
+html:not(#_) .tabs .glass{top:5px!important;bottom:5px!important}
 </style>
 <style id="nuvio-redesign">
 /* ===== NUVIO redesign 2026-11: фон темы (SVG от NUVIO_BG), стеклянные карточки, шапка с погодой, «Тело», экран цели.
@@ -2294,6 +2296,63 @@ html:not(#_) #nx .nx-phbtn{display:flex!important;align-items:center;justify-con
 @media(prefers-reduced-motion:reduce){#nx [role=button]:active{transform:none}#nx .nx-bar i{transition:none}}
 @media(prefers-reduced-transparency:reduce){html:not(#_) #nx :is(.nx-day,.nx-meals:not(.full) .nx-meal,.nx-mg,.nx-wat,.nx-rc,.nx-ai,.nx-fdw,.nx-wbig,.nx-kb,.nx-qa button){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--nv-base)!important}}
 </style>
+<style id="nuvio-medication-times">
+#hl .hl-med-details{align-items:flex-start}
+#hl .hl-med-details label{min-height:36px;line-height:18px;margin-bottom:6px}
+#hl .hl-med-add h3,#hl .hl-med-edit h3{margin:18px 0 10px;font-size:15px;line-height:1.3}
+#hl .hl-med-add h3 small{font-size:12px;font-weight:500;color:var(--hint)}
+#hl .hl-med-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+#hl .hl-med-times label{display:flex;flex-direction:column;gap:6px;margin:0;min-width:0;font-size:13px}
+#hl .hl-med-times input{width:100%!important;min-width:0!important;min-height:48px;font-size:16px!important;text-align:center!important;font-variant-numeric:tabular-nums}
+#hl .hl-med-item{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--nv-rim)}
+#hl .hl-med-item:last-of-type{padding-bottom:0;border-bottom:0}
+#hl .hl-med-doses{margin-top:10px}
+#hl .hl-med-doses button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;font-variant-numeric:tabular-nums}
+#hl .hl-med-doses .lu{width:16px;height:16px}
+#hl .hl-med-edit-btn{margin-top:8px;min-height:44px;font-size:13px!important}
+#hl .hl-med-edit .row>button{flex:1;min-width:0}
+</style>
+<style id="nuvio-shared-ui">
+:root{--nv-control-h:48px;--nv-control-r:14px;--nv-section-gap:20px;--nv-field-gap:8px;--nv-error:#b43838}
+html[data-theme=dark]{--nv-error:#ffb1aa}
+html:not(#_) :is(.sec,.pcard,.gx-card,.sy-card,.hm-card){--nv-form-line:var(--nv-rim);--nv-form-bg:var(--nv-panel)}
+html:not(#_) :is(.sec,.gx-card,.sy-card) :is(input:not([type]),input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],select,textarea){border-radius:var(--nv-control-r)!important;min-height:var(--nv-control-h);box-sizing:border-box;max-width:100%}
+html:not(#_) :is(.sec,.gx-card,.sy-card) :is(button.p,button.sy-btn){min-height:var(--nv-control-h);border-radius:var(--nv-control-r)!important}
+html:not(#_) :is(.hl-err,.sy-err,p[role=alert]){color:var(--nv-error)!important;font-size:14px;line-height:1.5}
+html:not(#_) button[aria-busy=true]{cursor:progress}
+html:not(#_) :is(.sec,.gx-card,.sy-card) :is(input,textarea,select):focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
+html:not(#_) :is(.sec,.gx-card,.sy-card,.hm-card) :is(button,input,select,textarea):disabled{opacity:.5;cursor:not-allowed}
+.nv-copy{color:var(--nv-secondary);font-size:14px;line-height:1.5;margin:8px 0 0}
+.nv-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.nv-actions>button,.nv-actions>.nv-file{flex:1;min-width:120px}
+html:not(#_) .nv-btn{min-height:var(--nv-control-h);border-radius:var(--nv-control-r)!important;padding:10px 14px!important;font-size:14px!important;font-weight:650!important;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+html:not(#_) .nv-btn.p{background:var(--nv-text)!important;color:var(--nv-base)!important}
+html:not(#_) .nv-btn .lu{width:18px;height:18px;flex:none}
+.nv-error{color:var(--nv-error)!important;font-size:14px;line-height:1.5;margin:12px 0 0}
+html:not(#_) .nv-file{margin:0!important;padding:10px 14px!important;box-sizing:border-box;text-align:center;color:var(--nv-text)!important;position:relative;display:inline-flex!important;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--bg);font-size:14px;font-weight:650;cursor:pointer}
+.nv-file input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.nv-file:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+#nvSaveStatus{position:relative;z-index:41;padding:12px 14px;margin:12px 0;border:1px solid var(--nv-rim);border-radius:16px;background:var(--nv-base);color:var(--nv-text);font-size:14px;line-height:1.4}
+#nvSaveStatus[hidden]{display:none}#nvSaveStatus button{min-height:44px;margin-top:8px;font-size:13px!important}#nvSaveStatus p{margin:0}
+#nvDataCard h2{display:flex;align-items:center;gap:9px}#nvDataCard h2 .lu{width:22px;height:22px}
+#nvDataCard .nv-preview{margin-top:14px;padding-top:14px;border-top:1px solid var(--nv-rim)}
+#home .hm-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0}
+#home .hm-heading h2{margin:0;font-size:26px;letter-spacing:-.025em}#home .hm-heading button{min-height:44px;padding:8px 12px!important;font-size:13px!important}
+#home .hm-welcome{margin-bottom:18px;padding:20px}#home .hm-welcome h2{font-size:22px;margin:0}#home .hm-welcome .nv-copy{margin-bottom:16px}
+#home .hm-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html:not(#_) #home .hm-choice{min-height:92px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;text-align:left;padding:14px!important;border-radius:16px!important;border:1px solid var(--nv-rim)!important;background:var(--nv-panel)!important;color:var(--nv-text)!important}
+#home .hm-choice .lu{width:22px;height:22px;color:var(--accent)}#home .hm-choice small{font-size:12px;color:var(--nv-secondary);font-weight:500}
+#home .hm-skip{width:100%;margin-top:10px;min-height:44px;background:none!important;font-size:13px!important}
+#home .hm-next{padding:18px;margin-bottom:16px}#home .hm-next h3{margin:0;font-size:18px}#home .hm-next .nv-btn{margin-top:12px}
+#home .hm-agenda{margin:0 0 18px}#home .hm-agenda-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#home .hm-agenda-head h3{font-size:18px;margin:0}#home .hm-agenda-head small{font-size:12px;color:var(--nv-secondary)}
+html:not(#_) #home .hm-agenda-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:68px;text-align:left;padding:12px 14px!important;background:var(--nv-panel)!important;border:1px solid var(--nv-rim)!important;border-radius:16px!important;margin-top:8px;color:var(--nv-text)!important}
+#home .hm-agenda-row time{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}#home .hm-agenda-row b{display:block;font-size:14px;line-height:1.3;overflow-wrap:anywhere}#home .hm-agenda-row small{display:block;font-size:12px;font-weight:500;color:var(--nv-secondary);margin-top:4px}
+#home .hm-agenda-day time{font-size:12px;font-weight:600}
+#home .hm-agenda-row .lu{width:19px;height:19px;color:var(--nv-secondary)}#home .hm-agenda-empty{padding:16px;border:1px solid var(--nv-rim);border-radius:16px}
+#home .hm-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px}
+html:not(#_) #home .hm-quick button{min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 4px!important;font-size:12px!important;border-radius:14px!important;background:var(--nv-panel)!important;border:1px solid var(--nv-rim)!important;color:var(--nv-text)!important}
+#home .hm-quick .lu{width:20px;height:20px}
+@media(prefers-reduced-motion:reduce){.nv-btn,.hm-choice{transition:none!important}}
+</style>
 </head><body><div id="nvBg" aria-hidden="true"><i></i></div>
 <div id="splash"><div class="splash-core"><div class="splash-emblem"><svg class="splash-orbits" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><defs><linearGradient id="soG1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--so-b);stop-opacity:.95"/><stop offset=".55" style="stop-color:var(--so-a);stop-opacity:.5"/><stop offset="1" style="stop-color:var(--so-b);stop-opacity:.12"/></linearGradient><linearGradient id="soG2" x1="1" y1="0" x2="0" y2="0"><stop offset="0" style="stop-color:var(--so-a);stop-opacity:.9"/><stop offset=".5" style="stop-color:var(--so-b);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--so-a);stop-opacity:.1"/></linearGradient></defs><g class="so-spin"><g class="so-g1" transform="rotate(-24 200 200)"><path id="soP1" class="so-p" pathLength="1" stroke="url(#soG1)" d="M20 200a180 66 0 1 0 360 0a180 66 0 1 0-360 0"/><g><circle class="so-halo" r="7"/><circle class="so-dot" r="2.6"/><animateMotion dur="9s" repeatCount="indefinite"><mpath xlink:href="#soP1"/></animateMotion></g></g><g class="so-g2" transform="rotate(24 200 200)"><path id="soP2" class="so-p" pathLength="1" stroke="url(#soG2)" d="M20 200a180 66 0 1 0 360 0a180 66 0 1 0-360 0"/><g><circle class="so-halo" r="7"/><circle class="so-dot" r="2.4"/><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0.5;1;0;0.5" keyTimes="0;0.5;0.5;1" calcMode="linear"><mpath xlink:href="#soP2"/></animateMotion></g></g><g class="so-g3" transform="rotate(-3 200 200)"><path id="soP3" class="so-p" pathLength="1" stroke="url(#soG1)" d="M40 200a160 36 0 1 0 320 0a160 36 0 1 0-320 0"/><g><circle class="so-halo" r="6"/><circle class="so-dot" r="2.2"/><animateMotion dur="7.5s" repeatCount="indefinite" keyPoints="0.25;1;0;0.25" keyTimes="0;0.75;0.75;1" calcMode="linear"><mpath xlink:href="#soP3"/></animateMotion></g></g></g></svg><div class="splash-symbol" aria-hidden="true"><span></span><span></span><span></span></div></div><div class="mark" id="mark" aria-label="nuvio"></div><div class="splash-caption">YOUR DAY, IN SYNC</div></div><div class="splash-bottom"><div class="splash-progress" role="progressbar" aria-label="Загрузка"><i></i></div><div id="langs"></div></div></div>
 <header class="nv-appbar"><h1 class="nv-date" id="nvDate"></h1><button type="button" id="nvWx" class="nv-wx lg" aria-label="Погода"><svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg><b>—</b></button><button id="profileOpen" class="nv-profile-open" type="button" aria-label="Профиль"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.7-3.5 3.1-5.3 7.2-5.3s6.5 1.8 7.2 5.3"/></svg></button></header><nav class="tabs"><i class="glass" id="glass"><b></b></i><button class="on" data-t="home" data-i="thome"></button><button data-t="body" data-i="tbody"></button><button data-t="g" data-i="tg"></button><button data-t="pl" data-i="tpl">План</button><button data-t="study" data-i="tsy"></button></nav>
@@ -2316,20 +2375,46 @@ const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?nul
 
 /* ---- хранилище: облако Телеграма (на аккаунт), иначе localStorage ---- */
 const cs=tg?.CloudStorage&&tg.isVersionAtLeast?.('6.9')?tg.CloudStorage:null;
-const st={
- get:k=>new Promise(r=>{if(cs)cs.getItem(k,(e,v)=>r(e||!v?null:v));else{try{r(localStorage.getItem(k))}catch{r(null)}}}),
- set:(k,v)=>new Promise(r=>{if(cs)cs.setItem(k,v,()=>r());else{try{localStorage.setItem(k,v)}catch{}r()}}),
- del:k=>new Promise(r=>{if(cs)cs.removeItem(k,()=>r());else{try{localStorage.removeItem(k)}catch{}r()}})
-};
-const jget=async(k,d)=>{try{return JSON.parse(await st.get(k))??d}catch{return d}};
+// Acknowledged writes, account-scoped local mirror and a durable retry queue.
+const st=(()=>{
+ const cache=new Map(),pending=new Map(),running=new Map(),seen=new Set(),blocked=new Set(),offline=new Set(),invalid=new Set(),rev=new Map();
+ const uid=tg?.initDataUnsafe?.user?.id,prefix=cs?(uid?'nvcs:'+uid+':':null):'nvls:';let lastState='',flushing=null;
+ const owned=k=>/^(?:lang|blang|theme|palette|liquid_glass|place|wardrobe|gi|aw|fs_on|nv_start|body_sub|nuvio_calendar_events|nuvio_mood_entries|(?:g_|fit_|fw_|fh_|fd_|h_|h2_|sy_|mood_|plev_|pl_|dg_|nx_|wtr|fhi|fpr|ftot|fwi|fds)[A-Za-z0-9_.-]*)$/.test(k);
+ const emit=()=>{const x=status(),key=JSON.stringify(x);if(key!==lastState){lastState=key;document.dispatchEvent(new CustomEvent('nuvio-storage',{detail:x}))}};
+ function status(){return{pending:pending.size,failed:[...pending.values()].filter(x=>x.failed).length,volatile:[...pending.values()].some(x=>!x.durable),blocked:blocked.size,offline:offline.size,invalid:invalid.size}}
+ function mirror(k,e){if(!prefix)return false;try{if(!cs&&!e.p)localStorage.removeItem(prefix+k);else localStorage.setItem(prefix+k,JSON.stringify({v:e.v,p:!!e.p}));return true}catch{if(!e.p||!cs||!prefix)return false;for(const[old,c]of cache){if(old===k||c.p)continue;try{localStorage.removeItem(prefix+old);localStorage.setItem(prefix+k,JSON.stringify({v:e.v,p:true}));return true}catch{}}return false}}
+ if(prefix)try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key.startsWith(prefix))continue;const k=key.slice(prefix.length),e=JSON.parse(localStorage.getItem(key));if(!owned(k)||!e||!(e.v===null||typeof e.v==='string'))continue;cache.set(k,e);seen.add(k);if(e.p){e.durable=true;e.failed=true;pending.set(k,e)}}}catch{}
+ function remote(method,k,v){if(!cs)return new Promise((resolve,reject)=>{try{resolve(method==='getItem'?localStorage.getItem(k):method==='setItem'?localStorage.setItem(k,v):localStorage.removeItem(k))}catch(e){reject(e)}});
+  return new Promise((resolve,reject)=>{const version=rev.get(k)||0;let timedOut=false;const timer=setTimeout(()=>{timedOut=true;reject(new Error('storage timeout'))},5000),cb=(e,value)=>{clearTimeout(timer);if(timedOut&&method!=='getItem'&&(rev.get(k)||0)!==version&&cache.has(k)){if(stage(k,cache.get(k).v))setTimeout(()=>write(k),0)}e?reject(new Error(String(e))):resolve(value)};try{method==='setItem'?cs[method](k,v,cb):cs[method](k,cb)}catch(e){clearTimeout(timer);reject(e)}})}
+ async function get(k){seen.add(k);if(pending.has(k))return pending.get(k).v;const version=rev.get(k)||0;
+  try{const value=await remote('getItem',k),v=value==null||value===''?null:String(value);if((rev.get(k)||0)!==version)return cache.get(k)?.v??null;const e={v,p:false};cache.set(k,e);mirror(k,e);offline.delete(k);emit();return v}
+  catch(error){if(cache.has(k)){offline.add(k);emit();return cache.get(k).v}blocked.add(k);emit();const e=new Error('NUVIO storage read failed');e.nuvioStorage=true;throw e}}
+ async function write(k){if(running.has(k))return running.get(k);const task=(async()=>{while(pending.has(k)){
+   const job=pending.get(k);try{await remote(job.v===null?'removeItem':'setItem',k,job.v)}catch{job.failed=true;emit();return false}
+   if(pending.get(k)===job){pending.delete(k);job.p=false;cache.set(k,job);mirror(k,job)}offline.delete(k);emit()}
+  return true})();running.set(k,task);try{return await task}finally{running.delete(k)}}
+ function stage(k,v){seen.add(k);if(blocked.size){emit();return false}if(typeof v==='string'&&v.length>4096){invalid.add(k);emit();return false}invalid.delete(k);
+  const e={v,p:true,durable:false,failed:!!pending.get(k)?.failed};rev.set(k,(rev.get(k)||0)+1);cache.set(k,e);pending.set(k,e);e.durable=mirror(k,e);emit();document.dispatchEvent(new CustomEvent('nuvio-data',{detail:{key:k}}));return true}
+ async function set(k,v){return stage(k,String(v))?write(k):false}
+ async function del(k){return stage(k,null)?write(k):false}
+ async function flush(){if(flushing)return flushing;flushing=(async()=>{const keys=[...pending.keys()];let i=0;await Promise.all(Array.from({length:Math.min(4,keys.length)},async()=>{while(i<keys.length)await write(keys[i++])}));for(const k of [...offline])try{await get(k)}catch{}emit();return status()})();try{return await flushing}finally{flushing=null}}
+ async function keys(){const out=new Set([...seen,...cache.keys(),...pending.keys()]);if(cs){if(typeof cs.getKeys!=='function')throw Error('Cloud key list unavailable');const ks=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Cloud key list timeout')),5000);cs.getKeys((e,v)=>{clearTimeout(timer);e?reject(Error(String(e))):resolve(v)})});ks.forEach(k=>out.add(k))}else for(let i=0;i<localStorage.length;i++)out.add(localStorage.key(i));return [...out].filter(k=>owned(k)&&!['body_sub','sy_run','sy_sol','pl_tr_ru','dg_sent','dg_at'].includes(k)&&!k.startsWith('pl_hol_'))}
+ async function snapshot(){const storage=Object.create(null),ks=await keys();let i=0;await Promise.all(Array.from({length:Math.min(4,ks.length)},async()=>{while(i<ks.length){const k=ks[i++],v=await get(k);if(v!==null)storage[k]=v}}));const device=Object.create(null);for(const k of ['body_sub','sy_run','sy_sol']){const v=localStorage.getItem(k);if(v!==null)device[k]=v}return{app:'NUVIO',version:1,createdAt:new Date().toISOString(),storage,device}}
+ function validateBackup(o){if(!o||o.app!=='NUVIO'||o.version!==1||!o.storage||Array.isArray(o.storage)||typeof o.storage!=='object')throw Error('backup');const entries=Object.entries(o.storage);if(entries.length>1100||entries.some(([k,v])=>!owned(k)||typeof v!=='string'||v.length>4096))throw Error('backup');const device=o.device||{};if(typeof device!=='object'||Array.isArray(device)||Object.entries(device).some(([k,v])=>!['body_sub','sy_run','sy_sol'].includes(k)||typeof v!=='string'||v.length>1000000))throw Error('backup');return{entries,device}}
+ async function restore(o){const {entries,device}=validateBackup(o);if(blocked.size)throw Error('storage');for(const[k,v]of entries)if(!stage(k,v))throw Error('storage');await flush();for(const[k,v]of Object.entries(device))localStorage.setItem(k,v);return status()}
+ setTimeout(()=>{if(pending.size)flush()},2000);addEventListener('online',()=>flush());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')flush()});setInterval(()=>{if(pending.size&&navigator.onLine!==false)flush()},30000);
+ addEventListener('unhandledrejection',e=>{if(e.reason?.nuvioStorage)e.preventDefault()});
+ window.nuvioStorage={get,set,del,flush,status,snapshot,validateBackup,restore};return window.nuvioStorage;
+})();
+const jget=async(k,d)=>{const raw=await st.get(k);try{return JSON.parse(raw)??d}catch{return d}};
 // one CloudStorage value holds 4096 chars: inside one value old notes go first, then the oldest items.
 // monthStore: long history = one key per month <pre>YYYY-MM + list of months <pre>idx. The old single key is moved once
-// and removed only after the months were written (st.set swallows write errors, so this uses its own checked write).
+// and removed only after every monthly value was acknowledged by the storage.
 const monthStore=(pre,old,when)=>{const idx=pre+'idx',saved=new Map(),known=new Set(),okM=m=>/^\d{4}-\d{2}$/.test(m),mon=x=>String(when(x)||'').slice(0,7),
- put=(k,v)=>new Promise(r=>{if(cs)cs.setItem(k,v,e=>r(!e));else{try{localStorage.setItem(k,v);r(true)}catch{r(false)}}}),
+ put=(k,v)=>st.set(k,v),
  save=async arr=>{const g=new Map();for(const x of arr){const m=mon(x);if(!okM(m))continue;if(!g.has(m))g.set(m,[]);g.get(m).push(x)}let good=true;
   for(const[m,list]of g){const v=JSON.stringify(fitCloud(list,when));if(saved.get(m)===v)continue;if(await put(pre+m,v)){saved.set(m,v);known.add(m)}else good=false}
-  for(const m of[...saved.keys()])if(!g.has(m)){await st.del(pre+m);saved.delete(m);known.delete(m)}
+  for(const m of[...saved.keys()])if(!g.has(m)){if(await st.del(pre+m)){saved.delete(m);known.delete(m)}else good=false}
   if(!await put(idx,JSON.stringify([...known].sort())))good=false;return good},
  load=async()=>{const ms=await jget(idx,null);
   if(Array.isArray(ms)){const parts=await Promise.all(ms.filter(okM).map(async m=>{known.add(m);let raw=await st.get(pre+m);if(raw==null)raw=await st.get(pre+m);
@@ -2345,6 +2430,7 @@ function nvToast(m){let el=document.getElementById('nvToast');if(!el){el=documen
   el.textContent=m;el.classList.add('on');clearTimeout(nvToast.t);nvToast.t=setTimeout(()=>el.classList.remove('on'),3200)}
 Object.assign(LUC,{"check":"<path d=\"M20 6 9 17l-5-5\"/>"});
 Object.assign(LUC,{"shirt":"<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z\"/>"});
+Object.assign(LUC,{"droplets":"<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z\"/><path d=\"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\"/>"});
 const ico=(n,c)=>'<svg class="lu'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(LUC[n]||'')+'</svg>';
 const fitCloud=(arr,when)=>{const big=()=>JSON.stringify(arr).length>3800,old=arr.slice().sort((a,b)=>String(when(a)).localeCompare(String(when(b))));for(const x of old){if(!big())break;if(x.note)x.note=''}for(const x of old){if(!big()||arr.length<2)break;arr.splice(arr.indexOf(x),1)}return arr};
 
@@ -3541,10 +3627,13 @@ HV.cyc=()=>{const C=HL.d.cyc,td=dkey(),starts=C.map(e=>e[0]).sort(),gaps=starts.
   <div class="row" style="margin-top:12px"><div><label>${bi('Начало','Start')}</label><input type="date" data-f="cs" value="${HL.f.cs??''}"></div><div><label>${bi('Конец (необязательно)','End (optional)')}</label><input type="date" data-f="ce" value="${HL.f.ce??''}"></div></div><button class="wide" data-a="cyadd" style="margin-top:8px">${bi('Добавить за прошлую дату','Add a past date')}</button></div>
   <p class="meta" style="margin-bottom:12px">${bi('Прогноз ориентировочный: это не метод контрацепции и не диагноз. При нерегулярных циклах, сильной боли или задержке обратитесь к врачу.','The estimate is approximate: it is not contraception or a diagnosis. For irregular cycles, severe pain or a delay, see a doctor.')}</p>`
   +histList('cyc',C.map((e,i)=>[i,fdy(e[0])+(e[1]?' – '+fdy(e[1]):''),'']).reverse().slice(0,8))};
+const hlMedTime=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:'';
+const hlMedFields=(prefix,n,times=[])=>`<div class="hl-med-times">${Array.from({length:n},(_,j)=>`<label for="${prefix+j}"><span>${bi('Приём','Dose')} ${j+1}</span><input id="${prefix+j}" type="time" data-f="${prefix+j}" value="${esc(hlMedTime(HL.f[prefix+j]??times[j]))}"></label>`).join('')}</div>`;
+const hlMedRead=(prefix,n)=>Array.from({length:n},(_,j)=>hlMedTime(HL.f[prefix+j]));
 HV.med=()=>{const M=HL.med,td=dkey(),ds=lastD(7);let exp=0,tk=0;ds.forEach(d=>M.list.forEach(m=>{exp+=m.per;tk+=Math.min(m.per,(M.log[d]||{})[m.id]||0)}));
-  return `${M.list.length?`<div class="sec mb"><h2>${bi('Сегодня','Today')}</h2>${M.list.map((m,i)=>{const got=(M.log[td]||{})[m.id]||0;return `<div style="margin-bottom:12px"><div class="kv"><span><b>${esc(m.n)}</b>${m.dose?`<br><small class="meta">${esc(m.dose)}</small>`:''}</span><button class="x2" data-a="mdel" data-i="${i}" aria-label="${bi('Удалить','Delete')}">✕</button></div><div class="chips2">${[...Array(m.per)].map((_,j)=>`<button class="${j<got?'on':''}" data-a="mtake" data-i="${i}" data-j="${j}">${j<got?'✓ ':''}${bi('Приём','Dose')} ${j+1}</button>`).join('')}</div></div>`}).join('')}${exp?`<p class="meta">${bi('Выполнение за 7 дней','7-day adherence')}: <b>${Math.round(tk/exp*100)}%</b></p>`:''}</div>`:''}
-  <div class="sec mb"><h2>${bi('Добавить лекарство','Add medication')}</h2><div class="row">${inp('mn',bi('Название','Name'),'','text',HL.f.mn??'')}${inp('md',bi('Дозировка (как назначил врач)','Dose (as prescribed)'),'','text',HL.f.md??'')}</div><label>${bi('Приёмов в день','Times per day')}</label>${chipRow('mp',[1,2,3,4].map(x=>[x,x]),HL.f.mp||1)}<button class="p wide" data-a="madd" style="margin-top:12px">${bi('Добавить','Add')}</button></div>
-  <p class="meta">${bi('Приложение отмечает приёмы, но пока не присылает напоминания. Дозировки и схему приёма назначает только врач.','The app tracks doses but doesn’t send reminders yet. Only your doctor decides doses and schedules.')}</p>`};
+  return `${M.list.length?`<div class="sec mb"><h2>${bi('Сегодня','Today')}</h2>${M.list.map((m,i)=>{const got=(M.log[td]||{})[m.id]||0,editing=HL.me===m.id;return `<div class="hl-med-item"><div class="kv"><span><b>${esc(m.n)}</b>${m.dose?`<br><small class="meta">${esc(m.dose)}</small>`:''}</span><button class="x2" data-a="mdel" data-i="${i}" aria-label="${bi('Удалить','Delete')}">✕</button></div><div class="chips2 hl-med-doses">${Array.from({length:m.per},(_,j)=>`<button type="button" class="${j<got?'on':''}" data-a="mtake" data-i="${i}" data-j="${j}" aria-pressed="${j<got}" aria-label="${esc(m.n+' · '+bi('Приём','Dose')+' '+(j+1)+(hlMedTime(m.times?.[j])?' · '+m.times[j]:''))}">${j<got?ico('check'):''}${hlMedTime(m.times?.[j])||bi('Приём','Dose')+' '+(j+1)}</button>`).join('')}</div>${editing?`<div class="hl-med-edit"><h3>${bi('Время приёма','Dose times')}</h3>${hlMedFields('me_time_',m.per,m.times)}<div class="row"><button class="p" data-a="msaveTimes">${bi('Сохранить','Save')}</button><button data-a="mcancelTimes">${bi('Отмена','Cancel')}</button></div></div>`:`<button class="hl-med-edit-btn" data-a="mtime" data-i="${i}">${(m.times||[]).some(hlMedTime)?bi('Изменить время','Edit times'):bi('Указать время','Set times')}</button>`}</div>`}).join('')}${exp?`<p class="meta">${bi('Выполнение за 7 дней','7-day adherence')}: <b>${Math.round(tk/exp*100)}%</b></p>`:''}</div>`:''}
+  <div class="sec mb hl-med-add"><h2>${bi('Добавить лекарство','Add medication')}</h2><div class="row hl-med-details"><div><label for="hlMedName">${bi('Название','Name')}</label><input id="hlMedName" data-f="mn" value="${esc(HL.f.mn??'')}" maxlength="40"></div><div><label for="hlMedDose">${bi('Дозировка (как назначил врач)','Dose (as prescribed)')}</label><input id="hlMedDose" data-f="md" value="${esc(HL.f.md??'')}" maxlength="40"></div></div><label>${bi('Приёмов в день','Times per day')}</label>${chipRow('mp',[1,2,3,4].map(x=>[x,x]),HL.f.mp||1)}<h3>${bi('Время приёма','Dose times')} <small>${bi('необязательно','optional')}</small></h3>${hlMedFields('m_time_',+(HL.f.mp||1))}<button class="p wide" data-a="madd">${bi('Добавить','Add')}</button></div>
+  <p class="meta">${bi('Время сохраняется в расписании внутри приложения. Дозировки и схему приёма назначает только врач.','Times are saved in your in-app schedule. Only your doctor decides doses and schedules.')}</p>`};
 HV.oth=()=>{const O=HL.d.oth,ms=HL.cfg.om,sel=ms.find(m=>m.id===HL.f.om)||ms[0],ds=lastD(14),vs=sel?ds.map(d=>{const a=O.filter(e=>e[1]===sel.id&&dkey(new Date(e[0]*1000))===d).map(e=>e[2]);return a.length?hfmt1(avg(a)):0}):[];
   return `${sel?`<div class="sec mb"><h2>${bi('Метрики','Metrics')}</h2>${chipRow('om',ms.map(m=>[m.id,esc(m.n)]),sel.id)}<div class="row" style="margin-top:10px">${inp('ov',`${esc(sel.n)}${sel.u?', '+esc(sel.u):''}`)}</div><button class="p wide" data-a="osave" data-m="${sel.id}" style="margin-top:12px">${bi('Добавить значение','Add value')}</button><div style="margin-top:12px">${hbars(ds,vs,0,hfmt1)}</div><button class="x2" data-a="odelm" data-m="${sel.id}" style="margin-top:8px">${bi('Удалить метрику','Delete metric')}</button></div>`:''}
   <div class="sec mb"><h2>${bi('Новая метрика','New metric')}</h2><div class="row">${inp('on',bi('Название','Name'),'','text',HL.f.on??'')}${inp('ou',bi('Единица','Unit'),'','text',HL.f.ou??'')}</div><button class="p wide" data-a="oadd" style="margin-top:12px">${bi('Создать','Create')}</button></div>`
@@ -3620,9 +3709,12 @@ const ha={
   async cystart(){const td=dkey(),C=HL.d.cyc;if(!C.find(e=>e[0]===td)){C.push([td,'']);C.sort((x,y)=>x[0]<y[0]?-1:1)}await hsave('cyc');renderHl()},
   async cyend(){const C=HL.d.cyc,l=C[C.length-1];if(l&&!l[1]){l[1]=dkey();await hsave('cyc')}renderHl()},
   async cyadd(){const s=HL.f.cs,e=HL.f.ce||'';if(!s||(e&&e<s))return;const C=HL.d.cyc;if(!C.find(x=>x[0]===s))C.push([s,e]);C.sort((x,y)=>x[0]<y[0]?-1:1);await hsave('cyc');HL.f={};renderHl()},
-  async madd(){const n=(HL.f.mn||'').trim().slice(0,40);if(!n||HL.med.list.length>=12)return;HL.med.list.push({id:Date.now().toString(36),n,dose:(HL.f.md||'').trim().slice(0,40),per:+(HL.f.mp||1)});await hmedSave();HL.f={};renderHl()},
+  async madd(){const n=(HL.f.mn||'').trim().slice(0,40);if(!n||HL.med.list.length>=12)return;const per=+(HL.f.mp||1);HL.med.list.push({id:Date.now().toString(36),n,dose:(HL.f.md||'').trim().slice(0,40),per,times:hlMedRead('m_time_',per)});await hmedSave();HL.f={};renderHl()},
   async mtake(d){const m=HL.med.list[+d.i],td=dkey(),l=HL.med.log[td]||(HL.med.log[td]={}),got=l[m.id]||0,j=+d.j;l[m.id]=j<got?j:j+1;await hmedSave();renderHl()},
-  async mdel(d){if(!await ask(bi('Удалить лекарство?','Delete this medication?')))return;HL.med.list.splice(+d.i,1);await hmedSave();renderHl()},
+  async mdel(d){if(!await ask(bi('Удалить лекарство?','Delete this medication?')))return;const m=HL.med.list.splice(+d.i,1)[0];if(m&&HL.me===m.id)HL.me=null;await hmedSave();renderHl()},
+  mtime(d){const m=HL.med.list[+d.i];if(!m)return;HL.me=m.id;for(let j=0;j<m.per;j++)HL.f['me_time_'+j]=hlMedTime(m.times?.[j]);renderHl()},
+  async msaveTimes(){const m=HL.med.list.find(x=>x.id===HL.me);if(!m)return;m.times=hlMedRead('me_time_',m.per);await hmedSave();HL.me=null;renderHl()},
+  mcancelTimes(){HL.me=null;renderHl()},
   async oadd(){const n=(HL.f.on||'').trim().slice(0,30);if(!n||HL.cfg.om.length>=8)return;const id=Date.now().toString(36);HL.cfg.om.push({id,n,u:(HL.f.ou||'').trim().slice(0,12)});await hcfg();HL.f={om:id};renderHl()},
   async osave(d){const v=num(HL.f.ov);if(v==null)return;HL.d.oth.push([nowS(),d.m,v]);await hsave('oth');HL.f={om:d.m};renderHl()},
   async odelm(d){if(!await ask(bi('Удалить метрику и её значения?','Delete this metric and its values?')))return;HL.cfg.om=HL.cfg.om.filter(m=>m.id!==d.m);HL.d.oth=HL.d.oth.filter(e=>e[1]!==d.m);await hcfg();await hsave('oth');HL.f={};renderHl()},
@@ -3719,7 +3811,7 @@ const CITY=`<svg class="city-art" viewBox="0 0 400 130" preserveAspectRatio="xMi
 <rect x="366" y="72" width="34" height="58" fill="#1c1c1c"/><rect x="366" y="72" width="34" height="58" fill="url(#sd)"/></svg>`;
 /* ---- анимация погоды в карточке ---- */
 /* Weather visuals are static; no canvas animation is started. */
-const moveGlass=(b,instant)=>{const g=$('glass');if(!g||!b)return;g.classList.toggle('nt',!!instant);g.style.width=b.offsetWidth+'px';g.style.transform=`translateX(${b.offsetLeft}px)`;
+const moveGlass=(b,instant)=>{const g=$('glass');if(!g||!b)return;const r=b.getBoundingClientRect(),nav=b.parentElement;g.classList.toggle('nt',!!instant);g.style.width=r.width+'px';g.style.transform=`translateX(${r.left-nav.getBoundingClientRect().left-nav.clientLeft}px)`;
   if(!instant){g.classList.remove('go');void g.offsetWidth;g.classList.add('go')}};
 document.addEventListener('pointerdown',e=>{if(e.target.closest('button:not([data-t]),.gcard')){try{tg?.HapticFeedback?.impactOccurred?.('light')}catch{}}});
 addEventListener('resize',()=>moveGlass(document.querySelector('.tabs .on'),true));
@@ -4368,7 +4460,7 @@ async function init(){
   const ids=await jget('gi',[]);goals=(await Promise.all(ids.map(i=>jget('g_'+i,null)))).filter(Boolean).map(migrate);renderGoals();loadCtx(true).then(()=>{if(!adding)renderGoals()});renderProfile();loadFit();loadNx();loadHl();api('/hello',{}).catch(()=>{});
   const p=await jget('place',null);p?load(p.lat,p.lon,p.name):locate();
 }
-function setLang(l){lang=l;st.set('lang',l);renderDayGreeting();applyStatic();const nt=$('nvTitle'),pb=$('profileOpen');if(nt)nt.textContent=activeTab==='p'?t('tp'):'nuvio';if(pb)pb.setAttribute('aria-label',activeTab==='p'?(lang==='en'?'Back':'Назад'):t('tp'));renderWardrobe();renderGoals();renderProfile();renderFit();renderNx();renderHl();renderMood();if(activeTab==='study')renderStudy();if(lastWeather)render(lastWeather.d,lastWeather.name)}
+function setLang(l){lang=l;st.set('lang',l);renderDayGreeting();applyStatic();const nt=$('nvTitle'),pb=$('profileOpen');if(nt)nt.textContent=activeTab==='p'?t('tp'):'nuvio';if(pb)pb.setAttribute('aria-label',activeTab==='p'?(lang==='en'?'Back':'Назад'):t('tp'));renderWardrobe();renderGoals();renderProfile();renderFit();renderNx();renderHl();renderMood();if(activeTab==='study')renderStudy();if(lastWeather)render(lastWeather.d,lastWeather.name);document.dispatchEvent(new Event('nuvio-language'))}
 (async()=>{
   $('mark').innerHTML=[...'nuvio'].map((c,i)=>`<span style="animation-delay:${(.42+i*.055).toFixed(3)}s">${c}</span>`).join('');
   const q0=new URLSearchParams(location.search).get('lang'),qp=(q0==='ru'||q0==='en')?q0:null,sv=await st.get('lang'),seen=await st.get('blang'),th=await st.get('theme'),pal=await st.get('palette'),lg=await st.get('liquid_glass');
@@ -5679,6 +5771,7 @@ let tip=null;const showTip=e=>{const t=e.target.closest?.('#study [data-tip]');i
 
 Object.assign(L.ru,{tsy:'Учёба'});Object.assign(L.en,{tsy:'Study'});{const tb=document.querySelector('.tabs button[data-t="study"]');if(tb)tb.textContent=t('tsy')}
 window.renderStudy=renderStudy;
+window.nuvioStudyTask=async id=>{await renderStudy();if(D.plan.some(x=>x.id===id))A.pedit({dataset:{id}})};
 })();
 </script>
 <style id="nuvio-digest">
@@ -5786,7 +5879,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(quiet,8000);  // после загрузки целей, гардероба и плана
 })();
 </script>
-<script>/* NUVIO_TABS_FIT: one label size for all 7 tabs, so the longest label (Здоровье / Nutrition) fits its column with
+<script>/* NUVIO_TABS_FIT: one label size for all 5 tabs, so the longest label (Здоровье / Nutrition) fits its column with
    the device's real font: SF on iPhone is wider than the fonts the CSS fallback was tuned on. 2px free space on each side. */
 (function(){const nav=document.querySelector('.tabs');if(!nav)return;let raf=0;
 function fit(){raf=0;const bs=[...nav.querySelectorAll('button[data-t]')];if(!bs.length||!bs[0].clientWidth)return;
@@ -5841,6 +5934,29 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
 (function(){
 const tx=(en,ru)=>lang==='en'?en:ru,H=()=>document.getElementById('home');let seq=0;
 const nfmt=v=>Math.round(v).toLocaleString(loc());
+let startOpen=false,homeRefresh=0;
+const STARTS=[['goals','target','Goals','Цели','Take a small step every day','Двигаться маленькими шагами'],['body','heart-pulse','Wellbeing','Самочувствие','Health, food and workouts','Здоровье, питание и тренировки'],['study','graduation-cap','Study','Учёба','Prepare and learn regularly','Готовиться и учиться регулярно'],['plan','calendar-range','My day','Мой день','Keep plans in one place','Держать дела под рукой']];
+async function homeData(){const [start,meds,study,subjects,food,plan,moods]=await Promise.all([jget('nv_start',null),jget('h_med',{list:[],log:{}}),jget('sy_prof',{}),jget('sy_subj',[]),jget('fds',{}),jget('sy_p_'+iso(Date.now()).slice(0,7),[]),jget('mood_idx',[])]);const events=window.nuvioPlanEvents?await window.nuvioPlanEvents():[];
+ const experienced=goals.length||F.prof||(meds.list||[]).length||events.length||(study.exams||[]).length||subjects.length||Object.keys(food).length||moods.length;
+ return{start,meds,study,subjects,events,plan:Array.isArray(plan)?plan:[],fresh:!experienced}}
+function welcome(d){if(!startOpen&&(!d.fresh||d.start?.done))return'';return'<section class="hm-card hm-welcome"><h2>'+tx('What matters to you now?','Что сейчас важнее?')+'</h2><p class="nv-copy">'+tx('Choose a focus. We’ll suggest one first step. You can change it any time.','Выберите фокус — подскажем первый шаг. Его можно поменять в любой момент.')+'</p><div class="hm-choices">'+STARTS.map(([id,ic,en,ru,den,dru])=>'<button type="button" class="hm-choice" data-h="choose" data-focus="'+id+'">'+ico(ic)+'<b>'+tx(en,ru)+'</b><small>'+tx(den,dru)+'</small></button>').join('')+'</div><button type="button" class="hm-skip" data-h="skip">'+tx('Explore on my own','Разберусь самостоятельно')+'</button></section>'}
+function firstStep(d){if(startOpen||!d.start?.focus)return'';const f=d.start.focus;let title='',desc='',action='',label='';
+ if(f==='goals'&&!goals.length){title=tx('What would you like to achieve?','Чего хотите достичь?');desc=tx('Start with one goal. Add progress whenever it suits you.','Начните с одной цели. Добавляйте прогресс в удобном темпе.');action='newgoal';label=tx('Create a goal','Создать цель')}
+ if(f==='body'&&!F.prof){title=tx('Make it personal','Настроим под вас');desc=tx('A short fitness profile helps set up workouts and nutrition.','Короткая анкета поможет настроить тренировки и питание.');action='fit';label=tx('Fill in profile','Заполнить анкету')}
+ if(f==='study'&&!d.subjects.length&&!(d.study.exams||[]).length){title=tx('What are you studying for?','К чему готовитесь?');desc=tx('Choose an exam or add a subject. Your preparation will appear here.','Выберите экзамен или добавьте предмет. Подготовка появится на Главной.');action='study';label=tx('Set up study','Настроить учёбу')}
+ if(f==='plan'&&!d.events.length){title=tx('Make room for your first plan','Добавим первое дело');desc=tx('An event and its time will appear in Today.','Событие и его время появятся на экране «Сегодня».');action='planadd';label=tx('Add an event','Добавить событие')}
+ return title?'<section class="hm-card hm-next"><h3>'+title+'</h3><p class="nv-copy">'+desc+'</p><button type="button" class="nv-btn p" data-h="'+action+'">'+label+'</button></section>':''}
+function agenda(d){const day=iso(Date.now()),now=new Date(),minute=now.getHours()*60+now.getMinutes(),items=[],clock=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||'')?t:null,mins=t=>+t.slice(0,2)*60+(+t.slice(3));
+ for(const e of d.events.filter(e=>e.date===day)){const time=clock(e.time);if(time&&mins(time)<minute)continue;items.push({title:e.title,time,detail:tx('Plan','План'),a:'plan'})}
+ const log=d.meds.log?.[day]||{};for(const m of d.meds.list||[])for(let j=0;j<Math.max(1,Math.min(12,+m.per||1));j++){const time=clock(m.times?.[j]);if(!time||j<(log[m.id]||0))continue;items.push({title:m.n,time,detail:tx('Medication','Лекарство')+(m.dose?' · '+m.dose:''),a:'med',id:m.id,late:mins(time)<minute})}
+ for(const x of d.plan.filter(x=>x.d===day&&!x.done))items.push({title:x.t,time:clock(x.tm),detail:tx('Study','Учёба'),a:'studyTask',id:x.id});
+ const g=focusGoal(),step=g?.steps?.find(x=>!x.done&&x.d===day);if(step)items.push({title:step.text,time:null,detail:g.title,a:'goal',id:g.id});
+ items.sort((a,b)=>(!!a.late-!!b.late)||((a.time?mins(a.time):1500)-(b.time?mins(b.time):1500)));
+ const rows=items.slice(0,5).map(x=>'<button type="button" class="hm-agenda-row'+(!x.time?' hm-agenda-day':'')+'" data-h="'+x.a+'" data-id="'+esc(x.id||'')+'"><time>'+esc(x.time||tx('Today','Сегодня'))+'</time><span><b>'+esc(x.title||'')+'</b><small>'+esc(x.detail)+(x.late?' · '+tx('Time has passed','Время прошло'):'')+'</small></span>'+ico('chevron-right')+'</button>').join('');
+ return'<section class="hm-agenda"><div class="hm-agenda-head"><h3>'+tx('Coming up today','Ближайшее сегодня')+'</h3>'+(items.length>5?'<small>'+tx('First 5 of ','Первые 5 из ')+items.length+'</small>':'')+'</div>'+(rows||'<div class="hm-agenda-empty"><b>'+tx('No upcoming plans yet','Ближайших дел пока нет')+'</b><p class="nv-copy">'+tx('Events, study tasks and medication times will appear here.','Здесь появятся события, учебные задачи и время приёма лекарств.')+'</p><button class="nv-btn" data-h="planadd">'+tx('Add an event','Добавить событие')+'</button></div>')+'</section>'}
+function quickActions(){return'<div class="hm-quick" role="group" aria-label="'+tx('Quick entry','Быстрая запись')+'">'+[['foodadd','utensils','Food','Еда'],['water','droplets','Water','Вода'],['sleep','moon','Sleep','Сон']].map(([a,ic,en,ru])=>'<button type="button" data-h="'+a+'">'+ico(ic)+'<span>'+tx(en,ru)+'</span></button>').join('')+'</div>'}
+window.nuvioStart=async()=>{startOpen=true;await renderHome();scrollTo(0,0);H()?.querySelector('.hm-choice')?.focus({preventScroll:true})};
+
 const todayN=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const dateTitle=()=>{const s=new Date().toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'});return s.charAt(0).toUpperCase()+s.slice(1)};
 function setDate(){const el=document.getElementById('nvDate');if(!el)return;const d=new Date(),wd=d.toLocaleDateString(loc(),{weekday:'long'}),dm_=d.toLocaleDateString(loc(),{day:'numeric',month:'long'});el.innerHTML='<small>'+esc(wd.charAt(0).toUpperCase()+wd.slice(1))+'</small><span>'+esc(dm_)+'</span>';el.setAttribute('aria-label',dateTitle())}
@@ -5902,13 +6018,19 @@ async function streakCard(){const s=await streak(),next=BADGES.find(b=>b>s.cur);
     '<div class="hm-badges">'+BADGES.slice(0,6).map(b=>'<span class="'+(s.got.includes(b)?'got':'')+'" title="'+b+'">'+ico('award')+'<b>'+b+'</b></span>').join('')+'</div>'+
     '<p class="hm-sub2">'+esc(hint)+'</p></section>'}
 async function renderHome(){const el=H();setDate();if(!el||el.hidden)return;const my=++seq;
-  const html=goalCard()+'<div class="hm-grid">'+(await foodTile())+fitTile()+'</div>'+(await streakCard())+(await moodCard())+'<h3 class="hm-h">'+tx('Plan & study','План и учёба')+'</h3><div class="hm-list">'+(await listRows())+'</div>';
-  if(my===seq)el.innerHTML=html}
+ try{const d=await homeData();const html='<div class="hm-heading"><h2>'+tx('Today','Сегодня')+'</h2><button type="button" data-h="start">'+tx('My focus','Мой фокус')+'</button></div>'+welcome(d)+firstStep(d)+agenda(d)+quickActions()+goalCard()+'<div class="hm-grid">'+(await foodTile())+fitTile()+'</div>'+(await streakCard())+(await moodCard())+'<h3 class="hm-h">'+tx('Plan & study','План и учёба')+'</h3><div class="hm-list">'+(await listRows())+'</div>';
+ if(my===seq)el.innerHTML=html}catch{if(my===seq&&!el.children.length)el.innerHTML='<p class="nv-error">'+tx('Could not load Today. Check the connection and reload.','Не удалось загрузить «Сегодня». Проверьте связь и повторите загрузку.')+'</p>'}}
 window.renderHome=renderHome;
 function openGoal(id,focusLog){showTab('g');requestAnimationFrame(()=>{const b=[...document.querySelectorAll('#g [data-a="open"]')].find(x=>x.dataset.id===id);if(b)b.click();
   if(focusLog)setTimeout(()=>{const f=document.getElementById('gxval')||document.getElementById('gxnote');if(f){f.scrollIntoView({block:'center'});f.focus()}},80)})}
 document.addEventListener('click',async e=>{const b=e.target.closest('#home [data-h]');if(!b)return;e.stopPropagation();const a=b.dataset.h;
   try{tg?.HapticFeedback?.selectionChanged?.()}catch{}
+  if(a==='start')return window.nuvioStart();
+  if(a==='choose'||a==='skip'){const focus=a==='choose'&&STARTS.some(x=>x[0]===b.dataset.focus)?b.dataset.focus:null;await st.set('nv_start',JSON.stringify({done:true,focus}));if(st.status().blocked)return;startOpen=false;await renderHome();H()?.querySelector('.hm-next button,[data-h=start]')?.focus({preventScroll:true});return}
+  if(a==='planadd'){showTab('pl');requestAnimationFrame(()=>document.querySelector('#pl [data-pl="new"]')?.click());return}
+  if(a==='water'){showTab('nx');await na.go({v:'water'});return}
+  if(a==='sleep'||a==='med'){showTab('hl');if(!HL.loaded)await loadHl();ha.open({c:a==='sleep'?'sleep':'med'});if(a==='med'){const i=HL.med.list.findIndex(m=>m.id===b.dataset.id);requestAnimationFrame(()=>{const el=document.querySelector('#hl [data-a="mtake"][data-i="'+i+'"]');el?.scrollIntoView({block:'center'});el?.focus()})}return}
+  if(a==='studyTask'){showTab('study');await window.nuvioStudyTask?.(b.dataset.id);return}
   if(a==='goal')return openGoal(b.dataset.id,false);
   if(a==='log')return openGoal(b.dataset.id,true);
   if(a==='newgoal'){showTab('g');requestAnimationFrame(()=>document.querySelector('#g [data-a="add"]')?.click());return}
@@ -5920,7 +6042,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#home [dat
   if(a==='plan')return showTab('pl');
   if(a==='mood'&&window.nuvioMoodSet){await window.nuvioMoodSet(+b.dataset.v);renderHome()}
   if(a==='streak')return;});
-setDate();setInterval(setDate,60000);
+setDate();setInterval(()=>{setDate();renderHome()},60000);
+document.addEventListener('nuvio-data',()=>{clearTimeout(homeRefresh);homeRefresh=setTimeout(renderHome,150)});
+document.addEventListener('nuvio-language',renderHome);
 // данные разделов догружаются асинхронно — перерисовать, когда появятся
 [300,1500,4000].forEach(ms=>setTimeout(renderHome,ms));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderHome()});
@@ -5952,6 +6076,28 @@ const base=renderProfile;renderProfile=function(){base.apply(this,arguments);dra
 document.addEventListener('click',async e=>{const b=e.target.closest('#tgxCard [data-tgx]');if(!b)return;const a=b.dataset.tgx;
   if(a==='fs1'||a==='fs0'){fsOn=a==='fs1';await st.set(FS,fsOn?'1':'0');fsSet(fsOn);draw()}
   if(a==='home'){try{tg.addToHomeScreen()}catch{}}});
+})();
+</script>
+<script>/* NUVIO_DATA: visible storage failures and user-controlled backup/restore. */
+(function(){
+ const tx=(en,ru)=>lang==='en'?en:ru;let preview=null,busy=false,message='',error=false,restored=false;
+ function storageBanner(){let el=document.getElementById('nvSaveStatus');if(!el){el=document.createElement('aside');el.id='nvSaveStatus';el.setAttribute('aria-live','polite');document.querySelector('.nv-appbar').insertAdjacentElement('afterend',el)}const x=st.status();el.hidden=!x.failed&&!x.blocked&&!x.offline&&!x.invalid;if(x.blocked){const splash=document.getElementById('splash');if(splash)splash.style.display='none'}if(el.hidden)return;
+  const text=x.blocked?tx('Some saved data could not be loaded. Editing is paused to protect your history. Reload when the connection returns.','Не удалось загрузить часть данных. Запись приостановлена, чтобы сохранить историю. Повторите загрузку при восстановлении связи.')
+   :x.invalid?tx('An entry is too large to save. Shorten it and try again.','Запись слишком большая для сохранения. Сократите её и попробуйте снова.')
+   :x.pending?(x.volatile?tx('Changes have not been saved. Keep the app open and retry.','Изменения пока не сохранены. Оставьте приложение открытым и повторите попытку.'):tx('Changes are saved on this device and waiting to sync.','Изменения сохранены на устройстве и ожидают отправки.'))
+   :tx('The cloud is unavailable. Showing the last copy saved on this device.','Облако недоступно. Показана последняя копия с этого устройства.');el.innerHTML='<p>'+text+'</p>'+(!x.invalid?'<button type="button" class="nv-btn" data-nvdata="retry">'+(x.blocked?tx('Reload data','Повторить загрузку'):tx('Retry sync','Повторить отправку'))+'</button>':'')}
+ function card(){return '<div class="sec" id="nvDataCard"><h2>'+tx('Your data','Ваши данные')+'</h2><p class="nv-copy">'+tx('Back up the app’s entries and settings. Bot reminders are stored separately.','Сохраните копию записей и настроек приложения. Напоминания в боте хранятся отдельно.')+'</p><div class="nv-actions"><button type="button" class="nv-btn p" data-nvdata="export" '+(busy?'disabled':'')+'>'+tx('Export data','Скачать копию')+'</button><label class="nv-file">'+tx('Choose backup','Выбрать копию')+'<input id="nvBackupFile" type="file" accept="application/json,.json" '+(busy?'disabled':'')+'></label></div>'+
+  (preview?'<div class="nv-preview"><p class="nv-copy">'+tx('Entries: ','Записей: ')+Object.keys(preview.storage).length+'. '+tx('Matching entries will be replaced. Other data stays as it is.','Совпадающие записи будут заменены. Остальные данные сохранятся.')+'</p><div class="nv-actions"><button class="nv-btn p" data-nvdata="restore" '+(busy?'disabled':'')+'>'+tx('Restore entries','Восстановить записи')+'</button><button class="nv-btn" data-nvdata="cancel" '+(busy?'disabled':'')+'>'+tx('Cancel','Отмена')+'</button></div></div>':'')+
+  (message?'<p role="status" class="'+(error?'nv-error':'nv-copy')+'">'+esc(message)+'</p>':'')+(restored?'<button class="nv-btn p" data-nvdata="reload" style="margin-top:12px">'+tx('Load restored data','Загрузить восстановленные данные')+'</button>':'')+'<button class="nv-btn" data-nvdata="start" style="margin-top:14px">'+tx('Choose my focus','Выбрать мой фокус')+'</button></div>'}
+ function draw(){const old=document.getElementById('nvDataCard');if(old)old.outerHTML=card();else document.getElementById('chan')?.insertAdjacentHTML('beforebegin',card());storageBanner()}
+ const base=renderProfile;renderProfile=function(){base.apply(this,arguments);draw()};
+ document.addEventListener('nuvio-storage',storageBanner);document.addEventListener('nuvio-language',draw);
+ document.addEventListener('change',async e=>{if(e.target.id!=='nvBackupFile')return;const f=e.target.files?.[0];if(!f)return;try{if(f.size>32000000)throw Error('size');const o=JSON.parse(await f.text());st.validateBackup(o);preview=o;message='';error=false}catch{preview=null;message=tx('This is not a supported NUVIO backup. Choose a JSON file exported by the app.','Это не подходящая копия NUVIO. Выберите JSON-файл, сохранённый приложением.');error=true}draw()});
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-nvdata]');if(!b||b.disabled)return;const a=b.dataset.nvdata;if(a==='reload'){if(!st.status().volatile)location.reload();return}if(a==='retry'){if(st.status().blocked)return location.reload();b.disabled=true;await st.flush();storageBanner();return}if(a==='start'){showTab('home');window.nuvioStart?.();return}if(a==='cancel'){preview=null;message='';draw();return}if(busy)return;busy=true;error=false;message=tx('Working…','Подождите…');draw();try{
+   if(a==='export'){const data=await st.snapshot();st.validateBackup(data);const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='nuvio-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);message=tx('Backup file is ready.','Файл с копией данных готов.')}
+   if(a==='restore'&&preview){const x=await st.restore(preview);preview=null;restored=!x.volatile;message=x.pending?tx('Entries are restored on this device. Sync is still pending.','Записи восстановлены на устройстве. Отправка в облако ещё ожидается.'):tx('Entries restored. Load them with the button below.','Записи восстановлены. Загрузите их кнопкой ниже.')}
+  }catch{error=true;message=tx('The operation could not finish. Your existing data was not cleared. Check the connection or choose another file.','Не удалось завершить операцию. Текущие данные не очищались. Проверьте связь или выберите другой файл.')}finally{busy=false;draw()}});
+ storageBanner();
 })();
 </script>
 </body></html>
