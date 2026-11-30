@@ -68,7 +68,7 @@ h2{font-size:15px;font-weight:700;margin:24px 0 10px}
 @keyframes up{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.mark span,#langs{animation-duration:.01s;animation-delay:0s}}
 button,.gcard{transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .15s,background-color .2s;-webkit-tap-highlight-color:transparent}
-button:active,.gcard:active{transform:scale(.93);filter:brightness(.9)}
+button:active,.gcard:active{scale:.93;filter:brightness(.9)}
 #w,#g{animation:fade .32s ease}@keyframes fade{from{opacity:0;transform:translateY(8px)}}
 .tabs{position:relative;isolation:isolate}.tabs button{position:relative;z-index:1}.tabs .on{background:none}
 .glass{position:absolute;top:4px;bottom:4px;left:0;width:0;z-index:0;transition:transform .55s cubic-bezier(.34,1.45,.5,1),width .55s cubic-bezier(.34,1.45,.5,1)}.glass.nt{transition:none}
@@ -115,7 +115,7 @@ html[data-theme=light]{--bg:#fff;--text:#14181c;--hint:#6b7580;--panel:#f1f3f5}
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.sgrid>div{background:var(--panel);border-radius:16px;padding:12px 14px;min-width:0}.sgrid small{display:block;color:var(--hint);font-size:12px}.sgrid b{display:block;font-size:18px;margin-top:3px}
 .pbar{height:10px;border-radius:5px;background:var(--bg)}.pbar i{display:block;height:100%;border-radius:5px;background:var(--accent)}
 .cabbtn{position:relative;cursor:pointer;padding-right:44px}.cabbtn .chev{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:30px;color:var(--hint)}
-.cabbtn:active,.fcard:active,.libi:active,.opt:active{transform:scale(.97)}.cabbtn,.fcard,.libi,.opt{transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.cabbtn:active,.fcard:active,.libi:active,.opt:active{scale:.97}.cabbtn,.fcard,.libi,.opt{transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
 #nx{--accent:hsl(145 58% 38%);--tint:hsl(145 60% 40%/.13);animation:fade .32s ease}
 .ld button.p{background:var(--accent);color:#fff}
 .tabs button{padding:11px 4px;font-size:13.5px}
@@ -128,7 +128,7 @@ textarea{width:100%;min-height:76px;padding:11px 14px;border-radius:12px;border:
 .sec .sgrid>div{background:var(--bg)}.arow{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:6px}.ah{display:flex;justify-content:space-between;gap:8px}.ah span{font-size:12px;color:var(--hint);white-space:nowrap}
 #hl{--accent:hsl(350 78% 56%);--tint:hsl(350 85% 56%/.13);animation:fade .32s ease}
 .hlist{background:var(--panel);border-radius:20px;overflow:hidden}
-.hrow{position:relative;display:flex;align-items:center;gap:14px;padding:13px 16px;cursor:pointer;transition:background .15s,transform .16s cubic-bezier(.3,1.6,.5,1)}.hrow:active{background:var(--bg);transform:scale(.985)}
+.hrow{position:relative;display:flex;align-items:center;gap:14px;padding:13px 16px;cursor:pointer;transition:background .15s,transform .16s cubic-bezier(.3,1.6,.5,1)}.hrow:active{background:var(--bg);scale:.985}
 .hrow+.hrow::before{content:"";position:absolute;left:60px;right:0;top:0;height:1px;background:var(--bg)}
 .hic{font-size:25px;width:32px;text-align:center;flex:none}.htx{flex:1;min-width:0}.htx b{display:block;font-size:17px;font-weight:600}.htx small{display:block;color:var(--hint);font-size:13px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chv{color:var(--hint);font-size:24px;flex:none}
 .faces{display:flex;gap:8px}.faces button{flex:1;font-size:26px;padding:10px 0}.faces .on{background:var(--accent)}
@@ -274,10 +274,10 @@ button.danger{color:#ff453a!important;background:transparent!important}
 button:focus-visible,[role=button]:focus-visible,.gcard:focus-visible,.hrow:focus-visible{
   outline:3px solid var(--nv-blue)!important;outline-offset:3px
 }
-button:active,.gcard:active,.fcard:active,.libi:active{transform:scale(.985)}
+button:active,.gcard:active,.fcard:active,.libi:active{scale:.985}
 .row{gap:9px}
 .row>button{white-space:nowrap}
-.tabs button:active{transform:scale(.96)}
+.tabs button:active{scale:.96}
 .seg{padding:4px;border:1px solid var(--nv-line);border-radius:15px;background:var(--nv-panel-2)}
 .seg button{min-height:40px;border:0!important;border-radius:11px!important;background:transparent!important;color:var(--nv-secondary)!important}
 .seg button.on{background:var(--nv-panel)!important;color:var(--nv-text)!important;box-shadow:0 1px 4px rgba(0,0,0,.1)!important}
@@ -378,7 +378,7 @@ html[data-theme=dark] .sec input,html[data-theme=dark] input,html[data-theme=dar
 .wl{align-items:center}
 .wl>span{display:inline-flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;max-width:100%;min-height:42px;padding:5px 6px 5px 13px!important;line-height:1.25}
 .wl>span>button{display:grid!important;place-items:center!important;flex:0 0 30px!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;margin:0!important;padding:0!important;border:1px solid var(--hint)!important;border-radius:50%!important;background:var(--bg)!important;color:var(--hint)!important;font-size:15px!important;font-weight:500!important;line-height:1!important;box-shadow:none!important;transform:none!important}
-.wl>span>button:active{background:var(--tint)!important;color:var(--accent)!important;transform:scale(.94)!important}
+.wl>span>button:active{background:var(--tint)!important;color:var(--accent)!important;scale:.94!important}
 @media(max-width:420px){.hero{min-height:280px!important;padding:20px 18px 0!important}.hero .weather-bg{object-fit:contain!important;object-position:center center!important}.hero .verdict{max-width:72%;font-size:27px}.wl>span{min-height:40px}}
 @media(prefers-reduced-motion:reduce){.wl>span>button:active{transform:none!important}}
 </style>
@@ -700,82 +700,28 @@ html[data-liquid-glass=off] .tabs button.on{background:var(--nv-panel)!important
 
 </style>
 <style id="nuvio-opening-motion">
-/* Opening: "your day, in sync". Three orbits (the parts of the day) draw in around one core,
-   the wordmark is revealed from a mask, the bar fills for real, then everything releases outward. */
-#splash{
-  --so-a:#2f6bf0;--so-b:#109c8a;--so-dot:#1d3f9e;--so-track:rgba(40,60,110,.12);
-  --sp-icon:linear-gradient(160deg,#ffffff,#eef2fb);--sp-icon-edge:rgba(40,60,110,.12);--sp-icon-shadow:0 18px 36px rgba(30,45,90,.16),0 2px 6px rgba(30,45,90,.08);
-  isolation:isolate;overflow:hidden;gap:0!important;
-  background:radial-gradient(60% 42% at 50% 40%,rgba(47,107,240,.10),transparent 70%),var(--nv-bg,var(--bg))!important;
-  transition:opacity .42s cubic-bezier(.4,0,.2,1),visibility .42s;
-}
-html[data-theme=dark] #splash{
-  --so-a:#6f8cff;--so-b:#56d3c1;--so-dot:#eaf6ff;--so-track:rgba(255,255,255,.09);
-  --sp-icon:linear-gradient(160deg,#3b404c 0%,#23262f 55%,#1b1d24 100%);--sp-icon-edge:rgba(255,255,255,.13);--sp-icon-shadow:0 22px 44px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.35);
-  background:
-    radial-gradient(55% 38% at 50% 38%,rgba(52,168,186,.17),transparent 72%),
-    radial-gradient(80% 50% at 50% 105%,rgba(70,92,200,.10),transparent 70%),
-    #07090d!important;
-}
-#splash:before,#splash:after{content:none!important}
-#splash.off{opacity:0;visibility:hidden}
-
-.splash-core{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px;transform:translateY(-10px)}
-.splash-emblem{position:relative;display:grid;place-items:center;width:84px;height:84px;margin-bottom:24px}
-.splash-orbits{position:absolute;left:50%;top:50%;z-index:0;width:min(112vw,460px);height:auto;overflow:visible;pointer-events:none;
-  transform:translate(-50%,-50%);transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .4s ease}
-.so-spin{transform-origin:200px 200px;animation:soSpin 56s linear infinite}
-.so-p{fill:none;stroke-width:1.25;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:soDraw 1.35s cubic-bezier(.65,0,.35,1) forwards}
-.so-g1 .so-p{animation-delay:.18s}.so-g2 .so-p{animation-delay:.32s}.so-g3 .so-p{animation-delay:.46s;stroke-width:1}
-.so-dot{fill:var(--so-dot);opacity:0;animation:soFade .5s 1.35s ease forwards}
-.so-halo{fill:var(--so-b);opacity:0;animation:soHalo .5s 1.35s ease forwards}
-
-.splash-symbol{position:relative;z-index:1;width:84px!important;height:84px!important;margin:0!important;border-radius:26px!important;
-  display:grid;place-items:center;background:var(--sp-icon)!important;border:1px solid var(--sp-icon-edge)!important;
-  box-shadow:var(--sp-icon-shadow),inset 0 1px 0 rgba(255,255,255,.16)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-  opacity:0;transform:scale(.86);filter:blur(10px);animation:spFocus .8s cubic-bezier(.16,1,.3,1) .05s forwards}
-.splash-symbol span{position:absolute;width:31px;height:31px;border:2.5px solid #7f97ff;border-radius:11px;transform:rotate(45deg);box-shadow:none}
-.splash-symbol span:nth-child(2){width:20px;height:20px;border:2.5px solid #6fd7d0;border-radius:50%;transform:translate(0,6px);opacity:1}
-.splash-symbol span:nth-child(3){width:7px;height:7px;border:0;background:#fff;border-radius:50%;transform:translate(0,-4px);box-shadow:none}
-html:not([data-theme=dark]) .splash-symbol span:nth-child(3){background:#1d3f9e}
-
-#splash .mark{display:flex;overflow:hidden;padding:.06em .04em .14em;font-size:52px;font-weight:780;letter-spacing:-.06em;line-height:1;color:var(--nv-text,var(--text))}
-#splash .mark span{display:inline-block;opacity:1;transform:translateY(108%);animation:spRise .75s cubic-bezier(.16,1,.3,1) forwards}
-.splash-caption{margin-top:-6px;font-size:11px;font-weight:650;letter-spacing:.42em;padding-left:.42em;color:var(--nv-secondary,var(--hint));opacity:0;
-  animation:spTrack .9s cubic-bezier(.16,1,.3,1) .8s forwards}
-
-.splash-bottom{position:absolute;bottom:calc(46px + env(safe-area-inset-bottom));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:22px}
-.splash-progress{width:140px;height:2px;overflow:hidden;border-radius:2px;background:var(--so-track);transition:opacity .25s ease}
-.splash-progress i{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--so-b),var(--so-a));
-  transform:scaleX(0);transform-origin:0 50%;animation:spLoad 1.6s cubic-bezier(.3,.7,.2,1) .25s forwards}
-#splash.done .splash-progress i{animation:none;transform:scaleX(1);transition:transform .22s ease-out}
-#splash.ask .splash-progress{opacity:0}
-#splash #langs{animation:langsReveal .45s .15s ease both}
-#splash #langs button{border-radius:8px;padding:3px;box-shadow:0 0 0 1px var(--nv-line,var(--hint))}
-
-/* release */
-#splash.off .splash-orbits{opacity:0;transform:translate(-50%,-50%) scale(1.18)}
-#splash.off .splash-core{transform:translateY(-10px) scale(1.03);transition:transform .42s cubic-bezier(.4,0,.2,1)}
-
-@keyframes soDraw{to{stroke-dashoffset:0}}
-@keyframes soSpin{to{transform:rotate(360deg)}}
-@keyframes soFade{to{opacity:1}}
-@keyframes soHalo{to{opacity:.28}}
-@keyframes spFocus{to{opacity:1;transform:none;filter:blur(0)}}
-@keyframes spRise{to{transform:none}}
-@keyframes spTrack{to{opacity:.75;letter-spacing:.28em;padding-left:.28em}}
-@keyframes spLoad{to{transform:scaleX(.88)}}
-@keyframes langsReveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-
+/* The supplied NUVIO film is the visual authority. Its baked progress bar is masked. */
+html:not(#_) body #splash{--nv-entry-progress:0;isolation:isolate;overflow:hidden;background:#000!important;color:#f4f6fa!important;gap:0!important;transition:opacity 430ms ease-out,visibility 430ms}
+html:not(#_) #splash:before,html:not(#_) #splash:after{content:none!important}
+html:not(#_) #splash.off{opacity:0;visibility:hidden;pointer-events:none}
+html:not(#_) #splash .splash-core{position:absolute;left:50%;top:50%;width:min(100vw,56.25vh);width:min(100vw,56.25svh);aspect-ratio:9/16;display:block;transform:translate(-50%,-50%);pointer-events:none}
+html:not(#_) #splash .nv-entry-symbol{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:#000;box-shadow:none;animation:none;opacity:1;transform:none}
+html:not(#_) #splash :is(.nv-loader-video,.nv-loader-still){display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;clip-path:inset(0 0 15% 0);pointer-events:none}
+html:not(#_) #splash .nv-loader-still{display:none}
+html:not(#_) #splash.nv-loader-static .nv-loader-still{display:block}
+html:not(#_) #splash.nv-loader-static .nv-loader-video{visibility:hidden}
+html:not(#_) #splash #mark{color:#f4f6fa!important;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html:not(#_) #splash #mark span{animation:none!important;opacity:1;transform:none}
+html:not(#_) #splash.nv-loader-missing #mark{left:50%;top:60%;width:auto;height:auto;overflow:visible;clip-path:none;transform:translate(-50%,-50%);color:#eee;font-size:24px;font-weight:400;letter-spacing:.3em;text-transform:uppercase}
+html:not(#_) #splash .splash-progress{position:absolute;left:34.7%;top:88.3%;width:30.6%;height:.55%;min-height:2px;overflow:hidden;border-radius:9px;background:#1c2431}
+html:not(#_) #splash .splash-progress i{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4285ff,#67dcee);transform:scaleX(var(--nv-entry-progress));transform-origin:left center;transition:transform 160ms linear;animation:none}
+html:not(#_) #splash.ask .splash-progress{visibility:hidden}
+html:not(#_) #splash .splash-bottom{position:absolute;left:16px;right:16px;bottom:calc(4vh + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:1}
+html:not(#_) #splash #langs{display:flex;gap:12px;opacity:1;animation:none}
+html:not(#_) #splash #langs button{min-width:112px;min-height:46px;padding:11px 16px;border-radius:16px;border:1px solid #434c5e!important;background:#171b24!important;color:#f4f6fa!important;font-size:15px;font-weight:650;box-shadow:none}
 @media(prefers-reduced-motion:reduce){
-  .so-spin,.so-p,.splash-symbol,#splash .mark span,.splash-caption,.splash-progress i,#splash #langs{animation:none!important}
-  .so-p{stroke-dashoffset:0}.so-dot,.so-halo{display:none}
-  .splash-symbol{opacity:1;transform:none;filter:none}
-  #splash .mark span{transform:none}
-  .splash-caption{opacity:.75;letter-spacing:.28em;padding-left:.28em}
-  .splash-progress i{transform:scaleX(.88)}
-  .splash-orbits,#splash.off .splash-orbits{transform:translate(-50%,-50%)}
-  #splash.off .splash-core{transform:translateY(-10px)}
+html:not(#_) #splash{transition:opacity 100ms ease-out,visibility 100ms!important}
+html:not(#_) #splash .splash-progress i{transition:none!important}
 }
 </style>
 <style id="nuvio-theme-presets">
@@ -849,7 +795,7 @@ html[data-palette="forest"]{--bg:#edf5ef;--panel:#fff;--text:#18352d;--hint:#668
 html[data-theme=dark][data-palette="forest"]{--bg:#101f1a;--panel:#1b3028;--text:#edf8f0;--hint:#a0b9aa;--accent:#8ed2aa;--tint:rgba(142,210,170,.13);--nv-bg:#101f1a;--nv-panel:#1b3028;--nv-panel-2:#254136;--nv-text:#edf8f0;--nv-secondary:#a0b9aa;--nv-tertiary:#a0b9aa;--nv-blue:#8ed2aa;--nv-blue-soft:rgba(142,210,170,.13);--nv-line:rgba(196,231,207,.14);--nv-shadow:0 12px 34px rgba(0,0,0,.24);color-scheme:dark}
 #p .palette-grid{gap:10px}
 #p .palette-choice{position:relative;isolation:isolate;overflow:hidden;min-height:58px;padding:11px 12px!important;border-radius:17px!important;background:linear-gradient(145deg,var(--nv-panel),var(--nv-panel-2))!important;box-shadow:0 3px 10px rgba(20,30,50,.035),inset 0 1px 0 rgba(255,255,255,.55);font-size:13px;letter-spacing:-.01em}
-#p .palette-choice:active{transform:scale(.975)}
+#p .palette-choice:active{scale:.975}
 #p .palette-choice.on{box-shadow:inset 0 0 0 1.5px var(--accent),0 5px 16px var(--nv-blue-soft)!important;animation:paletteSelect .34s cubic-bezier(.2,.8,.2,1)}
 @keyframes paletteSelect{0%{transform:scale(.96)}65%{transform:scale(1.018)}100%{transform:scale(1)}}
 .pcard,.sub,.fcard,.gcard,.hlist,.sgrid>div,.libi,.opt,.stats>div{background-image:linear-gradient(145deg,rgba(255,255,255,.16),transparent 68%)}
@@ -1809,7 +1755,7 @@ html:not(#_) #nvWx{display:inline-flex!important;align-items:center;gap:8px;min-
 #nvWx b{font-size:17px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #nvWx span{color:var(--nv-secondary);font-weight:560;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 html:not(#_) #nvWx.on{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--nv-blue) 70%,transparent),var(--lg-drop)!important}
-html:not(#_) #nvWx:active{transform:scale(.97)}
+html:not(#_) #nvWx:active{scale:.97}
 
 /* док без выбранной вкладки (погода, профиль): линза скрыта */
 html:not(#_) .tabs.none .glass{opacity:0!important}
@@ -1915,7 +1861,7 @@ html:not(#_) #study .sy-nav button span{max-width:100%}
 #home{--hm-ok:#5ee08f;--hm-warn:#ffbe55;padding-top:4px}
 #home .hm-card{position:relative;padding:16px;border-radius:24px;background:var(--nv-panel);-webkit-backdrop-filter:var(--nv-glass-blur);backdrop-filter:var(--nv-glass-blur);
   border:1px solid var(--nv-rim);box-shadow:inset 0 1px 0 var(--nv-hi),var(--nv-shadow);color:var(--nv-text);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#home .hm-card:active{transform:scale(.985)}
+#home .hm-card:active{scale:.985}
 #home .hm-cap{margin:0 0 10px;color:var(--nv-secondary);font-size:14px;font-weight:560}
 #home .hm-fr{display:flex;align-items:center;gap:14px}
 #home .hm-ring{position:relative;flex:none;width:58px;height:58px}
@@ -2028,7 +1974,7 @@ html[data-palette=mono] #ft{--fx-hist:var(--nv-text);--fx-cust:var(--nv-text);--
 #ft .fx-hero,#ft .fx-big,#ft .fx-sm{position:relative;border-radius:24px;background:var(--nv-panel);-webkit-backdrop-filter:var(--nv-glass-blur);backdrop-filter:var(--nv-glass-blur);
   border:1px solid var(--nv-rim);box-shadow:inset 0 1px 0 var(--nv-hi),var(--nv-shadow);color:var(--nv-text);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
   transition:transform .2s cubic-bezier(.16,1,.3,1)}
-#ft :is(.fx-hero,.fx-big,.fx-sm):active{transform:scale(.985)}
+#ft :is(.fx-hero,.fx-big,.fx-sm):active{scale:.985}
 #ft :is(.fx-hero,.fx-big,.fx-sm):focus-visible{outline:2px solid var(--nv-blue);outline-offset:3px}
 #ft .fx-chev{flex:none;width:20px;height:20px;color:var(--nv-secondary)}
 
@@ -2064,7 +2010,7 @@ html:not(#_) #ft .fx-go{position:relative;overflow:hidden;display:flex!important
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 28px -12px color-mix(in srgb,var(--nv-blue) 80%,transparent),0 2px 6px rgba(0,0,0,.18)!important;
   transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s!important}
 html:not(#_):not([data-theme=dark]) #ft .fx-go{background:linear-gradient(135deg,color-mix(in srgb,var(--nv-blue) 80%,#000),color-mix(in srgb,var(--nv-blue) 62%,#000))!important}
-html:not(#_) #ft .fx-go:active{transform:scale(.98)}
+html:not(#_) #ft .fx-go:active{scale:.98}
 html:not(#_) #ft .fx-go:focus-visible{outline:2px solid var(--nv-text)!important;outline-offset:3px}
 #ft .fx-gi{display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:50%;background:color-mix(in srgb,var(--fx-on) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fx-on) 14%,transparent)}
 #ft .fx-gi .lu{width:24px;height:24px;margin-left:3px;fill:currentColor}
@@ -2116,7 +2062,7 @@ html[data-palette=mono] #nx{--nx-p:var(--nv-text);--nx-f:var(--nv-secondary);--n
 #nx :is(.nx-day,.nx-meals:not(.full) .nx-meal,.nx-mg,.nx-wat,.nx-rc,.nx-ai,.nx-fdw,.nx-wbig,.nx-kb){position:relative;border-radius:22px;background:var(--nv-panel);-webkit-backdrop-filter:var(--nv-glass-blur);backdrop-filter:var(--nv-glass-blur);
   border:1px solid var(--nv-rim);box-shadow:inset 0 1px 0 var(--nv-hi),var(--nv-shadow);color:var(--nv-text)}
 #nx [role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.16,1,.3,1)}
-#nx [role=button]:active{transform:scale(.985)}
+#nx [role=button]:active{scale:.985}
 #nx [role=button]:focus-visible{outline:2px solid var(--nv-blue);outline-offset:3px}
 #nx .nx-chev{flex:none;width:20px;height:20px;color:var(--nv-secondary)}
 html:not(#_) #nx .nx-link{display:inline-flex!important;align-items:center;gap:2px;width:auto!important;min-height:36px!important;margin:0!important;padding:0 2px!important;border:0!important;background:none!important;box-shadow:none!important;
@@ -2373,8 +2319,67 @@ html:not(#_) #g .gx-dyn .gx-seg button:focus-visible{outline:2px solid var(--gx-
 html:not(#_) #g .gx-dyn-entry{display:flex;align-items:center;gap:10px;width:100%;padding:13px 12px!important;min-height:74px;background:var(--nv-panel-2)!important;border:1px solid var(--nv-rim)!important;border-radius:18px!important;color:var(--nv-text)!important;box-shadow:none!important;text-align:left}#g .gx-dyn-entry .gx-entry-icon{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:11px;background:color-mix(in srgb,var(--gx-a) 15%,transparent);color:var(--gx-a)}#g .gx-entry-icon .lu{width:20px;height:20px}#g .gx-dyn-entry>span:nth-child(2){flex:1;min-width:0}#g .gx-dyn-entry b{display:block;font-size:13px;font-weight:700;line-height:1.4}#g .gx-dyn-entry small{display:block;margin-top:3px;font-size:11.5px;font-weight:500;color:var(--nv-secondary);line-height:1.45}#g .gx-dyn-entry>.lu{width:17px;height:17px;flex:none;color:var(--nv-secondary)}
 @media(max-width:360px){#g .gx-dyn-overview{gap:8px}#g .gx-dyn-progress{gap:6px}#g .gx-dyn-ring{width:56px;height:56px}#g .gx-dyn-progress>span:last-child{font-size:11px}#g .gx-dyn-deadline{padding-left:10px}#g .gx-dyn-deadline strong{font-size:17px}}
 </style>
+<style id="nuvio-motion">
+/* Contact, selection and navigation; content stays visible without JavaScript. */
+:root{--nv-motion-ease:cubic-bezier(.16,1,.3,1);--nv-motion-fast:140ms}
+html:not(#_) :is(button,a[href],summary,[role=button],[data-h],[data-go],.gcard,.fcard,.libi,.hrow,.opt,label.nv-file){transition:scale var(--nv-motion-fast) var(--nv-motion-ease),opacity var(--nv-motion-fast) ease-out,background-color 180ms ease-out,color 180ms ease-out,border-color 180ms ease-out!important;-webkit-tap-highlight-color:transparent}
+html:not(#_) :is(button,a[href],summary,[role=button],[data-h],[data-go],.gcard,.fcard,.libi,.hrow,.opt,label.nv-file):not(:disabled):not([aria-disabled=true]):active{scale:.975!important;opacity:.88;filter:none}
+html:not(#_) :is([data-h],.gcard,.fcard,.libi,.hrow,[role=button]):active:has(:is(button,a[href],summary,[role=button]):active){scale:1!important;opacity:1!important}
+html:not(#_) :is(input[type=checkbox],input[type=radio],select){transition:opacity var(--nv-motion-fast) ease-out,border-color 180ms ease-out,background-color 180ms ease-out!important}
+html:not(#_) :is(button,[role=button])[aria-busy=true]{opacity:.65}
+html:not(#_) :is(#home,#w,#g,#ft,#nx,#hl,#pl,#study,#p){animation:none!important}
+html:not(#_) .tabs .glass:not(.nt){transition:transform 300ms var(--nv-motion-ease),width 300ms var(--nv-motion-ease)!important}
+@media(prefers-reduced-motion:reduce){
+html:not(#_) :is(button,a[href],summary,[role=button],[data-h],[data-go],.gcard,.fcard,.libi,.hrow,.opt,label.nv-file){transition:opacity 70ms ease-out,background-color 70ms ease-out,color 70ms ease-out,border-color 70ms ease-out!important}
+html:not(#_) :is(button,a[href],summary,[role=button],[data-h],[data-go],.gcard,.fcard,.libi,.hrow,.opt,label.nv-file):active{scale:1!important}
+html:not(#_) .tabs .glass{transition:none!important;animation:none!important}
+}
+</style>
+
 </head><body><div id="nvBg" aria-hidden="true"><i></i></div>
-<div id="splash"><div class="splash-core"><div class="splash-emblem"><svg class="splash-orbits" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><defs><linearGradient id="soG1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--so-b);stop-opacity:.95"/><stop offset=".55" style="stop-color:var(--so-a);stop-opacity:.5"/><stop offset="1" style="stop-color:var(--so-b);stop-opacity:.12"/></linearGradient><linearGradient id="soG2" x1="1" y1="0" x2="0" y2="0"><stop offset="0" style="stop-color:var(--so-a);stop-opacity:.9"/><stop offset=".5" style="stop-color:var(--so-b);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--so-a);stop-opacity:.1"/></linearGradient></defs><g class="so-spin"><g class="so-g1" transform="rotate(-24 200 200)"><path id="soP1" class="so-p" pathLength="1" stroke="url(#soG1)" d="M20 200a180 66 0 1 0 360 0a180 66 0 1 0-360 0"/><g><circle class="so-halo" r="7"/><circle class="so-dot" r="2.6"/><animateMotion dur="9s" repeatCount="indefinite"><mpath xlink:href="#soP1"/></animateMotion></g></g><g class="so-g2" transform="rotate(24 200 200)"><path id="soP2" class="so-p" pathLength="1" stroke="url(#soG2)" d="M20 200a180 66 0 1 0 360 0a180 66 0 1 0-360 0"/><g><circle class="so-halo" r="7"/><circle class="so-dot" r="2.4"/><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0.5;1;0;0.5" keyTimes="0;0.5;0.5;1" calcMode="linear"><mpath xlink:href="#soP2"/></animateMotion></g></g><g class="so-g3" transform="rotate(-3 200 200)"><path id="soP3" class="so-p" pathLength="1" stroke="url(#soG1)" d="M40 200a160 36 0 1 0 320 0a160 36 0 1 0-320 0"/><g><circle class="so-halo" r="6"/><circle class="so-dot" r="2.2"/><animateMotion dur="7.5s" repeatCount="indefinite" keyPoints="0.25;1;0;0.25" keyTimes="0;0.75;0.75;1" calcMode="linear"><mpath xlink:href="#soP3"/></animateMotion></g></g></g></svg><div class="splash-symbol" aria-hidden="true"><span></span><span></span><span></span></div></div><div class="mark" id="mark" aria-label="nuvio"></div><div class="splash-caption">YOUR DAY, IN SYNC</div></div><div class="splash-bottom"><div class="splash-progress" role="progressbar" aria-label="Загрузка"><i></i></div><div id="langs"></div></div></div>
+<div id="splash" data-entry-state="starting"><div class="splash-core"><div class="nv-entry-symbol" aria-hidden="true"><video id="nvLoaderVideo" class="nv-loader-video" data-src="img/bg/loading.626da6e4.mp4" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video><img class="nv-loader-still" src="img/bg/loading-still.52c0dc19.webp" alt="" decoding="async"></div><div class="mark" id="mark" aria-label="NUVIO">NUVIO</div><div class="splash-progress" role="progressbar" aria-label="Загрузка NUVIO" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div><div class="splash-bottom"><div id="langs"></div></div></div>
+<script>/* NUVIO_ENTRY_FILM: reference film, real startup progress and bounded playback. */
+(function(){
+ 'use strict';
+ const splash=document.getElementById('splash'),video=document.getElementById('nvLoaderVideo'),bar=splash.querySelector('.splash-progress'),poster=splash.querySelector('.nv-loader-still');
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)');let resolveReady,finished=false,stopped=false,loaded=0,shown=0,watchdog=0,frame=0,raf=0,last=0;
+ const ready=new Promise(r=>resolveReady=r),endAt=4.35;
+ function progress(value){loaded=Math.max(loaded,Math.min(1,value));paint()}
+ function paint(){
+  const elapsed=finished?1:Math.min(1,(video.currentTime||0)/endAt),next=Math.min(loaded,elapsed);
+  shown=Math.max(shown,next);splash.style.setProperty('--nv-entry-progress',String(shown));bar.setAttribute('aria-valuenow',String(Math.round(shown*100)));
+ }
+ function cancel(){clearTimeout(watchdog);watchdog=0;if(frame&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frame);if(raf)cancelAnimationFrame(raf);frame=raf=0}
+ function finish(state){
+  if(finished)return;finished=true;cancel();video.pause();splash.dataset.entryState=state;paint();resolveReady();
+ }
+ function still(){splash.classList.add('nv-loader-static');finish('static')}
+ function tick(now){
+  frame=raf=0;if(stopped||document.hidden||finished)return;
+  if(now-last>=80){last=now;paint()}
+  if(video.currentTime>=Math.min(endAt,Number.isFinite(video.duration)?Math.max(.1,video.duration-.45):endAt)){finish('held');return}
+  schedule();
+ }
+ function schedule(){
+  if(stopped||finished||document.hidden)return;
+  if(video.requestVideoFrameCallback)frame=video.requestVideoFrameCallback(tick);else raf=requestAnimationFrame(tick);
+ }
+ function play(){
+  if(stopped||finished||document.hidden)return;clearTimeout(watchdog);watchdog=setTimeout(still,7000);
+  video.play().then(()=>{if(stopped||finished){video.pause();return}splash.dataset.entryState='playing';cancel();watchdog=setTimeout(still,7000);schedule()})
+   .catch(()=>{if(!document.hidden&&!stopped)still()});
+ }
+ function stop(){if(stopped)return;stopped=true;cancel();video.pause();if(!finished){finished=true;resolveReady()}}
+ window.nuvioEntry={ready,progress,complete(){loaded=1;shown=1;splash.style.setProperty('--nv-entry-progress','1');bar.setAttribute('aria-valuenow','100');splash.dataset.entryState='complete';cancel();video.pause()}};
+ video.muted=true;video.defaultMuted=true;video.onended=()=>finish('held');video.onerror=still;
+ poster.onerror=()=>splash.classList.add('nv-loader-missing');
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancel();video.pause()}else play()});
+ reduce.addEventListener?.('change',()=>{if(reduce.matches)still()});
+ const observer=new MutationObserver(()=>{if(splash.classList.contains('off')||splash.style.display==='none'){stop();observer.disconnect()}});
+ observer.observe(splash,{attributes:true,attributeFilter:['class','style']});
+ if(reduce.matches)still();else{video.src=video.dataset.src;play()}
+})();
+</script>
 <header class="nv-appbar"><h1 class="nv-date" id="nvDate"></h1><button type="button" id="nvWx" class="nv-wx lg" aria-label="Погода"><svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg><b>—</b></button><button id="profileOpen" class="nv-profile-open" type="button" aria-label="Профиль"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.7-3.5 3.1-5.3 7.2-5.3s6.5 1.8 7.2 5.3"/></svg></button></header><nav class="tabs"><i class="glass" id="glass"><b></b></i><button class="on" data-t="home" data-i="thome"></button><button data-t="body" data-i="tbody"></button><button data-t="g" data-i="tg"></button><button data-t="pl" data-i="tpl">План</button><button data-t="study" data-i="tsy"></button></nav>
 <section id="home" aria-live="polite"></section><section id="w" hidden>
   <div id="dayGreeting" class="day-greeting" aria-live="polite"><div class="day-greeting-title"></div><div class="day-greeting-date"></div></div>
@@ -4488,20 +4493,20 @@ GEL.addEventListener('input',e=>{if(e.target.closest('#gxnew'))return updReal();
 /* ================= СТАРТ ================= */
 async function init(){
   renderDayGreeting();setInterval(renderDayGreeting,60000);
-  {const w0=await jget('wardrobe',[]);wardrobe=(Array.isArray(w0)?w0:Object.values(w0||{})).map(wdNorm).filter(Boolean).slice(0,60);}renderWardrobe();
-  const ids=await jget('gi',[]);goals=(await Promise.all(ids.map(i=>jget('g_'+i,null)))).filter(Boolean).map(migrate);renderGoals();loadCtx(true).then(()=>{if(!adding)renderGoals()});renderProfile();loadFit();loadNx();loadHl();api('/hello',{}).catch(()=>{});
+  {const w0=await jget('wardrobe',[]);wardrobe=(Array.isArray(w0)?w0:Object.values(w0||{})).map(wdNorm).filter(Boolean).slice(0,60);}renderWardrobe();window.nuvioEntry?.progress(.45);
+  const ids=await jget('gi',[]);goals=(await Promise.all(ids.map(i=>jget('g_'+i,null)))).filter(Boolean).map(migrate);renderGoals();loadCtx(true).then(()=>{if(!adding)renderGoals()});renderProfile();window.nuvioEntry?.progress(.82);loadFit();loadNx();loadHl();api('/hello',{}).catch(()=>{});
   const p=await jget('place',null);p?load(p.lat,p.lon,p.name):locate();
 }
 function setLang(l){lang=l;st.set('lang',l);renderDayGreeting();applyStatic();const nt=$('nvTitle'),pb=$('profileOpen');if(nt)nt.textContent=activeTab==='p'?t('tp'):'nuvio';if(pb)pb.setAttribute('aria-label',activeTab==='p'?(lang==='en'?'Back':'Назад'):t('tp'));renderWardrobe();renderGoals();renderProfile();renderFit();renderNx();renderHl();renderMood();if(activeTab==='study')renderStudy();if(lastWeather)render(lastWeather.d,lastWeather.name);document.dispatchEvent(new Event('nuvio-language'))}
 (async()=>{
   $('mark').innerHTML=[...'nuvio'].map((c,i)=>`<span style="animation-delay:${(.42+i*.055).toFixed(3)}s">${c}</span>`).join('');
   const q0=new URLSearchParams(location.search).get('lang'),qp=(q0==='ru'||q0==='en')?q0:null,sv=await st.get('lang'),seen=await st.get('blang'),th=await st.get('theme'),pal=await st.get('palette'),lg=await st.get('liquid_glass');
-  if(th)applyTheme(th);applyPalette(pal,false);applyLiquidGlass(true,false);if(qp)st.set('blang',qp);const l=qp&&qp!==seen?qp:((sv==='ru'||sv==='en')?sv:qp);
-  if(l==='ru'||l==='en'){lang=l;st.set('lang',l);applyStatic();moveGlass(document.querySelector('.tabs .on'),true);init();await new Promise(r=>setTimeout(r,1500))}
-  else{$('splash').classList.add('ask');$('langs').innerHTML=`<button data-l="ru" aria-label="Русский">${FLAG.ru}</button><button data-l="en" aria-label="English">${FLAG.en}</button>`;
+  window.nuvioEntry?.progress(.25);if(th)applyTheme(th);applyPalette(pal,false);applyLiquidGlass(true,false);if(qp)st.set('blang',qp);const l=qp&&qp!==seen?qp:((sv==='ru'||sv==='en')?sv:qp);
+  if(l==='ru'||l==='en'){lang=l;st.set('lang',l);applyStatic();moveGlass(document.querySelector('.tabs .on'),true);await init()}
+  else{$('splash').classList.add('ask');$('langs').innerHTML=`<button data-l="ru" aria-label="Русский">Русский</button><button data-l="en" aria-label="English">English</button>`;
     lang=await new Promise(r=>$('langs').querySelectorAll('button').forEach(b=>b.onclick=()=>r(b.dataset.l)));
-    st.set('lang',lang);applyStatic();moveGlass(document.querySelector('.tabs .on'),true);init()}
-  {const sp=$('splash');sp.classList.add('done');await new Promise(r=>setTimeout(r,230));sp.classList.add('off');setTimeout(()=>{sp.style.display='none'},520)}
+    st.set('lang',lang);applyStatic();moveGlass(document.querySelector('.tabs .on'),true);await init()}
+  {const sp=$('splash');await window.nuvioEntry?.ready;window.nuvioEntry?.complete();sp.classList.add('done');await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?60:180));sp.classList.add('off');setTimeout(()=>{sp.style.display='none'},matchMedia('(prefers-reduced-motion:reduce)').matches?120:450)}
 })();
 </script>
 <script>
@@ -4878,29 +4883,7 @@ new MutationObserver(()=>scan(true)).observe(document.documentElement,{attribute
 scan(false);
 
 // Liquid splash mark (idea from collidingScopes/liquid-logo, MIT): the drawn mark becomes a mask, a flowing metal field fills it.
-(function liquidMark(){const host=document.querySelector('.splash-symbol'),splash=document.getElementById('splash');
- if(!host||!splash||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const css=56,dpr=Math.min(devicePixelRatio||1,2.5),S=Math.round(css*dpr),cv=document.createElement('canvas');cv.width=cv.height=S;cv.setAttribute('aria-hidden','true');
- const gl=cv.getContext('webgl',{premultipliedAlpha:true,antialias:false});if(!gl)return;
- // the same mark as the CSS spans: a rotated rounded square, a ring below its centre and a dot above it
- const m=document.createElement('canvas');m.width=m.height=S;const c=m.getContext('2d'),u=S/56;if(!c||!c.roundRect)return;c.lineWidth=2.6*u;c.strokeStyle=c.fillStyle='#fff';
- c.save();c.translate(S/2,S/2);c.rotate(Math.PI/4);const q=31*u,rr=11*u;c.beginPath();c.roundRect(-q/2,-q/2,q,q,rr);c.stroke();c.restore();
- c.beginPath();c.arc(S/2,S/2+6*u,10*u-1.3*u,0,Math.PI*2);c.stroke();c.beginPath();c.arc(S/2,S/2-4*u,3.6*u,0,Math.PI*2);c.fill();
- const vs='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
- const fs='precision mediump float;uniform sampler2D k;uniform float t;uniform float px;varying vec2 v;'+
- 'void main(){vec2 uv=vec2(v.x,1.-v.y);float a=texture2D(k,uv).a;if(a<.01){gl_FragColor=vec4(0.);return;}'+
- 'float e=abs(texture2D(k,uv+vec2(px,0.)).a-a)+abs(texture2D(k,uv-vec2(px,0.)).a-a)+abs(texture2D(k,uv+vec2(0.,px)).a-a)+abs(texture2D(k,uv-vec2(0.,px)).a-a);'+
- 'vec2 p=(uv-.5)*3.2;for(int i=1;i<6;i++){float f=float(i);p+=vec2(.55/f*sin(f*p.y+t+.4*f)+.7,.45/f*sin(f*p.x+t*1.1+.4*f)-1.3);}'+
- 'float s=.5+.5*sin(p.x+p.y),h=pow(.5+.5*sin(p.x*1.6-p.y*.9+t*.5),7.);'+
- 'vec3 col=mix(vec3(.43,.55,1.),vec3(.36,.84,.76),s);col=mix(col,vec3(.96,.98,1.),h*.85);col+=smoothstep(.1,.9,e)*.25;gl_FragColor=vec4(col*a,a);}';
- const sh=(type,src)=>{const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);return gl.getShaderParameter(o,gl.COMPILE_STATUS)?o:null};
- const v1=sh(gl.VERTEX_SHADER,vs),f1=sh(gl.FRAGMENT_SHADER,fs);if(!v1||!f1)return;const pr=gl.createProgram();gl.attachShader(pr,v1);gl.attachShader(pr,f1);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;gl.useProgram(pr);
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
- gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,m);['TEXTURE_MIN_FILTER','TEXTURE_MAG_FILTER'].forEach(n=>gl.texParameteri(gl.TEXTURE_2D,gl[n],gl.LINEAR));['TEXTURE_WRAP_S','TEXTURE_WRAP_T'].forEach(n=>gl.texParameteri(gl.TEXTURE_2D,gl[n],gl.CLAMP_TO_EDGE));
- const ut=gl.getUniformLocation(pr,'t');gl.uniform1f(gl.getUniformLocation(pr,'px'),1/S);gl.viewport(0,0,S,S);
- host.appendChild(cv);host.classList.add('liquid');const t0=performance.now();let last=0,raf=0;
- const frame=now=>{if(splash.classList.contains('off')){setTimeout(()=>{cv.remove();host.classList.remove('liquid');gl.getExtension('WEBGL_lose_context')?.loseContext()},700);return}if(document.hidden){raf=requestAnimationFrame(frame);return}raf=requestAnimationFrame(frame);if(now-last<33)return;last=now;gl.uniform1f(ut,(now-t0)/1000*1.4);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
- raf=requestAnimationFrame(frame)})();
+
 })();
 </script>
 
@@ -6032,7 +6015,7 @@ async function streakCard(){const s=await streak(),next=BADGES.find(b=>b>s.cur);
     '<div class="hm-week">'+s.week.map(w=>'<span class="'+(w.on?'on':'')+(w.k===iso(Date.now())?' td':'')+'"><i></i><small>'+esc(w.d.toLocaleDateString(loc(),{weekday:'narrow'}))+'</small></span>').join('')+'</div>'+
     '<div class="hm-badges">'+BADGES.slice(0,6).map(b=>'<span class="'+(s.got.includes(b)?'got':'')+'" title="'+b+'">'+ico('award')+'<b>'+b+'</b></span>').join('')+'</div>'+
     '<p class="hm-sub2">'+esc(hint)+'</p></div></details>'}
-async function renderHome(){const el=H();setDate();if(!el||el.hidden)return;const expanded=el.querySelector('#hmStreak');if(expanded)streakOpen=expanded.open;const my=++seq;
+async function renderHome(){const el=H();setDate();if(!el||el.hidden)return;const expanded=el.querySelector('#hmStreak');if(expanded)streakOpen=expanded.dataset.nvMotionOpen?expanded.dataset.nvMotionOpen==='true':expanded.open;const my=++seq;
  try{const d=await homeData(),intro=welcome(d),step=firstStep(d);const html='<div class="hm-heading"><h2>'+tx('Today','Сегодня')+'</h2><button type="button" data-h="start">'+tx('My focus','Мой фокус')+'</button></div>'+intro+step+((focusGoal()||(!intro&&!step))?goalCard():'')+'<div class="hm-grid">'+(await foodTile())+fitTile()+'</div>'+(await moodCard())+'<section class="hm-card hm-routine"><div class="hm-list">'+(await listRows())+'</div></section>'+(await streakCard());
  if(my===seq)el.innerHTML=html}catch{if(my===seq&&!el.children.length)el.innerHTML='<p class="nv-error">'+tx('Could not load Today. Check the connection and reload.','Не удалось загрузить «Сегодня». Проверьте связь и повторите загрузку.')+'</p>'}}
 window.renderHome=renderHome;
@@ -6095,25 +6078,124 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#tgxCard [
 </script>
 <script>/* NUVIO_DATA: visible storage failures and user-controlled backup/restore. */
 (function(){
- const tx=(en,ru)=>lang==='en'?en:ru;let preview=null,busy=false,message='',error=false,restored=false;
+ const tx=(en,ru)=>lang==='en'?en:ru;let preview=null,busy=false,message='',error=false,restored=false,preparedId='',sourceToken='';
+ const inTelegram=!!tg?.initData,mobile=inTelegram&&['ios','android'].includes(tg?.platform),canShare=typeof tg?.shareMessage==='function'&&tg.isVersionAtLeast?.('8.0');
  function storageBanner(){let el=document.getElementById('nvSaveStatus');if(!el){el=document.createElement('aside');el.id='nvSaveStatus';el.setAttribute('aria-live','polite');document.querySelector('.nv-appbar').insertAdjacentElement('afterend',el)}const x=st.status();el.hidden=!x.failed&&!x.blocked&&!x.offline&&!x.invalid;if(x.blocked){const splash=document.getElementById('splash');if(splash)splash.style.display='none'}if(el.hidden)return;
   const text=x.blocked?tx('Some saved data could not be loaded. Editing is paused to protect your history. Reload when the connection returns.','Не удалось загрузить часть данных. Запись приостановлена, чтобы сохранить историю. Повторите загрузку при восстановлении связи.')
    :x.invalid?tx('An entry is too large to save. Shorten it and try again.','Запись слишком большая для сохранения. Сократите её и попробуйте снова.')
    :x.pending?(x.volatile?tx('Changes have not been saved. Keep the app open and retry.','Изменения пока не сохранены. Оставьте приложение открытым и повторите попытку.'):tx('Changes are saved on this device and waiting to sync.','Изменения сохранены на устройстве и ожидают отправки.'))
    :tx('The cloud is unavailable. Showing the last copy saved on this device.','Облако недоступно. Показана последняя копия с этого устройства.');el.innerHTML='<p>'+text+'</p>'+(!x.invalid?'<button type="button" class="nv-btn" data-nvdata="retry">'+(x.blocked?tx('Reload data','Повторить загрузку'):tx('Retry sync','Повторить отправку'))+'</button>':'')}
- function card(){return '<div class="sec" id="nvDataCard"><h2>'+tx('Your data','Ваши данные')+'</h2><p class="nv-copy">'+tx('Back up the app’s entries and settings. Bot reminders are stored separately.','Сохраните копию записей и настроек приложения. Напоминания в боте хранятся отдельно.')+'</p><div class="nv-actions"><button type="button" class="nv-btn p" data-nvdata="export" '+(busy?'disabled':'')+'>'+tx('Export data','Скачать копию')+'</button><label class="nv-file">'+tx('Choose backup','Выбрать копию')+'<input id="nvBackupFile" type="file" accept="application/json,.json" '+(busy?'disabled':'')+'></label></div>'+
+ function card(){return '<div class="sec" id="nvDataCard"><h2>'+tx('Your data','Ваши данные')+'</h2><p class="nv-copy">'+tx('Back up your entries and settings. Bot reminders are stored separately.','Сохрани копию записей и настроек. Напоминания бота хранятся отдельно.')+'</p><div class="nv-actions">'+
+  (inTelegram?'<button type="button" class="nv-btn p" data-nvdata="send" '+(busy?'disabled':'')+'>'+tx('Save to Telegram','Сохранить в Telegram')+'</button>':'')+
+  (!mobile?'<button type="button" class="nv-btn'+(!inTelegram?' p':'')+'" data-nvdata="export" '+(busy?'disabled':'')+'>'+tx('Download JSON','Скачать JSON')+'</button>':'')+
+  '<label class="nv-file">'+tx('Upload JSON','Загрузить JSON')+'<input id="nvBackupFile" type="file" accept=".json,application/json,application/octet-stream" '+(busy?'disabled':'')+'></label></div>'+
+  (inTelegram?'<p class="nv-copy" style="margin-top:12px">'+tx('To restore from Saved Messages, forward the JSON file to this bot and tap Review backup in its reply.','Чтобы загрузить копию из «Избранного», перешли JSON-файл этому боту и нажми «Проверить копию» в ответе.')+'</p>':'')+
+  (preparedId&&canShare?'<button type="button" class="nv-btn p" data-nvdata="share" style="margin-top:12px">'+tx('Choose Saved Messages','Выбрать «Избранное»')+'</button>':'')+
   (preview?'<div class="nv-preview"><p class="nv-copy">'+tx('Entries: ','Записей: ')+Object.keys(preview.storage).length+'. '+tx('Matching entries will be replaced. Other data stays as it is.','Совпадающие записи будут заменены. Остальные данные сохранятся.')+'</p><div class="nv-actions"><button class="nv-btn p" data-nvdata="restore" '+(busy?'disabled':'')+'>'+tx('Restore entries','Восстановить записи')+'</button><button class="nv-btn" data-nvdata="cancel" '+(busy?'disabled':'')+'>'+tx('Cancel','Отмена')+'</button></div></div>':'')+
   (message?'<p role="status" class="'+(error?'nv-error':'nv-copy')+'">'+esc(message)+'</p>':'')+(restored?'<button class="nv-btn p" data-nvdata="reload" style="margin-top:12px">'+tx('Load restored data','Загрузить восстановленные данные')+'</button>':'')+'<button class="nv-btn" data-nvdata="start" style="margin-top:14px">'+tx('Choose my focus','Выбрать мой фокус')+'</button></div>'}
  function draw(){const old=document.getElementById('nvDataCard');if(old)old.outerHTML=card();else document.getElementById('chan')?.insertAdjacentHTML('beforebegin',card());storageBanner()}
  const base=renderProfile;renderProfile=function(){base.apply(this,arguments);draw()};
  document.addEventListener('nuvio-storage',storageBanner);document.addEventListener('nuvio-language',draw);
  document.addEventListener('change',async e=>{if(e.target.id!=='nvBackupFile')return;const f=e.target.files?.[0];if(!f)return;try{if(f.size>32000000)throw Error('size');const o=JSON.parse(await f.text());st.validateBackup(o);preview=o;message='';error=false}catch{preview=null;message=tx('This is not a supported NUVIO backup. Choose a JSON file exported by the app.','Это не подходящая копия NUVIO. Выберите JSON-файл, сохранённый приложением.');error=true}draw()});
- document.addEventListener('click',async e=>{const b=e.target.closest('[data-nvdata]');if(!b||b.disabled)return;const a=b.dataset.nvdata;if(a==='reload'){if(!st.status().volatile)location.reload();return}if(a==='retry'){b.disabled=true;if(st.status().blocked){if(await st.retryLoad())location.reload();else storageBanner();return}await st.flush();storageBanner();return}if(a==='start'){showTab('home');window.nuvioStart?.();return}if(a==='cancel'){preview=null;message='';draw();return}if(busy)return;busy=true;error=false;message=tx('Working…','Подождите…');draw();try{
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-nvdata]');if(!b||b.disabled)return;const a=b.dataset.nvdata;if(a==='reload'){if(!st.status().volatile)location.reload();return}if(a==='retry'){b.disabled=true;if(st.status().blocked){if(await st.retryLoad())location.reload();else storageBanner();return}await st.flush();storageBanner();return}if(a==='start'){showTab('home');window.nuvioStart?.();return}if(a==='cancel'){preview=null;message='';forgetSource();draw();return}if(a==='share'){try{tg.shareMessage(preparedId,sent=>{message=sent?tx('Backup sent.','Копия отправлена.'):tx('The file is still in your chat with NUVIO. You can forward it to Saved Messages.','Файл остался в чате с NUVIO. Его можно переслать в «Избранное».');draw()})}catch{message=tx('Forward the file from your chat with NUVIO to Saved Messages.','Перешли файл из чата с NUVIO в «Избранное».');draw()}return}if(busy)return;if(a==='send')preparedId='';busy=true;error=false;message=tx('Working…','Подождите…');draw();try{
+   if(a==='send'){const data=await st.snapshot();st.validateBackup(data);const result=await api('/backup',{action:'export',backup:data});if(!result.sent)throw Error('send');preparedId=typeof result.id==='string'?result.id:'';message=tx('Your backup is in the chat with NUVIO. Save it to Saved Messages.','Копия отправлена в чат с NUVIO. Сохрани её в «Избранное».')}
    if(a==='export'){const data=await st.snapshot();st.validateBackup(data);const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='nuvio-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);message=tx('Backup file is ready.','Файл с копией данных готов.')}
-   if(a==='restore'&&preview){const x=await st.restore(preview);preview=null;restored=!x.volatile;message=x.pending?tx('Entries are restored on this device. Sync is still pending.','Записи восстановлены на устройстве. Отправка в облако ещё ожидается.'):tx('Entries restored. Load them with the button below.','Записи восстановлены. Загрузите их кнопкой ниже.')}
+   if(a==='restore'&&preview){const x=await st.restore(preview);preview=null;restored=!x.volatile;if(!x.volatile)forgetSource();message=x.pending?tx('Entries are restored on this device. Sync is still pending.','Записи восстановлены на устройстве. Отправка в облако ещё ожидается.'):tx('Entries restored. Load them with the button below.','Записи восстановлены. Загрузите их кнопкой ниже.')}
   }catch{error=true;message=tx('The operation could not finish. Your existing data was not cleared. Check the connection or choose another file.','Не удалось завершить операцию. Текущие данные не очищались. Проверьте связь или выберите другой файл.')}finally{busy=false;draw()}});
+ function forgetSource(){if(sourceToken){api('/backup',{action:'consume',token:sourceToken}).catch(()=>{});sourceToken=''}try{const u=new URL(location.href);u.searchParams.delete('restore');history.replaceState(null,'',u.href)}catch{}}
+ async function incoming(){const token=new URLSearchParams(location.search).get('restore');if(!token||!/^[A-Za-z0-9_-]{32}$/.test(token))return;
+  showTab('p');busy=true;message=tx('Loading backup…','Загружаю копию…');draw();
+  try{const data=await api('/backup',{action:'load',token});st.validateBackup(data.backup);preview=data.backup;sourceToken=token;error=false;message=tx('Review the backup and confirm restoration.','Проверь копию и подтверди восстановление.')}
+  catch{error=true;message=tx('This backup is unavailable. Forward the JSON file to the bot again.','Копия недоступна. Перешли JSON-файл боту ещё раз.')}finally{busy=false;draw()}}
+ const splash=document.getElementById('splash');if(splash&&getComputedStyle(splash).display!=='none'){const ready=new MutationObserver(()=>{if(splash.classList.contains('off')||splash.style.display==='none'){ready.disconnect();incoming()}});ready.observe(splash,{attributes:true,attributeFilter:['class','style']})}else incoming();
  storageBanner();
 })();
 </script>
+<script>/* NUVIO_MOTION: delegated feedback and bounded, interruptible transitions. */
+(function(){
+ 'use strict';
+ const ids=['home','ft','nx','hl','g','pl','study','w','p'],roots=ids.map(id=>document.getElementById(id)).filter(Boolean);
+ const rootSelector=ids.map(id=>'#'+id).join(','),control='button,a[href],summary,[role=button],[data-h],[data-go],.gcard,.fcard,.libi,.hrow,.opt,label.nv-file';
+ const results='.out,.sy-ai,.hl-err,.sy-err,.nx-err,.nv-error,[role=alert],[role=status]',reduce=matchMedia('(prefers-reduced-motion:reduce)');
+ const easing='cubic-bezier(.16,1,.3,1)',jobs=new WeakMap(),active=new Set(),folds=new WeakMap(),folding=new Set(),revealed=new WeakSet();
+ const changed=new Set(),arrivals=new Set(),selected=new Set();let frame=0,intent=null,current=roots.find(el=>!el.hidden)?.id;
+ const enabled=el=>el&&!el.matches(':disabled,[aria-disabled=true]')&&!el.closest('[inert]');
+ const field=el=>el?.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])');
+ const visible=el=>el.isConnected&&!el.closest('[hidden]');
+ function play(el,frames,duration,id){
+  if(!el?.animate||!visible(el)||document.hidden)return;
+  jobs.get(el)?.cancel();const a=el.animate(frames,{duration,easing});a.id='nv-'+id;jobs.set(el,a);active.add(a);
+  const done=()=>{active.delete(a);if(jobs.get(el)===a)jobs.delete(el)};a.onfinish=done;a.oncancel=done;return a;
+ }
+ function view(el,from){
+  if(!el||from===el.id)return;
+  const order={home:0,ft:1,nx:1,hl:1,g:2,pl:3,study:4},body={ft:0,nx:1,hl:2};let distance=0;
+  if(from in order&&el.id in order){const delta=from in body&&el.id in body?body[el.id]-body[from]:order[el.id]-order[from];distance=Math.sign(delta)*14}
+  play(el,reduce.matches?[{opacity:.85},{opacity:1}]:[{opacity:.7,translate:distance+'px 0'},{opacity:1,translate:'0 0'}],reduce.matches?90:240,'view');
+ }
+ function identity(el){return JSON.stringify([el.tagName,el.id,el.getAttribute('name'),el.getAttribute('type'),[...el.attributes].filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value]).sort()])}
+ function remember(e){
+  if(!(e.target instanceof Element)||field(e.target))return;
+  const el=e.target.closest(control+',input[type=checkbox],input[type=radio],select');if(!enabled(el))return;
+  const root=el.closest(rootSelector);intent=root?{root,el,key:identity(el),until:performance.now()+1200,used:false}:null;
+  if(e.type==='click'&&e.detail===0&&!reduce.matches)play(el,[{scale:'.975'},{scale:'1'}],180,'key');
+ }
+ document.addEventListener('click',remember,true);document.addEventListener('change',remember,true);
+ document.addEventListener('submit',e=>{const root=e.target.closest(rootSelector);if(root){const el=e.submitter;if(enabled(el))intent={root,el,key:identity(el),until:performance.now()+1200,used:false}}},true);
+ function queue(){if(!frame)frame=requestAnimationFrame(update)}
+ function update(){
+  frame=0;const next=roots.find(el=>!el.hidden);
+  for(const a of [...active])if(!visible(a.effect.target))a.cancel();
+  for(const job of [...folding])if(!visible(job.details)){job.animation.cancel();job.finish();job.details.open=job.want}
+  const navigation=next&&next.id!==current;if(navigation){view(next,current);current=next.id;intent=null}
+  if(!navigation&&intent&&!intent.used&&intent.until>=performance.now()&&changed.has(intent.root)&&visible(intent.root)){
+   // Re-rendered controls keep their identity; their panel never animates.
+   const matches=visible(intent.el)?[intent.el]:[...intent.root.querySelectorAll(control+',input[type=checkbox],input[type=radio],select')].filter(el=>identity(el)===intent.key);
+   if(matches.length===1&&enabled(matches[0]))play(matches[0],reduce.matches?[{opacity:.75},{opacity:1}]:[{opacity:.8,scale:'.975'},{opacity:1,scale:'1'}],reduce.matches?80:180,'action');intent.used=true;
+  }
+  let count=0;for(const el of arrivals){if(revealed.has(el)||!visible(el)||!el.textContent.trim())continue;revealed.add(el);
+   if(count++<2&&!navigation)play(el,[{opacity:.55},{opacity:1}],reduce.matches?80:200,'result')}
+  for(const el of selected){if(!visible(el))continue;const icon=el.querySelector('.lu');if(icon&&!reduce.matches)play(icon,[{scale:'.86'},{scale:'1'}],180,'selection')}
+  changed.clear();arrivals.clear();selected.clear();
+ }
+ const observer=new MutationObserver(records=>{
+  for(const r of records){const el=r.target instanceof Element?r.target:r.target.parentElement,root=el?.closest(rootSelector);if(!root)continue;
+   if(r.type==='attributes'){
+    if(r.attributeName==='hidden'&&roots.includes(el)){queue();continue}
+    if(el.matches('button,[role=tab]')&&(r.attributeName==='class'||r.attributeName==='aria-selected'||r.attributeName==='aria-pressed')){
+     const on=el.classList.contains('on')||el.getAttribute('aria-selected')==='true'||el.getAttribute('aria-pressed')==='true';
+     const was=r.attributeName==='class'?(' '+(r.oldValue||'')+' ').includes(' on '):r.oldValue==='true';if(on&&!was){selected.add(el);queue()}}
+    continue;
+   }
+   changed.add(root);
+   for(const node of r.addedNodes){if(!(node instanceof Element))continue;if(node.matches(results))arrivals.add(node);node.querySelectorAll(results).forEach(x=>arrivals.add(x))}
+   const result=el.closest(results);if(result){revealed.delete(result);arrivals.add(result)}queue();
+  }
+ });
+ roots.forEach(el=>observer.observe(el,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['hidden','class','aria-selected','aria-pressed']}));
+ function fold(details,want){
+  const old=folds.get(details),start=details.getBoundingClientRect().height;old?.animation.cancel();old?.finish();
+  if(reduce.matches||!details.animate){details.open=want;return}
+  const summary=details.querySelector(':scope > summary');if(!summary)return;
+  if(!want&&details.contains(document.activeElement)&&!summary.contains(document.activeElement))summary.focus({preventScroll:true});
+  const overflow=details.style.overflow,box=details.style.boxSizing;details.open=true;
+  const css=getComputedStyle(details),edge=['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((n,k)=>n+(parseFloat(css[k])||0),0);
+  const end=want?details.getBoundingClientRect().height:summary.getBoundingClientRect().height+edge;
+  details.dataset.nvMotionOpen=String(want);details.style.overflow='hidden';details.style.boxSizing='border-box';
+  const animation=details.animate([{height:start+'px'},{height:end+'px'}],{duration:want?260:190,easing});animation.id='nv-details';
+  const job={details,animation,want};folds.set(details,job);folding.add(job);
+  const finish=()=>{folding.delete(job);if(folds.get(details)!==job)return;delete details.dataset.nvMotionOpen;details.style.overflow=overflow;details.style.boxSizing=box;folds.delete(details)};
+  job.finish=finish;animation.onfinish=()=>{if(folds.get(details)===job){details.open=want;finish()}};animation.oncancel=finish;
+ }
+ document.addEventListener('click',e=>{
+  if(e.defaultPrevented||!(e.target instanceof Element))return;const summary=e.target.closest('summary');if(!summary||e.target.closest('button,a,input,select,textarea'))return;
+  const details=summary.parentElement;if(details?.tagName!=='DETAILS')return;e.preventDefault();fold(details,!(folds.get(details)?.want??details.open));
+ });
+ function stop(){for(const a of [...active])a.cancel();for(const job of [...folding]){job.animation.cancel();job.finish();job.details.open=job.want}if(frame)cancelAnimationFrame(frame);frame=0;changed.clear();arrivals.clear();selected.clear();intent=null}
+ reduce.addEventListener?.('change',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+})();
+</script>
+
+
 </body></html>
 
