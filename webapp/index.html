@@ -2413,21 +2413,24 @@ const st=(()=>{
  // and use a reserved, reversible namespace only at the Telegram boundary.
  const cloudKey=k=>{const m=/^(sy_[tc]_[A-Za-z0-9_-]+)\.(\d+)$/.exec(k);return m?'nvp1_'+m[1]+'_'+m[2]:k};
  const logicalKey=k=>{const m=/^nvp1_(sy_[tc]_[A-Za-z0-9_-]+)_(\d+)$/.exec(k);return m?m[1]+'.'+m[2]:k};
- function remote(method,k,v){if(!cs)return new Promise((resolve,reject)=>{try{resolve(method==='getItem'?localStorage.getItem(k):method==='setItem'?localStorage.setItem(k,v):localStorage.removeItem(k))}catch(e){reject(e)}});
-  return new Promise((resolve,reject)=>{const version=rev.get(k)||0;let timedOut=false;const timer=setTimeout(()=>{timedOut=true;reject(new Error('storage timeout'))},5000),cb=(e,value)=>{clearTimeout(timer);if(timedOut&&method!=='getItem'&&(rev.get(k)||0)!==version&&cache.has(k)){if(stage(k,cache.get(k).v))setTimeout(()=>write(k),0)}e?reject(new Error(String(e))):resolve(value)};try{method==='setItem'?cs[method](cloudKey(k),v,cb):cs[method](cloudKey(k),cb)}catch(e){clearTimeout(timer);reject(e)}})}
+  function studyDeps(k,v){if(!/^sy_[tc]_[A-Za-z0-9_-]+$/.test(k)||typeof v!=='string')return[];try{const h=JSON.parse(v);return h?.v===2&&Number.isInteger(h.pages)&&h.pages>=0&&h.pages<=40&&/^[A-Za-z0-9_-]{1,40}$/.test(h.gen||'')?Array.from({length:h.pages},(_,i)=>k+'_p_'+h.gen+'_'+i):[]}catch{return[]}}
+ function studyObsolete(k,v){if(!/^sy_[tc]_[A-Za-z0-9_-]+$/.test(k)||typeof v!=='string')return[];try{const h=JSON.parse(v),p=h?.prev;if(h.v!==2||!p||!Number.isInteger(p.pages)||p.pages<0||p.pages>40||(p.v===2&&(!/^[A-Za-z0-9_-]{1,40}$/.test(p.gen||'')||p.gen===h.gen)))return[];return Array.from({length:p.pages},(_,i)=>p.v===2?k+'_p_'+p.gen+'_'+i:k+'.'+i)}catch{return[]}}
+  function remote(method,k,v){if(!cs)return new Promise((resolve,reject)=>{try{resolve(method==='getItem'?localStorage.getItem(k):method==='setItem'?localStorage.setItem(k,v):localStorage.removeItem(k))}catch(e){reject(e)}});
+  return new Promise((resolve,reject)=>{const version=rev.get(k)||0;let timedOut=false;const timer=setTimeout(()=>{timedOut=true;reject(new Error('storage timeout'))},5000),cb=(e,value)=>{clearTimeout(timer);if(timedOut&&method!=='getItem'&&(rev.get(k)||0)!==version&&cache.has(k)){if(stage(k,cache.get(k).v))setTimeout(()=>write(k),0)}if(!e&&method!=='getItem'&&value!==true)e='storage write was not acknowledged';e?reject(new Error(String(e))):resolve(value)};try{method==='setItem'?cs[method](cloudKey(k),v,cb):cs[method](cloudKey(k),cb)}catch(e){clearTimeout(timer);reject(e)}})}
  async function read(k){if(reads.has(k))return reads.get(k);const task=(async()=>{try{return await remote('getItem',k)}catch{await new Promise(r=>setTimeout(r,250));return remote('getItem',k)}})();reads.set(k,task);try{return await task}finally{reads.delete(k)}}
  async function get(k){seen.add(k);if(pending.has(k))return pending.get(k).v;const version=rev.get(k)||0;
   try{const value=await read(k),v=value==null||value===''?null:String(value);if((rev.get(k)||0)!==version)return cache.get(k)?.v??null;const e={v,p:false};cache.set(k,e);mirror(k,e);offline.delete(k);emit();return v}
   catch(error){if(cache.has(k)){offline.add(k);emit();return cache.get(k).v}blocked.add(k);emit();const e=new Error('NUVIO storage read failed');e.nuvioStorage=true;throw e}}
  async function write(k){if(running.has(k))return running.get(k);const task=(async()=>{while(pending.has(k)){
-   const job=pending.get(k);try{await remote(job.v===null?'removeItem':'setItem',k,job.v)}catch{job.failed=true;emit();return false}
-   if(pending.get(k)===job){pending.delete(k);job.p=false;cache.set(k,job);mirror(k,job)}offline.delete(k);emit()}
+   const job=pending.get(k);try{for(const dep of studyDeps(k,job.v)){if(pending.has(dep)){if(!await write(dep))throw Error('page pending')}else if(!cache.get(dep)?.v&&await get(dep)===null)throw Error('page missing')}await remote(job.v===null?'removeItem':'setItem',k,job.v)}catch{job.failed=true;emit();return false}
+   if(pending.get(k)===job){pending.delete(k);job.p=false;cache.set(k,job);mirror(k,job);for(const old of studyObsolete(k,job.v))if(!pending.has(old)&&stage(old,null))write(old)}offline.delete(k);emit()}
   return true})();running.set(k,task);try{return await task}finally{running.delete(k)}}
  function stage(k,v){seen.add(k);if(blocked.size){emit();return false}if(typeof v==='string'&&v.length>4096){invalid.add(k);emit();return false}invalid.delete(k);
   const e={v,p:true,durable:false,failed:!!pending.get(k)?.failed};rev.set(k,(rev.get(k)||0)+1);cache.set(k,e);pending.set(k,e);e.durable=mirror(k,e);emit();document.dispatchEvent(new CustomEvent('nuvio-data',{detail:{key:k}}));return true}
  async function set(k,v){return stage(k,String(v))?write(k):false}
  async function del(k){return stage(k,null)?write(k):false}
- async function flush(){if(flushing)return flushing;flushing=(async()=>{const keys=[...pending.keys()];let i=0;await Promise.all(Array.from({length:Math.min(4,keys.length)},async()=>{while(i<keys.length)await write(keys[i++])}));for(const k of [...offline])try{await get(k)}catch{}emit();return status()})();try{return await flushing}finally{flushing=null}}
+  async function group(k,v,entries){if(blocked.size||typeof v!=='string'||v.length>4096||entries.some(([key,value])=>key===k||typeof value!=='string'||value.length>4096))return false;for(const[key,value]of entries)if(!stage(key,value))return false;return stage(k,v)?write(k):false}
+  async function flush(){if(flushing)return flushing;flushing=(async()=>{const keys=[...pending.keys()];let i=0;await Promise.all(Array.from({length:Math.min(4,keys.length)},async()=>{while(i<keys.length)await write(keys[i++])}));for(const k of [...offline])try{await get(k)}catch{}emit();return status()})();try{return await flushing}finally{flushing=null}}
  // Recheck failed reads before reloading; editing remains locked until all modules
  // have loaded afresh, so partially initialized arrays can never overwrite history.
  async function retryLoad(){const results=await Promise.allSettled([...blocked].map(k=>read(k)));return results.every(x=>x.status==='fulfilled')&&!status().volatile}
@@ -2437,7 +2440,7 @@ const st=(()=>{
  async function restore(o){const {entries,device}=validateBackup(o);if(blocked.size)throw Error('storage');for(const[k,v]of entries)if(!stage(k,v))throw Error('storage');await flush();for(const[k,v]of Object.entries(device))localStorage.setItem(k,v);return status()}
  setTimeout(()=>{if(pending.size)flush()},2000);addEventListener('online',()=>flush());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')flush()});setInterval(()=>{if(pending.size&&navigator.onLine!==false)flush()},30000);
  addEventListener('unhandledrejection',e=>{if(e.reason?.nuvioStorage)e.preventDefault()});
- window.nuvioStorage={get,set,del,flush,retryLoad,status,snapshot,validateBackup,restore};return window.nuvioStorage;
+ window.nuvioStorage={get,set,del,group,flush,retryLoad,status,snapshot,validateBackup,restore};return window.nuvioStorage;
 })();
 const jget=async(k,d)=>{const raw=await st.get(k);try{return JSON.parse(raw)??d}catch{return d}};
 // one CloudStorage value holds 4096 chars: inside one value old notes go first, then the oldest items.
@@ -2574,7 +2577,7 @@ async function api(path,body){
   if(!API_URL)throw new Error(t('e0'));
   let r;try{r=await fetch(API_URL+path,{method:'POST',headers:{'Content-Type':'application/json','X-Init-Data':tg?.initData||'','ngrok-skip-browser-warning':'1'},body:JSON.stringify({...body,lang})})}
   catch{throw new Error(t('e1'))}
-  if(r.status===429)throw new Error(t('e2'));if(r.status===401)throw new Error(t('e3'));if(r.status===403)throw new Error(t('e5'));if(!r.ok)throw new Error(t('e4'));
+  if(r.status===429)throw new Error(t('e2'));if(r.status===401)throw new Error(t('e3'));if(r.status===403)throw new Error(t('e5'));if(!r.ok){if(path==='/fipi'&&r.status>=500)throw new Error(lang==='en'?'The FIPI task bank is not responding. Try again later.':'Банк заданий ФИПИ не отвечает. Попробуй загрузить задания позже.');throw new Error(t('e4'))}
   return r.json();
 }
 
@@ -4896,7 +4899,7 @@ const ru=()=>lang!=='en',tr=(en,r)=>ru()?r:en,E=s=>esc(String(s??'')),pad=n=>Str
 const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},today=()=>dk(Date.now());
 const pd=k=>{const[y,m,d]=String(k).split('-').map(Number);return new Date(y,(m||1)-1,d||1)},dayN=k=>Math.round(pd(k)/864e5),nowN=()=>dayN(today());
 const kN=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
-const diff=k=>dayN(k)-nowN(),fd=k=>pd(k).toLocaleDateString(loc(),{day:'numeric',month:'short'}),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const diff=k=>dayN(k)-nowN(),fd=k=>pd(k).toLocaleDateString(loc(),{day:'numeric',month:'short'}),uid=()=>Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);
 const hm=m=>{m=Math.round(m||0);return m<60?m+' '+tr('min','мин'):Math.floor(m/60)+' '+tr('h','ч')+(m%60?' '+m%60+' '+tr('min','мин'):'')};
 const region=c=>{if(c==='INT')return tr('International','Международные');try{return new Intl.DisplayNames([ru()?'ru':'en'],{type:'region'}).of(c)}catch{return c}};
 const langName=c=>{try{return new Intl.DisplayNames([ru()?'ru':'en'],{type:'language'}).of(c)}catch{return c}};
@@ -5034,24 +5037,70 @@ async function load(){if(D.loaded)return;const g=(k,d)=>jget(k,d).then(v=>v??d);
   D.ege['ege:math_prof']=m;await st.set(gkey('ege:math_prof'),JSON.stringify(m));await st.del(KEYS.ege);if(D.prof.exams.includes('ege')&&!mySubs(exam('ege')).length){D.prof.subj.ege=['math_prof'];await st.set(KEYS.prof,JSON.stringify(D.prof))}}
  D.loaded=true}
 // One CloudStorage value holds 4096 chars: lists that must not lose data refuse to grow and tell the user.
-async function put(k,v){const s=JSON.stringify(v);if(s.length>4000)throw new Error(tr('This list is full (Telegram storage limit). Remove older items first.','Список заполнен (лимит хранилища Telegram). Удалите старые записи.'));await st.set(k,s)}
+async function put(k,v){const s=JSON.stringify(v);if(s.length>4000)throw new Error(tr('This list is full (Telegram storage limit). Remove older items first.','Список заполнен (лимит хранилища Telegram). Удалите старые записи.'));if(!await st.set(k,s))throw storageError()}
 const safePut=async(k,v)=>{try{await put(k,v);return true}catch(e){note(e.message);return false}};
-async function subjData(sid){if(D.topics[sid])return;const g=(k,d)=>jget(k,d).then(v=>v??d);[D.topics[sid],D.mats[sid],D.cards[sid]]=await Promise.all([loadPages('sy_t_'+sid),g('sy_m_'+sid,[]),loadPages('sy_c_'+sid)])}
-// Long lists (card decks) are split into pages; the base key keeps the page count (or, in old data, the list itself).
-async function loadPages(base){const head=await jget(base,[]);if(Array.isArray(head))return head;const n=+head.pages||0,parts=await Promise.all(Array.from({length:n},(_,i)=>jget(base+'.'+i,[])));return parts.flat().filter(Boolean)}
-async function savePages(base,list){const pages=[];let cur=[],len=2;for(const x of list){const l=JSON.stringify(x).length+1;if(len+l>3900&&cur.length){pages.push(cur);cur=[];len=2}cur.push(x);len+=l}if(cur.length)pages.push(cur);
- if(pages.length>40)throw new Error(tr('This deck is full. Split it into another subject.','Колода переполнена. Разделите её на другой предмет.'));
- const prev=await jget(base,[]),old=Array.isArray(prev)?0:+prev.pages||0;for(let i=0;i<pages.length;i++)await st.set(base+'.'+i,JSON.stringify(pages[i]));for(let i=pages.length;i<old;i++)await st.del(base+'.'+i);await st.set(base,JSON.stringify({pages:pages.length}))}
-async function putTopics(sid){try{await savePages('sy_t_'+sid,D.topics[sid]||[]);return true}catch(e){note(String(e.message||e));return false}}
+const subjLoads=new Map(),topicFills=new Map(),pageWrites=new Map(),pageHealth=new Map(),subjErrors=new Map();
+const pageKey=(base,h,i)=>h?.v===2&&h.gen?base+'_p_'+h.gen+'_'+i:base+'.'+i;
+const storageError=()=>new Error(tr('Could not confirm saving. Please retry when connected.','Не удалось подтвердить сохранение. Повтори попытку после восстановления связи.'));
+async function subjData(sid){
+ if(D.topics[sid]&&D.mats[sid]&&D.cards[sid])return;
+ if(subjLoads.has(sid))return subjLoads.get(sid);
+ const job=(async()=>{const [topics,mats,cards]=await Promise.all([loadPages('sy_t_'+sid),jget('sy_m_'+sid,[]),loadPages('sy_c_'+sid)]);
+  if(!D.subj.some(s=>s.id===sid))return;
+  if(!D.topics[sid])D.topics[sid]=topics;if(!D.mats[sid])D.mats[sid]=mats;if(!D.cards[sid])D.cards[sid]=cards;subjErrors.delete(sid)})();
+ subjLoads.set(sid,job);try{await job}catch(e){subjErrors.set(sid,e);throw e}finally{if(subjLoads.get(sid)===job)subjLoads.delete(sid)}
+}
+async function loadPages(base,attempt=0){
+ const raw=await st.get(base);if(raw===null){pageHealth.set(base,{present:false,complete:true});return[]}
+ let head;try{head=JSON.parse(raw)}catch{throw new Error(tr('Saved study data could not be read. Reload before editing.','Не удалось прочитать сохранённые данные учёбы. Повтори загрузку перед изменением.'))}
+ if(Array.isArray(head)){pageHealth.set(base,{present:true,complete:true});return head}
+ if(!head||!Number.isInteger(head.pages)||head.pages<0||head.pages>40||(head.v===2&&!/^[A-Za-z0-9_-]{1,40}$/.test(head.gen||'')))throw storageError();
+ let complete=true;const parts=await Promise.all(Array.from({length:head.pages},async(_,i)=>{
+  const value=await st.get(pageKey(base,head,i));if(value===null){complete=false;return[]}
+  try{const list=JSON.parse(value);if(!Array.isArray(list))throw Error();return list}catch{complete=false;return[]}}));
+ const list=parts.flat().filter(Boolean);if(head.v===2&&list.length!==head.count)complete=false;
+ if(!complete&&attempt<1&&await st.get(base)!==raw)return loadPages(base,attempt+1);
+ pageHealth.set(base,{present:true,complete});return list;
+}
+async function savePages(base,list,repair=false){
+ const snapshot=JSON.parse(JSON.stringify(list)),previous=pageWrites.get(base)||Promise.resolve();
+ const job=previous.catch(()=>{}).then(async()=>{
+  if(pageHealth.get(base)?.complete===false&&!repair)throw new Error(tr('Some saved pages are missing. Reload before changing this list.','Часть сохранённых страниц не загрузилась. Повтори загрузку перед изменением списка.'));
+  const pages=[];let current=[],len=2;
+  for(const item of snapshot){const size=JSON.stringify(item).length+1;if(size>3898)throw storageError();if(len+size>3900&&current.length){pages.push(current);current=[];len=2}current.push(item);len+=size}
+  if(current.length)pages.push(current);if(pages.length>40)throw new Error(tr('This deck is full. Split it into another subject.','Колода переполнена. Разделите её на другой предмет.'));
+  const old=await jget(base,[]),head={v:2,gen:uid(),pages:pages.length,count:snapshot.length};
+  if(!Array.isArray(old)&&Number.isInteger(old?.pages)&&old.pages>=0&&old.pages<=40)head.prev=old.v===2?{v:2,gen:old.gen,pages:old.pages}:{pages:old.pages};
+  const entries=pages.map((p,i)=>[pageKey(base,head,i),JSON.stringify(p)]);
+  if(!await st.group(base,JSON.stringify(head),entries))throw storageError();
+  pageHealth.set(base,{present:true,complete:true});
+  // st removes the previous generation only after acknowledging this header, including delayed retries.
+ });
+ pageWrites.set(base,job);try{await job}finally{if(pageWrites.get(base)===job)pageWrites.delete(base)}
+}
+async function putTopics(sid,repair=false){try{await savePages('sy_t_'+sid,D.topics[sid]||[],repair);return true}catch(e){note(e.message);return false}}
+
 // subject typed by name -> official ЕГЭ/ОГЭ subject: every word stem of the name is in the official name (one match, or an exact one)
 const nameKey=n=>new Set(String(n||'').toLowerCase().replace(/ё/g,'е').split(/[^a-zа-я]+/).filter(w=>w.length>2).map(w=>w.slice(0,5)));
 function subjByName(x,n){const k=nameKey(n),L=offList(x)||[],sub=(a,b)=>[...a].every(w=>b.has(w));if(!k.size)return null;
  const hit=L.filter(S=>[S.ru,S.en].some(m=>sub(k,nameKey(m))));return hit.length===1?hit[0]:hit.find(S=>[S.ru,S.en].some(m=>{const q=nameKey(m);return q.size===k.size&&sub(q,k)}))||null}
 // once per subject: add the FIPI codifier tree to ЕГЭ/ОГЭ subjects added before the data loaded or saved when long lists were cut to sections
-async function fillTopics(s){const x=exam(s.ex);if(s.tf||!x?.fipi)return false;try{await loadFipi()}catch{return false}await subjData(s.id);
- const S=offSubj(x,s.ref)||subjByName(x,s.n);if(!S)return false;const full=codifierTopics(S),T=D.topics[s.id]||[],have=new Map(T.map(t=>[t.n,t])),out=[...T];
- for(const t of full){if(have.has(t.n))continue;if(!t.p){out.push(t);have.set(t.n,t);continue}const par=full.find(r=>r.id===t.p),P=par&&have.get(par.n);if(P)out.push({...t,p:P.id})}
- s.tf=1;if(!s.ref)s.ref=S.id;await safePut(KEYS.subj,D.subj);if(out.length===T.length)return false;D.topics[s.id]=out;return putTopics(s.id)}
+async function fillTopics(s){
+ if(topicFills.has(s.id))return topicFills.get(s.id);
+ const job=(async()=>{const x=exam(s.ex);if(!x?.fipi)return false;await subjData(s.id);
+  const health=pageHealth.get('sy_t_'+s.id);if(s.tf&&health?.present&&health.complete)return false;
+  try{await loadFipi()}catch{return false}if(!D.subj.some(x=>x.id===s.id))return false;
+  const S=offSubj(x,s.ref)||subjByName(x,s.n);if(!S)return false;
+  const full=codifierTopics(S),existing=D.topics[s.id]||[],have=new Map(existing.map(t=>[t.n,t])),out=[...existing];
+  let changed=false;
+  for(const t of full){const found=have.get(t.n);if(!t.p){if(!found){out.push(t);have.set(t.n,t);changed=true}continue}
+   const parent=full.find(p=>p.id===t.p),p=parent&&have.get(parent.n);if(!p)continue;
+   if(found){if(found.p!==p.id){found.p=p.id;changed=true}continue}const item={...t,p:p.id};out.push(item);have.set(t.n,item);changed=true}
+  D.topics[s.id]=out;if(!await putTopics(s.id,true))return false;
+  s.tf=1;if(!s.ref)s.ref=S.id;await safePut(KEYS.subj,D.subj);return changed;
+ })();topicFills.set(s.id,job);try{return await job}finally{if(topicFills.get(s.id)===job)topicFills.delete(s.id)}
+}
+
 const saveCards=async sid=>{try{await savePages('sy_c_'+sid,D.cards[sid]);return true}catch(e){note(e.message);return false}};
 async function examData(id){if(D.res[id])return;const g=(k,d)=>jget(k,d).then(v=>v??d);[D.res[id],D.err[id]]=await Promise.all([g('sy_r_'+id,[]),g('sy_e_'+id,[])])}
 // study log: [dayNumber, minutes, subjectId] — shortcut: keeps ~180 days in one value; older days drop first.
@@ -5162,8 +5211,8 @@ function subjSection(){
  else if(list)h+=sel('sySubP',[['',tr('Choose a subject','Выберите предмет')],...list.filter(s=>!D.subj.some(d=>d.ex===exId&&d.ref===s.id)).map(s=>[s.id,offName(s)])],'',tr('Subject','Предмет'));
  else h+=inp('sySubN',tr('Name','Название'),'','text','maxlength="40" placeholder="'+(exId==='ap'?tr('e.g. AP Calculus AB','например, AP Calculus AB'):tr('e.g. Algebra','например, Алгебра'))+'"');
  h+='<button class="p" data-sy="addsubj">'+tr('Add subject','Добавить предмет')+'</button></details></section>';
- D.subj.forEach(s=>{if(!D.topics[s.id])subjData(s.id).then(()=>{if(V.tab==='exams'&&!V.d)render()})});return h}
-VIEWS.subject=()=>{const sid=V.d.id,s=D.subj.find(x=>x.id===sid);if(!s){V.d=null;return VIEWS.exams()}if(!D.topics[sid]){subjData(sid).then(render);return busyBox(tr('Loading…','Загрузка…'))}
+ D.subj.forEach(s=>{if(!D.topics[s.id]&&!subjErrors.has(s.id)&&!subjLoads.has(s.id))subjData(s.id).then(()=>fillTopics(s)).then(()=>{if(V.tab==='exams'&&!V.d)render()},e=>{subjErrors.set(s.id,e);note(e.message);if(V.tab==='exams'&&!V.d)render()})});return h}
+VIEWS.subject=()=>{const sid=V.d.id,s=D.subj.find(x=>x.id===sid);if(!s){V.d=null;return VIEWS.exams()}if(subjErrors.has(sid))return back(tr('Exams','Экзамены'))+'<p class="sy-err">'+E(friendlyError(subjErrors.get(sid)))+'</p><button class="sy-btn2" data-sy="subretry">'+tr('Reload data','Повторить загрузку')+'</button>';if(!D.topics[sid]){if(!subjLoads.has(sid))subjData(sid).then(render,e=>{subjErrors.set(sid,e);render()});return busyBox(tr('Loading…','Загрузка…'))}
  const sub=V.sub||'topics',T=[['topics','Темы','Topics'],['mats','Материалы','Materials'],['cards','Карточки','Cards'],['quiz','Тест','Test']];
  let h=back(V.d.from?exName(exam(V.d.from.ex)):tr('Exams','Экзамены'))+'<header class="sy-head"><h2>'+E(s.n)+'</h2><p>'+(mastery(sid)??0)+'% '+tr('mastered','освоено')+(s.ex?' · '+E(exName(exam(s.ex))):'')+' · <button class="sy-link sy-del" data-sy="delsubj">'+tr('Delete subject','Удалить предмет')+'</button></p></header>';
  h+='<div class="sy-seg" role="tablist">'+T.map(([k,r,e])=>'<button role="tab" aria-selected="'+(sub===k)+'" data-sy="sub" data-v="'+k+'"'+(sub===k?' class="on"':'')+'>'+(ru()?r:e)+(k==='cards'&&dueCards(sid)?' <span class="sy-pill">'+dueCards(sid)+'</span>':'')+'</button>').join('')+'</div>';
@@ -5241,7 +5290,7 @@ function modesCard(S){if(!S.tasks||!S.proj)return'';const n=S.tasks.length;
   '<button class="sy-mode" data-sy="run" data-v="exam"><b>'+tr('Exam','Экзамен')+'</b><span>'+(S.minutes?hm(S.minutes)+' · ':'')+tr('timer','таймер')+'</span><small>'+tr('Answers are checked at the end, with your primary score','Ответы проверяются в конце, с первичным баллом')+'</small></button>'+
   '<button class="sy-mode" data-sy="run" data-v="train"><b>'+tr('Practice','Тренировка')+'</b><span>'+tr('no timer','без таймера')+'</span><small>'+tr('Each answer is checked at once, with the AI solution','Ответ проверяется сразу, есть решение ИИ')+'</small></button></div>'+
   '<p class="sy-src">'+tr('Only prototypes from the FIPI open bank. The bank has no exam task numbers, so AI matches each prototype to its number in the FIPI 2027 plan.','Только прототипы из открытого банка ФИПИ. Номеров экзамена в банке нет, поэтому прототип к каждому номеру по плану ФИПИ 2027 подбирает ИИ.')+'</p></section>'}
-function notebookRow(x,S){const s=D.subj.find(z=>z.ex===x.id&&z.ref===S.id),n=s&&D.topics[s.id]?.length,m=s&&mastery(s.id);if(s&&!D.topics[s.id])subjData(s.id).then(()=>{if(V.d?.id===x.id)render()});
+function notebookRow(x,S){const s=D.subj.find(z=>z.ex===x.id&&z.ref===S.id),n=s&&D.topics[s.id]?.length,m=s&&mastery(s.id);if(s&&!D.topics[s.id]&&!subjLoads.has(s.id)&&!subjErrors.has(s.id))subjData(s.id).then(()=>fillTopics(s)).then(()=>{if(V.d?.id===x.id)render()},e=>{subjErrors.set(s.id,e);note(e.message)});
  return '<section class="sy-card sy-nb"><button class="sy-row" data-sy="notebook"><span><b>'+tr('Topics and notes','Темы и конспекты')+'</b><small>'+(n?n+' '+tr('topics','тем')+(m!=null?' · '+m+'% '+tr('mastered','освоено'):''):tr('Official topics, materials, flashcards, tests','Официальные темы, материалы, карточки, тесты'))+'</small></span><i class="sy-chev" aria-hidden="true"></i></button></section>'}
 function subjCard(x,S){let h='<section class="sy-card"><div class="sy-ch"><h3>'+tr('Tasks by number','Задания по номерам')+'</h3><span>'+[S.total&&S.total+' '+tr('tasks','заданий'),S.maxPrimary&&S.maxPrimary+' '+tr('primary pts','перв. баллов'),S.minutes&&hm(S.minutes)].filter(Boolean).join(' · ')+'</span></div>';
  if(S.tasks){h+='<div class="sy-tasks">'+S.tasks.map(t=>'<button class="sy-tn '+tstate(tstat(x.id,S.id,t[0]))+(t[1]!=='Б'?' p2':'')+(V.task===t[0]?' sel':'')+'" data-sy="task" data-v="'+t[0]+'" aria-label="'+tr('Task ','Задание ')+t[0]+': '+E(cut(t[3],60))+'">'+t[0]+'</button>').join('')+'</div><p class="sy-legend"><i class="ok"></i>'+tr('mastered','освоено')+' <i class="work"></i>'+tr('needs practice','нужно повторить')+' <i></i>'+tr('not started','не начато')+' <i class="p2"></i>'+tr('advanced or high level','повышенный или высокий уровень')+'</p>';
@@ -5652,10 +5701,11 @@ const A={
  async pdel(){const x=D.plan.find(p=>p.id===V.pe);if(!x||!await ask(tr('Delete this item?','Удалить запись?')))return;await unremind(x);D.plan=D.plan.filter(p=>p!==x);V.pe=null;await savePlan();render()},
  subj(b){V.d={k:'subj',id:b.dataset.id};V.sub='topics';render();scrollTo(0,0);const s=D.subj.find(z=>z.id===b.dataset.id);if(s)fillTopics(s).then(ch=>{if(ch&&V.d?.id===s.id)render()})},
  async delsubj(){const sid=V.d.id;if(!await ask(tr('Delete this subject with its topics, materials and cards?','Удалить предмет вместе с темами, материалами и карточками?')))return;await subjData(sid);
-  for(const m of D.mats[sid]||[])await st.del('sy_x_'+m.id);for(const b of ['sy_c_','sy_t_']){const head=await jget(b+sid,[]);for(let i=0;i<(+head?.pages||0);i++)await st.del(b+sid+'.'+i)}
+  for(const m of D.mats[sid]||[])await st.del('sy_x_'+m.id);for(const b of ['sy_c_','sy_t_']){const head=await jget(b+sid,[]);for(let i=0;i<(+head?.pages||0);i++)await st.del(pageKey(b+sid,head,i))}
   for(const k of ['sy_t_','sy_m_','sy_c_'])await st.del(k+sid);D.subj=D.subj.filter(x=>x.id!==sid);delete D.topics[sid];delete D.mats[sid];delete D.cards[sid];delete D.quiz[sid];delete D.quiz['rev:'+sid];
   await safePut(KEYS.subj,D.subj);await st.set(KEYS.quiz,JSON.stringify(D.quiz));V.d=null;render()},
- async addtopic(){const sid=V.d.id,n=val('syTopN');if(!n)return $('syTopN').focus();D.topics[sid].push({id:uid(),n,p:val('syTopP')||null,m:0});if(await putTopics(sid))render()},
+  subretry(){location.reload()},
+  async addtopic(){const sid=V.d.id,n=val('syTopN');if(!n)return $('syTopN').focus();D.topics[sid].push({id:uid(),n,p:val('syTopP')||null,m:0});if(await putTopics(sid))render()},
  async mast(b){const sid=V.d.id,t=D.topics[sid].find(x=>x.id===b.dataset.id);t.m=((t.m||0)+1)%5;await putTopics(sid);render()},
  async deltopic(b){const sid=V.d.id;if(!await ask(tr('Delete this topic and its subtopics?','Удалить тему и её подтемы?')))return;D.topics[sid]=D.topics[sid].filter(x=>x.id!==b.dataset.id&&x.p!==b.dataset.id);await putTopics(sid);render()},
  async addmat(){const sid=V.d.id,t=val('syMatT')||tr('Note','Конспект'),x=val('syMatX');if(!x)return $('syMatX').focus();if(D.mats[sid].length>=40)return note(tr('Up to 40 materials per subject. Delete old ones first.','До 40 материалов на предмет. Удалите старые.'));const id=uid();
@@ -5703,10 +5753,13 @@ const A={
  // a subject from the official list (ЕГЭ/ОГЭ, SAT/IELTS sections) or a free name; official ones also become "my subjects" of the exam
  async addsubj(){const exId=val('sySubE'),x=exam(exId);let n,ref='';
   if($('sySubP')){ref=val('sySubP');if(!ref)return $('sySubP').focus();n=offName(offSubj(x,ref))}else{n=val('sySubN');if(!n)return $('sySubN').focus()}
-  const s={id:uid(),n,ex:exId};if(ref)s.ref=ref;D.subj.push(s);if(!await safePut(KEYS.subj,D.subj)){D.subj.pop();return}
-  const S=x?.fipi&&offSubj(x,ref),tp=S?codifierTopics(S):[];D.topics[s.id]=tp;D.mats[s.id]=[];D.cards[s.id]=[];if(tp.length)await putTopics(s.id);s.tf=1;
-  if(ref){D.prof.subj={...D.prof.subj,[exId]:[...new Set([...mySubs(x),ref])]};if(!D.prof.exams.includes(exId))D.prof.exams.push(exId);await safePut(KEYS.prof,D.prof)}
-  V.f.newEx='';ok(tp.length?tr('Topics added from the FIPI codifier: ','Темы из кодификатора ФИПИ: ')+tp.length:undefined);render()},
+   if(st.status().blocked)return note(storageError().message);
+   const s={id:uid(),n,ex:exId};if(ref)s.ref=ref;D.subj.push(s);
+   const S=x?.fipi&&offSubj(x,ref),tp=S?codifierTopics(S):[];D.topics[s.id]=tp;D.mats[s.id]=[];D.cards[s.id]=[];
+   const topicsOK=!tp.length||await putTopics(s.id);if(topicsOK&&S)s.tf=1;
+   const subjectOK=await safePut(KEYS.subj,D.subj);let profileOK=true;
+   if(ref){D.prof.subj={...D.prof.subj,[exId]:[...new Set([...mySubs(x),ref])]};if(!D.prof.exams.includes(exId))D.prof.exams.push(exId);profileOK=await safePut(KEYS.prof,D.prof)}
+   V.f.newEx='';if(topicsOK&&subjectOK&&profileOK)ok(tp.length?tr('Topics added from the FIPI codifier: ','Темы из кодификатора ФИПИ: ')+tp.length:undefined);render()},
  async esubpick(b){const x=exam(V.d.id),id=b.dataset.v,L=mySubs(x);D.prof.subj={...D.prof.subj,[x.id]:L.includes(id)?L.filter(s=>s!==id):[...L,id]};await safePut(KEYS.prof,D.prof);render()},
  fchip(b){V.f[b.dataset.k]=b.dataset.v;V.task=null;V.fp=null;V.ai.st=null;render()},
  task(b){const n=+b.dataset.v;V.task=V.task===n?null:n;V.fp=null;V.ai.st=null;render()},
