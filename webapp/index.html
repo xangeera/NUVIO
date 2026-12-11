@@ -3834,7 +3834,7 @@ $('hl').addEventListener('input',e=>{const d=e.target.dataset;if(d.f)HL.f[d.f]=e
 const WE={0:ico('sun','lu-sun'),1:ico('cloud-sun','lu-sun'),2:ico('cloud-sun','lu-sun'),3:ico('cloud'),45:ico('cloud-fog'),48:ico('cloud-fog'),51:ico('cloud-drizzle'),53:ico('cloud-drizzle'),55:ico('cloud-drizzle'),61:ico('cloud-rain'),63:ico('cloud-rain'),65:ico('cloud-rain'),71:ico('cloud-snow'),73:ico('cloud-snow'),75:ico('snowflake'),80:ico('cloud-rain'),81:ico('cloud-rain'),82:ico('cloud-rain'),95:ico('cloud-lightning'),96:ico('cloud-lightning'),99:ico('cloud-lightning')};
 const WK={0:'w0',1:'w1',2:'w2',3:'w3',45:'w45',48:'w45',51:'w51',53:'w51',55:'w51',61:'w61',63:'w61',65:'w65',71:'w71',73:'w71',75:'w75',80:'w80',81:'w80',82:'w82',95:'w95',96:'w96',99:'w96'};
 const isNight=h=>h>=21||h<6;
-const WEATHER_ART={"clearDay":"img/weather/clear-day.ec5c1db1.jpg","clearNight":"img/weather/clear-night.4728df12.jpg","fog":"img/weather/fog.ce3d3b30.jpg","winterDay":"img/weather/winter-day.dad3ff07.jpg","winterNight":"img/weather/winter-night.47847b13.jpg","rainDay":"img/weather/rain-day.b222d559.jpg","rainNight":"img/weather/rain-night.29682095.jpg","storm":"img/weather/storm.9bbb44d8.jpg","snowDay":"img/weather/snow-day.66e99a03.jpg","snowNight":"img/weather/snow-night.3f3bdeb6.jpg","fogNight":"img/weather/fog-night.44748478.jpg","overcast":"img/weather/overcast.f0ae750f.jpg","heat":"img/weather/heat.6c3ee7c7.jpg","windy":"img/weather/windy.04c0de17.jpg","sunrise":"img/weather/sunrise.077c918a.jpg","sunset":"img/weather/sunset.53381de0.jpg","spring":"img/weather/spring.f749e874.jpg","summer":"img/weather/summer.35adf245.jpg","autumn":"img/weather/autumn.6808cb8d.jpg","halloween":"img/weather/halloween.0df1b14c.jpg"};
+const WEATHER_ART={"clearDay":"img/weather/clear-day-photo.e7b641dc.webp","clearNight":"img/weather/clear-night-photo.6ce43c06.webp","fog":"img/weather/fog-photo.7153c1e0.webp","winterDay":"img/weather/winter-day-photo.11e7e718.webp","winterNight":"img/weather/winter-night-photo.24be04c5.webp","rainDay":"img/weather/rain-day-photo.26712f6e.webp","rainNight":"img/weather/rain-night-photo.daf20420.webp","storm":"img/weather/storm-photo.9743aa29.webp","snowDay":"img/weather/snow-day-photo.0996fb8d.webp","snowNight":"img/weather/snow-night-photo.0fe33c6d.webp","fogNight":"img/weather/fog-night-photo.a0cb4e91.webp","overcast":"img/weather/overcast-photo.b7b07c08.webp","heat":"img/weather/heat-photo.0c66e501.webp","windy":"img/weather/windy-photo.0f72c70a.webp","sunrise":"img/weather/sunrise-photo.d882fca4.webp","sunset":"img/weather/sunset-photo.fcf0798b.webp","spring":"img/weather/spring-photo.58698fdd.webp","summer":"img/weather/summer-photo.535070d4.webp","autumn":"img/weather/autumn-photo.c9bafcc8.webp","halloween":"img/weather/halloween-photo.82428bc3.webp"};
 const WEATHER_SCRIM={"clearDay":0.44,"clearNight":0.3,"fog":0.44,"winterDay":0.52,"winterNight":0.3,"rainDay":0.52,"rainNight":0.3,"storm":0.3,"snowDay":0.36,"snowNight":0.36,"fogNight":0.3,"overcast":0.52,"heat":0.52,"windy":0.44,"sunrise":0.52,"sunset":0.3,"spring":0.44,"summer":0.3,"autumn":0.44,"halloween":0.3};
 function weatherArtwork(code,night,now=new Date(),x={}){
   const A=WEATHER_ART,month=now.getMonth(),day=now.getDate(),holiday=(month===11)||(month===0&&day<=8);
@@ -3858,6 +3858,16 @@ function weatherArtwork(code,night,now=new Date(),x={}){
   return A.clearDay;
 }
 function weatherScrim(src){const k=Object.keys(WEATHER_ART).find(n=>WEATHER_ART[n]===src),a=WEATHER_SCRIM[k]||.36;return[a,+(a*.45).toFixed(2)]}
+const WEATHER_EFFECTS={clearDay:'light',clearNight:'glow',fog:'mist',winterDay:'snow',winterNight:'glow',rainDay:'rain',rainNight:'rain',storm:'rain',snowDay:'snow',snowNight:'snow',fogNight:'mist',overcast:'mist',heat:'light',windy:'wind',sunrise:'light',sunset:'glow',spring:'light',summer:'light',autumn:'wind',halloween:'glow'};
+function weatherEffect(art){
+  if(navigator.connection?.saveData)return '';
+  const scene=Object.keys(WEATHER_ART).find(key=>WEATHER_ART[key]===art);
+  const effect=WEATHER_EFFECTS[scene];
+  if(!effect)return '';
+  const count={rain:24,snow:22,wind:12,mist:2,light:1,glow:1}[effect];
+  const layers=Array.from({length:count},(_,i)=>`<b style="--fx-x:${(i*53+7)%100}%;--fx-y:${(i*41+2)%100}%;--fx-delay:${i%7*150}ms"></b>`).join('');
+  return `<span class="wx-fx" data-weather="${effect}" aria-hidden="true">${layers}</span>`;
+}
 const w=(c,night)=>[night&&c<=2?(c===2?ico('cloud-moon','lu-moon'):ico('moon','lu-moon')):(WE[c]||ico('thermometer')),t(WK[c]||'w0')];
 const cloud=dy=>`<g stroke="none" transform="translate(0 ${dy})"><circle cx="17" cy="31" r="8"/><circle cx="28" cy="25" r="10"/><circle cx="38" cy="31" r="7"/><rect x="17" y="31" width="21" height="8"/></g>`;
 const drop=x=>`<path stroke="none" transform="translate(${x} 0)" d="M0 35c-2 3-3 4.2-3 5.6a3 3 0 0 0 6 0c0-1.4-1-2.6-3-5.6z"/>`;
@@ -3954,17 +3964,26 @@ const wdCatName=c=>{const x=wdCat(c);return wdL(x[1],x[2])};
 const WD_GUESS=[['shoes',/кроссов|кед[ыа]?\b|ботин|туфл|сапог|сандал|лофер|мокасин|угг|сникер|слипон|шлёп|шлеп|sneaker|boot|shoe|sandal|loafer/i],['outer',/куртк|пальто|пуховик|плащ|пиджак|ветровк|парк[аи]\b|тренч|бомбер|жилет|шуб[аы]|дублён|косух|jacket|coat|parka|blazer|vest|trench|bomber/i],['dress',/плать|комбинез|сарафан|dress|jumpsuit/i],['bottom',/брюк|джинс|юбк|шорт|штан|леггин|лосин|карго|чинос|jeans|trousers|pants|skirt|shorts|leggings|chinos/i],['hat',/шапк|кепк|панам|берет|шляп|бейсболк|\bhat\b|\bcap\b|beanie/i],['acc',/шарф|сумк|ремень|ремн|перчат|варежк|очки|рюкзак|зонт|платок|галстук|scarf|bag|belt|glove|sunglass|backpack|umbrella|\btie\b/i],['top',/футболк|рубашк|свитер|худи|кофт|лонгслив|толстовк|свитшот|водолазк|блузк|\bтоп\b|майк|поло|кардиган|джемпер|t-?shirt|shirt|sweater|hoodie|sweatshirt|blouse|\btop\b|polo|cardigan|jumper/i]];
 const wdGuess=n=>(WD_GUESS.find(([,re])=>re.test(n))||[''])[0];
 const wdNorm=x=>{if(typeof x==='string')x={n:x,c:wdGuess(x)};if(!x||typeof x.n!=='string'||!x.n.trim())return null;
- const o={n:x.n.trim().slice(0,60),c:WD_CATS.some(c=>c[0]===x.c)?x.c:''};if(x.col)o.col=String(x.col).trim().slice(0,30);if(x.w>=1&&x.w<=3)o.w=Math.round(x.w);return o};
+ const o={n:x.n.trim().slice(0,60),c:WD_CATS.some(c=>c[0]===x.c)?x.c:''};if(x.col)o.col=String(x.col).trim().slice(0,30);if(x.w>=1&&x.w<=3)o.w=Math.round(x.w);if(typeof x.desc==='string'&&x.desc.trim())o.desc=x.desc.trim().slice(0,120);return o};
 // for the stylist: "белые джинсы (низ, белый, межсезонье)"
-const wdBrief=x=>{const d=[x.c&&wdCat(x.c)[1].toLowerCase(),x.col,x.w&&WD_WARM[x.w][0]].filter(Boolean);return x.n+(d.length?' ('+d.join(', ')+')':'')};
+const wdBrief=x=>{const d=[x.c&&wdCat(x.c)[1].toLowerCase(),x.col,x.w&&WD_WARM[x.w][0],x.desc].filter(Boolean);return x.n+(d.length?' ('+d.join(', ')+')':'')};
 const wdMeta=x=>[x.col,x.w&&wdL(WD_WARM[x.w][0],WD_WARM[x.w][1])].filter(Boolean).join(' · ');
+const wdColorTones = {
+  'белый':'ivory','white':'ivory','чёрный':'ink','черный':'ink','black':'ink','тёмно-синий':'navy','navy':'navy','синий':'navy','blue':'navy',
+  'оливковый':'olive','olive':'olive','зелёный':'olive','зеленый':'olive','green':'olive','бежевый':'sand','beige':'sand','серый':'gray','grey':'gray','gray':'gray',
+  'бордовый':'wine','burgundy':'wine','красный':'wine','red':'wine'
+};
+const wdKey = x => [x.n,x.c,x.col,x.w,x.desc].map(v=>String(v??'').trim().normalize('NFC').replace(/\s+/g,' ').toLowerCase()).join('\u001f');
+const wdHas = (x, except=-1) => !!x && wardrobe.some((y,i)=>i!==except && wdKey(y)===wdKey(x));
+const wdScanPiece = x => wdNorm({n:x.name,c:x.cat,col:x.color,w:x.warm});
+const wdTone = color => Object.hasOwn(wdColorTones,(color||'').trim().toLowerCase()) ? wdColorTones[color.trim().toLowerCase()] : 'default';
 const wdPl=n=>lang==='en'?n+(n===1?' item':' items'):n+' '+(n%10===1&&n%100!==11?'вещь':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'вещи':'вещей');
 const WD_ICO={back:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
  cam:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/></svg>',
  x:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>'};
-const wdV={open:false,filter:'',scan:null,busy:false,err:'',note:'',edit:-1,dirty:false};
+const wdV={open:false,filter:'all',scan:null,busy:false,err:'',note:'',edit:-1,dirty:false};
 // the whole wardrobe is one CloudStorage value (4096 chars): refuse to grow past it instead of losing data silently
-function wdAdd(list){let added=0,full=false;for(const it of list){const x=wdNorm(it);if(!x||wardrobe.some(y=>y.n.toLowerCase()===x.n.toLowerCase()))continue;
+function wdAdd(list){let added=0,full=false;for(const it of list){const x=wdNorm(it);if(!x||wdHas(x))continue;
   if(wardrobe.length>=60||JSON.stringify(wardrobe.concat(x)).length>3800){full=true;break}wardrobe.push(x);added++}return{added,full}}
 const WD_FULL=()=>wdL('Гардероб заполнен (лимит хранилища Telegram). Удалите вещи, которые уже не носите.','The wardrobe is full (Telegram storage limit). Remove things you no longer wear.');
 async function saveWardrobe(){await st.set('wardrobe',JSON.stringify(wardrobe));renderWardrobe();if(wdV.open)wdV.dirty=true;else outfit()}
@@ -3978,33 +3997,35 @@ function wdShow(on){if(wdV.open===on)return;wdV.open=on;$('w').classList.toggle(
 const wdBack=()=>wdShow(false);
 function wdReview(){const S=wdV.scan,sel=S.items.filter(x=>x.on).length;let h=`<section class="wd-review" aria-live="polite"><h3>${wdL('Найдено на фото','Found in the photo')}</h3>`;
  if(!S.items.length)h+=`<p class="meta">${wdL('Уверенно распознать вещи не получилось. Сфотографируйте при хорошем свете, разложив вещи по отдельности, или добавьте их вручную.','No item was recognised with confidence. Retake the photo in good light with the clothes laid out separately, or add them by hand.')}</p>`;
- else h+=`<ul class="wd-list wd-pick">${S.items.map((x,i)=>{const have=wardrobe.some(y=>y.n.toLowerCase()===x.name.toLowerCase());return `<li><label><input type="checkbox" data-wds="${i}"${x.on?' checked':''}${have?' disabled':''}><span class="wd-name">${esc(x.name)}<small>${esc([wdCatName(x.cat),x.color,WD_WARM[x.warm]&&wdL(WD_WARM[x.warm][0],WD_WARM[x.warm][1])].filter(Boolean).join(' · '))}${have?' · '+esc(wdL('уже в гардеробе','already in the wardrobe')):''}</small></span></label></li>`}).join('')}</ul>`;
+ else h+=`<ul class="wd-list wd-pick">${S.items.map((x,i)=>{const have=wdHas(wdScanPiece(x));return `<li><label><input type="checkbox" data-wds="${i}"${x.on?' checked':''}${have?' disabled':''}><span class="wd-name">${esc(x.name)}<small>${esc([wdCatName(x.cat),x.color,WD_WARM[x.warm]&&wdL(WD_WARM[x.warm][0],WD_WARM[x.warm][1])].filter(Boolean).join(' · '))}${have?' · '+esc(wdL('уже в гардеробе','already in the wardrobe')):''}</small></span></label></li>`}).join('')}</ul>`;
  if(S.unclear)h+=`<p class="meta">${esc(wdL(`Ещё ${S.unclear} — не удалось распознать уверенно, поэтому их нет в списке. Добавьте вручную, если нужно.`,`${S.unclear} more could not be recognised with confidence, so they are not listed. Add them by hand if needed.`))}</p>`;
  return h+`<div class="wd-acts">${S.items.length?`<button type="button" class="p" id="wdTake"${sel?'':' disabled'}>${esc(wdL('Добавить выбранные','Add selected'))} (${sel})</button>`:''}<button type="button" class="wd-btn2" id="wdDrop">${S.items.length?esc(wdL('Отмена','Cancel')):esc(wdL('Закрыть','Close'))}</button></div></section>`}
-function wdRow(x,i){if(wdV.edit===i)return `<li class="wd-editing"><div class="wd-editf"><input id="wdEN" maxlength="60" value="${esc(x.n)}" aria-label="${esc(wdL('Название','Name'))}"><select id="wdEC" aria-label="${esc(wdL('Тип вещи','Item type'))}">${WD_CATS.map(c=>`<option value="${c[0]}"${(x.c||'')===c[0]?' selected':''}>${esc(wdL(c[1],c[2]))}</option>`).join('')}</select><input id="wdECol" maxlength="30" value="${esc(x.col||'')}" placeholder="${esc(wdL('Цвет','Colour'))}" aria-label="${esc(wdL('Цвет','Colour'))}"><select id="wdEW" aria-label="${esc(wdL('Теплота','Warmth'))}"><option value="">${esc(wdL('Теплота: не указана','Warmth: not set'))}</option>${[1,2,3].map(w=>`<option value="${w}"${x.w===w?' selected':''}>${esc(wdL(WD_WARM[w][0],WD_WARM[w][1]))}</option>`).join('')}</select></div><div class="wd-acts"><button type="button" class="p" data-wdsave="${i}">${esc(wdL('Сохранить','Save'))}</button><button type="button" class="wd-btn2" data-wdcancel>${esc(wdL('Отмена','Cancel'))}</button></div></li>`;
- const m=wdMeta(x);return `<li><button type="button" class="wd-item" data-wde="${i}" aria-label="${esc(wdL('Изменить','Edit'))}: ${esc(x.n)}"><span class="wd-name">${esc(x.n)}${m?`<small>${esc(m)}</small>`:''}</span></button><button type="button" class="wd-del" data-wdd="${i}" aria-label="${esc(t('del'))} ${esc(x.n)}">${WD_ICO.x}</button></li>`}
-function renderWdPage(){const pg=$('wdPage');if(!pg)return;const V=wdV,cats=WD_CATS.filter(c=>wardrobe.some(x=>(x.c||'')===c[0]));if(V.filter&&!cats.some(c=>c[0]===V.filter))V.filter='';
+function wdRow(x,i){if(wdV.edit===i)return `<li class="wd-editing"><div class="wd-editf"><input id="wdEN" maxlength="60" value="${esc(x.n)}" aria-label="${esc(wdL('Название','Name'))}"><select id="wdEC" aria-label="${esc(wdL('Тип вещи','Item type'))}">${WD_CATS.map(c=>`<option value="${c[0]}"${(x.c||'')===c[0]?' selected':''}>${esc(wdL(c[1],c[2]))}</option>`).join('')}</select><input id="wdECol" maxlength="30" value="${esc(x.col||'')}" placeholder="${esc(wdL('Цвет','Colour'))}" aria-label="${esc(wdL('Цвет','Colour'))}"><select id="wdEW" aria-label="${esc(wdL('Теплота','Warmth'))}"><option value="">${esc(wdL('Теплота: не указана','Warmth: not set'))}</option>${[1,2,3].map(w=>`<option value="${w}"${x.w===w?' selected':''}>${esc(wdL(WD_WARM[w][0],WD_WARM[w][1]))}</option>`).join('')}</select><textarea id="wdEDesc" maxlength="120" placeholder="${esc(wdL('Заметка о вещи','Item note'))}" aria-label="${esc(wdL('Заметка о вещи','Item note'))}">${esc(x.desc||'')}</textarea></div><div class="wd-acts"><button type="button" class="p" data-wdsave="${i}">${esc(wdL('Сохранить','Save'))}</button><button type="button" class="wd-btn2" data-wdcancel>${esc(wdL('Отмена','Cancel'))}</button></div></li>`;
+ const m=wdMeta(x);return `<li><button type="button" class="wd-item" data-wde="${i}" aria-label="${esc(wdL('Изменить','Edit'))}: ${esc(x.n)} ${esc(x.col||'')}"><span class="wd-swatch" data-tone="${wdTone(x.col)}" aria-hidden="true"></span><span class="wd-name">${esc(x.n)}${m?`<small>${esc(m)}</small>`:''}</span>${ico('chevron-right')}</button><button type="button" class="wd-del" data-wdd="${i}" aria-label="${esc(t('del'))} ${esc(x.n)}">${WD_ICO.x}</button></li>`}
+function renderWdPage(){const pg=$('wdPage');if(!pg)return;const V=wdV,cats=WD_CATS.filter(c=>wardrobe.some(x=>(x.c||'')===c[0]));if(V.filter!=='all'&&!cats.some(c=>c[0]===V.filter))V.filter='all';
  let h=`<header class="wd-head"><button type="button" class="wd-back" id="wdBack" aria-label="${esc(wdL('Назад к погоде','Back to weather'))}">${WD_ICO.back}</button><h2>${esc(t('wt'))}</h2>${wardrobe.length?`<span class="wd-count">${esc(wdPl(wardrobe.length))}</span>`:''}</header>`;
- // photo first: the quickest way to fill the wardrobe; then by hand
- h+=`<section class="wd-add"><label class="p wd-cam${V.busy?' busy':''}">${WD_ICO.cam}<span>${esc(V.busy?wdL('Смотрю фото…','Reading the photo…'):wdL('Сфотографировать вещи','Photograph your clothes'))}</span><input type="file" accept="image/*" id="wdFile"${V.busy?' disabled':''}></label>
-  <p class="meta">${esc(wdL('Разложите вещи так, чтобы каждая была видна целиком. ИИ предложит только то, что распознал уверенно, а вы подтвердите список.','Lay the clothes out so each one is fully visible. AI suggests only what it recognises with confidence, and you confirm the list.'))}</p>
+ h+=`<section class="wd-add"><h3>${wdL('Новая вещь','New item')}</h3>
   ${V.err?`<p class="wd-err" role="alert">${esc(V.err)}</p>`:''}${V.note?`<p class="wd-note" role="status">${esc(V.note)}</p>`:''}
-  <form class="wd-form" id="wdForm"><input id="wdName" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="${esc(wdL('Например, белая футболка оверсайз','e.g. white oversized T-shirt'))}" aria-label="${esc(wdL('Название вещи; несколько — через запятую','Item name; several — separated by commas'))}"><select id="wdCat" aria-label="${esc(wdL('Тип вещи','Item type'))}"><option value="auto">${esc(wdL('Тип: определить','Type: detect'))}</option>${WD_CATS.slice(0,7).map(c=>`<option value="${c[0]}">${esc(wdL(c[1],c[2]))}</option>`).join('')}</select><button class="p" type="submit">${esc(t('add'))}</button></form></section>`;
+  <form class="wd-form" id="wdForm"><label>${wdL('Название','Name')}<input id="wdName" maxlength="200" autocomplete="off" placeholder="${esc(wdL('Например, поло','e.g. polo shirt'))}"></label>
+  <label>${wdL('Цвет','Colour')}<input id="wdColor" maxlength="30" autocomplete="off" placeholder="${esc(wdL('Тёмно-синий','Navy'))}"></label>
+  <label>${wdL('Категория','Category')}<select id="wdCat"><option value="auto">${esc(wdL('Автоматически','Detect'))}</option>${WD_CATS.slice(0,7).map(c=>`<option value="${c[0]}">${esc(wdL(c[1],c[2]))}</option>`).join('')}</select></label>
+  <button class="p wd-primary" type="submit">${esc(t('add'))}</button></form>
+  <label class="wd-cam${V.busy?' busy':''}">${WD_ICO.cam}<span>${esc(V.busy?wdL('Смотрю фото…','Reading the photo…'):wdL('Добавить с фото','Add from a photo'))}</span><input type="file" accept="image/*" id="wdFile"${V.busy?' disabled':''}></label></section>`;
  if(V.scan)h+=wdReview();
- if(wardrobe.length){if(cats.length>1)h+=`<div class="wd-chips" role="group" aria-label="${esc(wdL('Показать','Show'))}">${[['',wdL('Все','All'),wardrobe.length],...cats.map(c=>[c[0],wdL(c[1],c[2]),wardrobe.filter(x=>(x.c||'')===c[0]).length])].map(([k,l,n])=>`<button type="button" class="wd-chip${V.filter===k?' on':''}" data-wdf="${k}" aria-pressed="${V.filter===k}">${esc(l)} <span>${n}</span></button>`).join('')}</div>`;
-  h+=cats.filter(c=>!V.filter||c[0]===V.filter).map(c=>`<section class="wd-group"><h3>${esc(wdL(c[1],c[2]))}</h3><ul class="wd-list">${wardrobe.map((x,i)=>[x,i]).filter(([x])=>(x.c||'')===c[0]).map(([x,i])=>wdRow(x,i)).join('')}</ul></section>`).join('')}
+ if(wardrobe.length){if(cats.length>1)h+=`<div class="wd-chips" role="group" aria-label="${esc(wdL('Показать','Show'))}">${[['all',wdL('Все','All'),wardrobe.length],...cats.map(c=>[c[0],wdL(c[1],c[2]),wardrobe.filter(x=>(x.c||'')===c[0]).length])].map(([k,l,n])=>`<button type="button" class="wd-chip${V.filter===k?' on':''}" data-wdf="${k}" aria-pressed="${V.filter===k}">${esc(l)} <span>${n}</span></button>`).join('')}</div>`;
+  h+=cats.filter(c=>V.filter==='all'||c[0]===V.filter).map(c=>`<section class="wd-group"><h3>${esc(wdL(c[1],c[2]))}</h3><ul class="wd-list">${wardrobe.map((x,i)=>[x,i]).filter(([x])=>(x.c||'')===c[0]).map(([x,i])=>wdRow(x,i)).join('')}</ul></section>`).join('')}
  else h+=`<p class="wd-empty meta">${esc(t('wempty'))}</p>`;
  pg.innerHTML=h;
  $('wdBack').onclick=wdBack;$('wdFile').onchange=e=>wdPhoto(e.target.files?.[0]);
  $('wdForm').onsubmit=async e=>{e.preventDefault();const names=$('wdName').value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean),c=$('wdCat').value;if(!names.length)return $('wdName').focus();
-  const r=wdAdd(names.map(n=>({n,c:c==='auto'?wdGuess(n):c})));V.err=r.full?WD_FULL():'';V.note=r.added?wdL('Добавлено: ','Added: ')+r.added:'';V.edit=-1;await saveWardrobe();$('wdName')?.focus()};
+  const col=$('wdColor').value;const r=wdAdd(names.map(n=>({n,c:c==='auto'?wdGuess(n):c,col})));V.err=r.full?WD_FULL():r.added?'':wdL('Вещь с такими деталями уже есть.','An item with these details already exists.');V.note=r.added?wdL('Добавлено: ','Added: ')+r.added:'';V.edit=-1;if(r.added)await saveWardrobe();else{renderWdPage();$('wdName').value=names.join(', ');$('wdColor').value=col;$('wdCat').value=c}$('wdName')?.focus()};
  pg.querySelectorAll('[data-wdf]').forEach(b=>b.onclick=()=>{V.filter=b.dataset.wdf;renderWdPage()});
  pg.querySelectorAll('[data-wdd]').forEach(b=>b.onclick=async()=>{wardrobe.splice(+b.dataset.wdd,1);V.edit=-1;V.note='';await saveWardrobe()});
  pg.querySelectorAll('[data-wde]').forEach(b=>b.onclick=()=>{V.edit=+b.dataset.wde;renderWdPage();$('wdEN')?.focus()});
  pg.querySelectorAll('[data-wdcancel]').forEach(b=>b.onclick=()=>{V.edit=-1;renderWdPage()});
  pg.querySelectorAll('[data-wdsave]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.wdsave,n=$('wdEN').value.trim();if(!n)return $('wdEN').focus();
-  const x=wdNorm({n,c:$('wdEC').value,col:$('wdECol').value,w:+$('wdEW').value});if(wardrobe.some((y,j)=>j!==i&&y.n.toLowerCase()===x.n.toLowerCase())){V.err=wdL('Такая вещь уже есть.','This item is already there.');return renderWdPage()}
-  const old=wardrobe[i];wardrobe[i]=x;if(JSON.stringify(wardrobe).length>3800){wardrobe[i]=old;V.err=WD_FULL();return renderWdPage()}V.edit=-1;V.err='';await saveWardrobe()});
+  const x=wdNorm({n,c:$('wdEC').value,col:$('wdECol').value,w:+$('wdEW').value,desc:$('wdEDesc').value});if(wdHas(x,i)){nvToast(wdL('Вещь с такими деталями уже есть.','An item with these details already exists.'));return}
+  const old=wardrobe[i];wardrobe[i]=x;if(JSON.stringify(wardrobe).length>3800){wardrobe[i]=old;nvToast(WD_FULL());return}V.edit=-1;V.err='';await saveWardrobe()});
  pg.querySelectorAll('[data-wds]').forEach(b=>b.onchange=()=>{V.scan.items[+b.dataset.wds].on=b.checked;renderWdPage()});
  if($('wdDrop'))$('wdDrop').onclick=()=>{V.scan=null;renderWdPage()};
  if($('wdTake'))$('wdTake').onclick=async()=>{const r=wdAdd(V.scan.items.filter(x=>x.on).map(x=>({n:x.name,c:x.cat,col:x.color,w:x.warm})));V.scan=null;V.err=r.full?WD_FULL():'';V.note=wdL('Добавлено из фото: ','Added from the photo: ')+r.added;await saveWardrobe()}}
@@ -4013,7 +4034,7 @@ function wdShrink(file){return new Promise((ok,bad)=>{const img=new Image(),fr=n
  img.onload=()=>{const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82))};
  img.onerror=fr.onerror=()=>{bad(new Error(wdL('Не получилось открыть фото. Попробуйте JPG или PNG.','Could not open the photo. Try JPG or PNG.')))};fr.onload=()=>{img.src=fr.result};fr.readAsDataURL(file)})}
 async function wdPhoto(file){if(!file||wdV.busy)return;Object.assign(wdV,{busy:true,err:'',note:'',scan:null});renderWdPage();
- try{const j=await api('/wardrobe',{image:await wdShrink(file)});wdV.scan={items:(j.items||[]).map(x=>({...x,on:!wardrobe.some(y=>y.n.toLowerCase()===String(x.name).toLowerCase())})),unclear:+j.unclear||0}}
+ try{const j=await api('/wardrobe',{image:await wdShrink(file)});wdV.scan={items:(j.items||[]).map(x=>({...x,on:!wdHas(wdScanPiece(x))})),unclear:+j.unclear||0}}
  catch(e){wdV.err=e.message||wdL('Не получилось распознать фото.','Could not read the photo.')}
  wdV.busy=false;renderWdPage();document.querySelector('#wdPage .wd-review,#wdPage .wd-err')?.scrollIntoView({behavior:'smooth',block:'center'})}
 // leaving the Weather tab closes the wardrobe page (and Telegram's back button with it)
@@ -4031,14 +4052,62 @@ function wear(f,rain,uv){
   if(rain>=50)s.push('rain');if(uv>=6&&!s.includes('cap'))s.push('cap');
   return {head,s};
 }
+function showOutfitPiece(piece) {
+  const {item, label, reason} = piece;
+  const detail = document.createElement('dialog');
+  detail.id = 'wxPiece';
+  detail.setAttribute('aria-labelledby','wxPieceTitle');
+  const facts = item ? [
+    [wdL('Категория','Category'),wdCatName(item.c)],
+    [wdL('Цвет','Colour'),item.col],
+    [wdL('Теплота','Warmth'),item.w&&wdL(...WD_WARM[item.w])]
+  ].filter(([,value])=>value) : [];
+  detail.innerHTML = `<header class="wx-piece-head"><span class="wd-swatch" data-tone="${wdTone(item?.col)}" aria-hidden="true"></span>
+    <h2 id="wxPieceTitle">${esc(label)}</h2>
+    <button type="button" class="wx-piece-close" data-cancel autofocus aria-label="${wdL('Закрыть','Close')}">${WD_ICO.x}</button></header>
+    ${facts.length?`<dl class="wx-piece-facts">${facts.map(([key,value])=>`<div><dt>${esc(key)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`:''}
+    ${item?.desc?`<div class="wx-piece-note"><h3>${wdL('Описание','Description')}</h3><p>${esc(item.desc)}</p></div>`:''}
+    ${reason?`<div class="wx-piece-note"><h3>${wdL('Почему подходит','Why it works')}</h3><p>${esc(reason)}</p></div>`:''}
+    ${item?`<button type="button" class="wx-piece-primary" data-wardrobe>${wdL('Открыть в гардеробе','Open in wardrobe')}</button>`:''}`;
+  detail.querySelector('[data-cancel]').onclick = () => detail.close();
+  if (item) detail.querySelector('[data-wardrobe]').onclick = () => {
+    const index = wardrobe.findIndex(x=>wdKey(x)===wdKey(item));
+    detail.close();
+    wdShow(true);
+    if(index>=0){wdV.filter='all';wdV.edit=index;renderWdPage();$('wdEN')?.focus();}
+  };
+  detail.addEventListener('close',()=>detail.remove(),{once:true});
+  document.body.append(detail);
+  detail.showModal();
+}
+function renderOutfitPieces(box,pieces,tip,source) {
+  box.innerHTML = `<p class="wx-copy">${esc(source)}</p><ul class="wx-pieces">${pieces.map(({item,label},i)=>`<li><button type="button" class="wx-piece" data-piece="${i}"><span class="wd-swatch" data-tone="${wdTone(item?.col)}" aria-hidden="true"></span><span>${esc(label)}${item?.col?`<small>${esc(item.col)}</small>`:''}</span>${ico('chevron-right')}</button></li>`).join('')}</ul>${tip?`<p class="wx-tip">${esc(tip)}</p>`:''}`;
+  box.querySelectorAll('[data-piece]').forEach(button=>button.onclick=()=>showOutfitPiece(pieces[Number(button.dataset.piece)]));
+}
 async function outfit(weather=lastWeather){
   const box=$('outfit');if(!box||!weather)return;
   const seq=++outSeq,{d,name}=weather,c=d.current,dl=d.daily,f=c.apparent_temperature,{s}=wear(f,dl.precipitation_probability_max[0],dl.uv_index_max[0]);
-  box.innerHTML=`<p class="meta">${t('outl')}</p>`;
+  const items = wardrobe.map(x=>({...x}));
+  const fallback = () => renderOutfitPieces(box,s.map(id=>({label:t('s_'+id),reason:wdL('Подобрано по температуре, ветру и вероятности осадков.','Suggested for the temperature, wind and chance of rain.')})),null,t('gen'));
+  box.innerHTML=`<p class="wx-copy" role="status">${t('outl')}</p>`;
   try{const j=await api('/outfit',{city:name||'',temp:Math.round(c.temperature_2m),feels:Math.round(f),tmin:Math.round(dl.temperature_2m_min[0]),tmax:Math.round(dl.temperature_2m_max[0]),
-      wind:Math.round(c.wind_speed_10m),rain:dl.precipitation_probability_max[0]??0,uv:Math.round(dl.uv_index_max[0]??0),desc:w(c.weather_code)[1],items:wardrobe.map(wdBrief)});
-    if(seq!==outSeq)return;if(!Array.isArray(j.outfit)||!j.outfit.some(x=>typeof x==='string'&&x.trim()))throw Error('empty_outfit');box.innerHTML=`<div class="items">${j.outfit.filter(x=>typeof x==='string'&&x.trim()).map(x=>`<span>${esc(x)}</span>`).join('')}</div>${j.tip?`<p class="meta" style="margin-top:10px">${esc(j.tip)}</p>`:''}`}
-  catch(e){if(seq!==outSeq)return;console.warn('[NUVIO] Outfit advice unavailable:',e);box.innerHTML=`<div class="items">${s.map(id=>`<span>${t('s_'+id)}</span>`).join('')}</div><p class="meta" style="margin-top:10px">${t('gen')}</p>`}
+      wind:Math.round(c.wind_speed_10m),rain:dl.precipitation_probability_max[0]??0,uv:Math.round(dl.uv_index_max[0]??0),desc:w(c.weather_code)[1],items:items.map(wdBrief),linked:true});
+    if(seq!==outSeq||!box.isConnected)return;
+    let pieces = [];
+    if (Array.isArray(j.pieces)) {
+      pieces = j.pieces.slice(0,7).flatMap(x=>{
+        if (Number.isInteger(x?.item) && items[x.item]) return [{item:items[x.item],label:items[x.item].n,reason:x.reason}];
+        return !items.length && x?.item===null && typeof x.label==='string' && x.label.trim() ? [{label:x.label,reason:x.reason}] : [];
+      });
+    } else if (Array.isArray(j.outfit)) {
+      pieces = j.outfit.filter(x=>typeof x==='string'&&x.trim()).slice(0,7).map(label=>{
+        const matches = items.filter(x=>x.n===label||wdBrief(x)===label);
+        return matches.length===1 ? {label:matches[0].n,item:matches[0]} : {label};
+      });
+    }
+    if (!pieces.length) return fallback();
+    renderOutfitPieces(box,pieces,j.tip,pieces.some(x=>x.item)?wdL('Из вашего гардероба','From your wardrobe'):wdL('Рекомендации ИИ по погоде','AI suggestions for the weather'));
+  } catch(e) { if(seq===outSeq&&box.isConnected)fallback(); }
 }
 async function load(lat,lon,name){
   const cached=lastWeather&&lastWeather.name===name&&Date.now()-(lastWeather.at||0)<15*60000;
@@ -4055,15 +4124,22 @@ async function load(lat,lon,name){
   }catch{if(cached){$('app').querySelector('.nv-weather-error')?.remove();const note=document.createElement('p');note.className='nv-error nv-weather-error';note.setAttribute('role','alert');note.textContent=t('errw');$('app').append(note)}else $('app').innerHTML=`<p class="msg">${t('errw')}</p>`}
 }
 function render(d,name){
-  const c=d.current,dl=d.daily,f=c.apparent_temperature,{head}=wear(f,dl.precipitation_probability_max[0],dl.uv_index_max[0]),rise=dl.sunrise&&dl.sunrise[0],set=dl.sunset&&dl.sunset[0],tm=Date.parse(c.time+"Z"),night=(rise&&set)?(tm<Date.parse(rise+"Z")||tm>Date.parse(set+"Z")):isNight(+c.time.slice(11,13)),art=weatherArtwork(c.weather_code,night,new Date(),{wind:c.wind_speed_10m,temp:c.temperature_2m,lat:d.latitude,time:c.time,sunrise:rise,sunset:set}),scr=weatherScrim(art);
+  const c=d.current,dl=d.daily,f=c.apparent_temperature,{head}=wear(f,dl.precipitation_probability_max[0],dl.uv_index_max[0]),rise=dl.sunrise&&dl.sunrise[0],set=dl.sunset&&dl.sunset[0],tm=Date.parse(c.time+"Z"),night=(rise&&set)?(tm<Date.parse(rise+"Z")||tm>Date.parse(set+"Z")):isNight(+c.time.slice(11,13)),art=weatherArtwork(c.weather_code,night,new Date(),{wind:c.wind_speed_10m,temp:c.temperature_2m,lat:d.latitude,time:c.time,sunrise:rise,sunset:set});
   document.documentElement.style.setProperty("--hue",Math.round(Math.max(0,Math.min(1,(30-f)/50))*210+10));
-  const n=d.hourly.time.findIndex(x=>x>=c.time),sh=Math.round(215-Math.max(0,Math.min(1,(f+5)/29))*80),date=new Date().toLocaleDateString(loc(),{day:'numeric',month:'long'}),sunny=!night&&(c.weather_code<=1||(c.weather_code===2&&f>=15));
+  const n=d.hourly.time.findIndex(x=>x>=c.time),date=new Date().toLocaleDateString(loc(),{day:'numeric',month:'long'}),sunny=!night&&(c.weather_code<=1||(c.weather_code===2&&f>=15));
   const hours=d.hourly.time.slice(n,n+12).map((tm,i)=>`<div class="h">${tm.slice(11,16)}<i>${w(d.hourly.weather_code[n+i],isNight(+tm.slice(11,13)))[0]}</i><b>${Math.round(d.hourly.temperature_2m[n+i])}°</b></div>`).join('');
   const days=dl.time.map((x,i)=>`<div class="d"><span>${i?wdn(x+'T12:00:00')+', '+x.slice(8):t('today')}</span><span>${w(dl.weather_code[i])[0]}</span><small>${t('pr',dl.precipitation_probability_max[i]??0)}</small><b>${Math.round(dl.temperature_2m_min[i])}° / ${Math.round(dl.temperature_2m_max[i])}°</b></div>`).join('');
-  $('app').innerHTML=`<section class="hero" style="--sh:${sh};--scrim:${scr[0]};--scrim2:${scr[1]}"><img class="weather-bg" src="${art}" alt="" aria-hidden="true"><div class="city">${esc(name||t('near'))}</div><div class="verdict">${t('v'+head)}</div><div class="hero-location">${esc(name||t('near'))}</div><div class="hero-title">${t('v'+head)}</div></section>
-  <div class="out"><div class="out-heading">${t('outt')}</div><div id="outfit"></div></div>
+  $('app').innerHTML=`<section class="hero wx-scene"><div class="wx-frame"><img class="weather-bg" src="${art}" alt="" decoding="async" aria-hidden="true"></div>
+  <div class="wx-scene-copy"><p>${esc(name||t('near'))}</p><h2>${t('v'+head)}</h2></div></section>
+  <section class="out wx-out"><h2 class="out-heading">${wdL('Что надеть','What to wear')}</h2><div id="outfit"></div></section>
   <div class="now"><span class="temp">${Math.round(c.temperature_2m)}°</span><span class="meta">${w(c.weather_code,night)[0]} ${w(c.weather_code,night)[1]}<br>${t('feels',Math.round(f),Math.round(c.wind_speed_10m))}</span></div>
   <h2>${t('h12')}</h2><div class="hours">${hours}</div><h2>${t('wk')}</h2>${days}`;
+  const sceneImage = $('app').querySelector('.wx-frame img');
+  const playWeather = () => {
+    if (sceneImage.isConnected && sceneImage.naturalWidth) sceneImage.parentElement.insertAdjacentHTML('beforeend',weatherEffect(art));
+  };
+  if (sceneImage.complete) playWeather();
+  else sceneImage.addEventListener('load',playWeather,{once:true});
   outfit({d,name});
 }
 async function search(q){
@@ -6926,6 +7002,76 @@ window.nuvioRecap={open,back:recapBack,prepare,compute,bounds,image:imageCard,su
 let rolloverTimer=0,rolloverMonth=new Date().getFullYear()+'-'+new Date().getMonth();const auto=()=>{if(!document.hidden)prepare(false).catch(()=>{})};function scheduleRollover(){clearTimeout(rolloverTimer);if(document.hidden)return;const d=new Date(),month=d.getFullYear()+'-'+d.getMonth();if(month!==rolloverMonth){rolloverMonth=month;auto()}const next=new Date(d.getFullYear(),d.getMonth()+1,1);rolloverTimer=setTimeout(scheduleRollover,Math.min(2147483000,Math.max(1000,+next-Date.now()+100)))}document.addEventListener('visibilitychange',scheduleRollover);scheduleRollover();setTimeout(auto,10000);
 })();</script>
 
+<style id="nuvio-weather-wardrobe-review">
+html:not(#_) body #w .hero.wx-scene { background:var(--nv-panel)!important; border:1px solid var(--nv-rim)!important; box-shadow:none!important; line-height:normal!important; }
+html:not(#_) body #w .hero.wx-scene::before,html:not(#_) body #w .hero.wx-scene::after { display:none!important; }
+#w .wx-frame { position:relative; overflow:hidden; background:var(--nv-base); }
+html:not(#_) body #w .wx-scene .weather-bg { object-fit:contain!important; }
+#w .wx-scene-copy { padding:15px 18px 17px; }
+#w .wx-scene-copy p { margin:0 0 4px; color:var(--nv-secondary); font-size:14px; }
+html:not(#_) #w .wx-scene-copy h2 { margin:0!important; color:var(--nv-text)!important; font-size:clamp(20px,5.5vw,27px)!important; line-height:1.15!important; }
+.wx-fx { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.wx-fx b { position:absolute; left:var(--fx-x); top:var(--fx-y); border-radius:50%; opacity:0; animation-delay:var(--fx-delay); animation-fill-mode:both; }
+.wx-fx[data-weather=snow] b { width:3px; height:3px; background:#fff; animation-name:wx-snow; animation-duration:4.2s; animation-timing-function:linear; }
+.wx-fx[data-weather=snow] b:nth-child(3n) { width:5px; height:5px; filter:blur(1px); }
+.wx-fx[data-weather=rain] b { width:1px; height:20px; background:#dceeff; rotate:13deg; animation-name:wx-rain; animation-duration:1.55s; animation-iteration-count:3; animation-timing-function:linear; }
+.wx-fx[data-weather=wind] b { width:26px; height:1px; background:linear-gradient(90deg,transparent,#fff); animation-name:wx-wind; animation-duration:3.3s; animation-timing-function:ease-out; }
+.wx-fx[data-weather=mist] b { inset:auto -28% 2%; height:58%; background:radial-gradient(ellipse at center,#e7eefb70,transparent 65%); animation-name:wx-mist; animation-duration:5.2s; animation-timing-function:ease-in-out; }
+.wx-fx[data-weather=mist] b:nth-child(2) { bottom:16%; animation-direction:reverse; }
+.wx-fx[data-weather=light] b,.wx-fx[data-weather=glow] b { inset:-20% -30% 18% 0; background:radial-gradient(ellipse at 60% 23%,#ffd29458,transparent 66%); animation-name:wx-light; animation-duration:4.2s; animation-timing-function:ease-in-out; }
+.wx-fx[data-weather=glow] b { background:radial-gradient(ellipse at 63% 45%,#bbcffa43,transparent 65%); }
+@keyframes wx-snow { 0% { transform:translateY(-32px);opacity:0 } 18% { opacity:.74 } 82% { opacity:.48 } 100% { transform:translate(18px,104px);opacity:0 } }
+@keyframes wx-rain { 0% { transform:translate(24px,-108px);opacity:0 } 15% { opacity:.58 } 80% { opacity:.42 } 100% { transform:translate(-23px,96px);opacity:0 } }
+@keyframes wx-wind { 0% { transform:translate(-110px,8px);opacity:0 } 22% { opacity:.37 } 70% { opacity:.24 } 100% { transform:translate(145px,-8px);opacity:0 } }
+@keyframes wx-mist { 0% { transform:translateX(-22%);opacity:0 } 48% { opacity:.55 } 100% { transform:translateX(26%);opacity:0 } }
+@keyframes wx-light { 0% { transform:translateX(-10%);opacity:0 } 42% { opacity:.64 } 100% { transform:translateX(9%);opacity:0 } }
+@media(prefers-reduced-motion:reduce),(prefers-reduced-data:reduce) { .wx-fx { display:none; } }
+#w .wx-out .out-heading { margin:0!important; }
+#w .wx-copy,#wxPiece .wx-copy { color:var(--nv-secondary); font-size:14px; line-height:1.45; }
+#w .wx-pieces { display:grid; list-style:none; padding:0; margin:9px 0 0; }
+#w .wx-pieces li+li { border-top:1px solid var(--nv-rim); }
+html:not(#_) #w button.wx-piece { display:grid; grid-template-columns:24px minmax(0,1fr) 16px; gap:12px; align-items:center; min-height:52px; width:100%; padding:8px 0!important; border:0!important; background:transparent!important; box-shadow:none!important; color:var(--nv-text)!important; text-align:left; font-size:15px!important; }
+#w .wx-piece small { display:block; font-size:13px; font-weight:400; color:var(--nv-secondary); }
+#w .wx-piece .lu,#wdPage .wd-item .lu { width:16px; height:16px; }
+#w .wx-tip,#wxPiece .wx-reason { margin:12px 0 0; padding:12px; border-radius:14px; background:var(--nv-panel-2); color:var(--nv-text); font-size:14px; line-height:1.55; }
+.wd-swatch { display:block; flex:none; width:22px; height:22px; border:1px solid var(--nv-rim); border-radius:50%; background:var(--nv-panel-2); }
+.wd-swatch[data-tone=ivory] { background:#eeeae2; }.wd-swatch[data-tone=ink] { background:#222529; }.wd-swatch[data-tone=navy] { background:#2c4668; }.wd-swatch[data-tone=olive] { background:#647e56; }.wd-swatch[data-tone=sand] { background:#c7ac87; }.wd-swatch[data-tone=gray] { background:#8a919c; }.wd-swatch[data-tone=wine] { background:#923c55; }
+html:not(#_) #wdPage .wd-add h3 { margin:0 0 4px!important; color:var(--nv-text); font-size:18px; }
+#wdPage .wd-form { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:end; row-gap:12px; }
+#wdPage .wd-form label { display:grid; gap:5px; min-width:0; margin:0!important; color:var(--nv-secondary); font-size:13px; }
+#wdPage .wd-form label:first-child { grid-column:1/-1; }
+#wdPage .wd-form :is(input,select) { width:100%; min-width:0; min-height:44px; margin:0!important; box-sizing:border-box; }
+#wdPage .wd-form button { grid-column:1/-1; min-height:48px; }
+html:not(#_) #wdPage .wd-primary,html:not(#_) #wxPiece .wx-piece-primary { margin:0!important; padding:0 16px!important; min-height:48px; border:0!important; border-radius:14px!important; color:#fff!important; background:#0759c7!important; box-shadow:none!important; font-size:15px!important; font-weight:650!important; }
+#wdPage .wd-cam { justify-content:center; min-height:44px; margin:4px 0 0; border-top:0; border-radius:12px; color:var(--nv-blue); font-size:14px; }
+#wdPage .wd-cam svg { width:19px; height:19px; }
+#wdPage .wd-editf textarea { grid-column:1/-1; min-height:64px; width:100%; padding:10px; box-sizing:border-box; font:inherit; }
+html:not(#_) #wdPage button.wd-item { display:grid!important; align-items:center; grid-template-columns:22px minmax(0,1fr) 16px; gap:10px; }
+#wdPage .wd-chip { min-height:44px!important; }
+#wdPage .wd-head h2,#wxPiece h2 { font-size:24px; letter-spacing:-.02em; }
+html:not(#_) #wdPage .wd-group .wd-list,#wdPage .wd-add,#wxPiece { background:color-mix(in srgb,var(--nv-base) 94%,var(--nv-text))!important; }
+#wdPage button:focus-visible,#w button.wx-piece:focus-visible,#wxPiece button:focus-visible { outline:2px solid var(--nv-blue); outline-offset:-3px; }
+#wxPiece { position:fixed; inset:auto 0 0; width:min(440px,100%); max-width:100%; max-height:85dvh; margin:0 auto; padding:18px 20px max(20px,env(safe-area-inset-bottom),var(--tg-content-safe-area-inset-bottom,0px)); box-sizing:border-box; border:1px solid var(--nv-rim); border-radius:24px 24px 0 0; color:var(--nv-text); overflow-wrap:anywhere; }
+#wxPiece[open] { animation:wx-piece-in .24s cubic-bezier(.22,1,.36,1) both; }
+@keyframes wx-piece-in { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+#wxPiece::backdrop { background:#080d1988; }
+#wxPiece .wx-piece-head { display:grid; grid-template-columns:42px minmax(0,1fr) 44px; gap:12px; align-items:center; }
+#wxPiece .wd-swatch { width:40px; height:40px; }
+#wxPiece h2 { margin:0; font-size:22px; line-height:1.15; }
+html:not(#_) #wxPiece button.wx-piece-close { display:grid; place-items:center; width:44px; height:44px; min-height:44px; margin:0!important; padding:0!important; border:0!important; border-radius:50%!important; background:var(--nv-panel-2)!important; color:var(--nv-text)!important; box-shadow:none!important; }
+#wxPiece .wx-piece-close svg { width:20px; height:20px; }
+#wxPiece .wx-piece-facts { margin:16px 0 0; padding:0 12px; background:var(--nv-panel-2); border-radius:14px; }
+#wxPiece .wx-piece-facts div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:8px; padding:9px 0; font-size:14px; }
+#wxPiece .wx-piece-facts div+div { border-top:1px solid var(--nv-rim); }
+#wxPiece dt { color:var(--nv-secondary); }
+#wxPiece dd { margin:0; text-align:right; }
+#wxPiece .wx-piece-note { margin:14px 0 0; }
+#wxPiece .wx-piece-note h3 { margin:0 0 4px; font-size:13px; font-weight:600; color:var(--nv-secondary); }
+#wxPiece .wx-piece-note p { margin:0; font-size:15px; line-height:1.47; }
+html:not(#_) #wxPiece button.wx-piece-primary { width:100%; margin-top:18px!important; }
+@media(min-width:600px) { #wxPiece { inset:0; margin:auto; border-radius:24px; } }
+@media(prefers-reduced-motion:reduce) { #wxPiece[open] { animation:none; } }
+</style>
 <style id="nuvio-plus">
 #npStars { display: grid; gap: 18px; margin: 0 0 24px; }
 #npStars .np-stars-panel { padding: 18px; border: 1px solid var(--nv-rim); border-radius: 24px; background: var(--np-group-surface); }
@@ -6944,6 +7090,18 @@ let rolloverTimer=0,rolloverMonth=new Date().getFullYear()+'-'+new Date().getMon
 #npStars .np-stars-value { text-align: right; font-variant-numeric: tabular-nums; }
 #npStars time { display: block; margin-top: 3px; }
 #npStars [data-np=stars-more] { min-height: 44px; margin-top: 10px; }
+html:not(#_) #npStars button.np-refund { display:block; min-height:44px; margin:3px 0 0 auto; padding:0 11px!important; border:0!important; border-radius:12px!important; background:var(--nv-panel-2)!important; box-shadow:none!important; color:var(--nv-text)!important; font-size:14px!important; font-weight:600!important; }
+#npRefund.np-sheet { inset:0; margin:auto; width:min(365px,calc(100% - 32px)); padding:20px; box-sizing:border-box; border-radius:24px; text-align:center; }
+#npRefund[open] { animation:np-refund-in .18s ease-out both; }
+@keyframes np-refund-in { from { opacity:0; } to { opacity:1; } }
+#npRefund h2 { margin:0; font-size:21px; }
+#npRefund p { margin:12px 0; font-size:14px; line-height:1.45; }
+#npRefund .np-refund-details { display:grid; gap:3px; margin:12px 0 0; padding:10px; border-radius:12px; background:var(--nv-panel-2); overflow-wrap:anywhere; font-size:14px; }
+#npRefund .np-refund-details small { color:var(--nv-secondary); font-size:12px; }
+#npRefund .np-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr)); gap:8px; margin-top:16px; }
+html:not(#_) #npRefund .np-actions button { min-width:0; min-height:44px; margin:0!important; padding:6px 8px!important; border:0!important; border-radius:12px!important; background:var(--nv-panel-2)!important; color:var(--nv-text)!important; box-shadow:none!important; font-size:14px!important; font-weight:600!important; }
+html:not(#_) #npRefund .np-actions button.np-refund-confirm { background:#b2222e!important; color:#fff!important; }
+@media(prefers-reduced-motion:reduce) { #npRefund[open] { animation:none; } }
 #npPage .np-billing { margin: 0 0 24px; padding: 18px; border: 1px solid var(--nv-rim); border-radius: 24px; background: var(--np-group-surface); }
 #npPage .np-billing h3 { margin: 0 0 6px; font-size: 17px; font-weight: 650; }
 #npPage .np-billing-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -7058,6 +7216,9 @@ function persistAttempts(){try{const fresh=[...attempts.values()].filter(a=>Date
 const title=f=>meta[f]?tx(meta[f][0],meta[f][1]):'NUVIO Plus',desc=f=>meta[f]?tx(meta[f][2],meta[f][3]):tx('More room for your plans and daily AI requests.','Больше места для ваших планов и ежедневных запросов к ИИ.');
 function can(f){return !!state?.features?.[f]&&!(state.plan==='plus'&&state.expires_at!=null&&state.expires_at<=Date.now()/1000)}
 const billingErrors = {
+  refund_confirmation_required: ['Review the order and confirm the refund.', 'Проверьте заказ и подтвердите возврат.'],
+  refund_unconfirmed: ['Telegram did not confirm the refund. Check the transaction history before trying again.', 'Telegram не подтвердил возврат. Сверьте историю операций перед повтором.'],
+  refund_in_progress: ['This refund is already being processed.', 'Этот возврат уже обрабатывается.'],
   stars_unavailable: ['Stars payments are currently unavailable.', 'Оплата звёздами пока недоступна.'],
   stars_price_changed: ['The price changed. Review the new price and try again.', 'Цена изменилась. Проверьте новую цену и повторите покупку.'],
   invoice_unavailable: ['Telegram could not create the invoice. Try again later.', 'Telegram не создал счёт. Попробуйте позже.'],
@@ -7237,6 +7398,54 @@ async function applyPreview(){if(!preview||busy)return;const chosen=(preview.cal
  const groups={plan:[],study:[]};for(const c of chosen){const trusted=server.get(c.key);const ok=trusted.scope==='study'?await nuvioStudyApply(trusted,true):await nuvioPlanApply(trusted,true);if(!ok)throw Error(tx('Some entries are waiting for storage sync. Retry saving.','Часть записей ожидает синхронизации. Повторите сохранение.'));groups[trusted.scope].push(c)}for(const[scope,calls]of Object.entries(groups))if(calls.length){const ok=scope==='study'?await nuvioStudySave():await nuvioPlanSave();if(!ok)throw Error(tx('Some entries are waiting for storage sync. Retry saving.','Часть записей ожидает синхронизации. Повторите сохранение.'));for(const c of calls){c.saved=true;c.selected=false}}hapt('success');nvToast(tx('Selected suggestions saved.','Выбранные предложения сохранены.'));document.dispatchEvent(new Event('nuvio-data-changed'))}catch(e){error=e.message}finally{busy=false;draw()}}
 let starBalance = null, starHistory = null, starsLoading = false, historyLoading = false;
 let balanceError = false, historyError = false;
+let refundBusy = false;
+async function openRefund(orderId) {
+  const order = starHistory?.orders.find(x => x.order_id === orderId);
+  if (!state?.is_admin || !order || order.refunded_at != null || document.getElementById('npRefund')) return;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'np-sheet';
+  dialog.id = 'npRefund';
+  dialog.setAttribute('role', 'alertdialog');
+  dialog.setAttribute('aria-labelledby', 'npRefundTitle');
+  dialog.setAttribute('aria-describedby', 'npRefundDescription');
+  dialog.innerHTML = '<h2 id="npRefundTitle">'+tx('Refund '+order.stars+' Stars?','Вернуть '+order.stars+' Stars?')+'</h2>'
+    + '<div class="np-refund-details"><b>'+E(order.name || (order.username ? '@'+order.username : 'Telegram ID '+order.user_id))+'</b>'
+    + '<small>Telegram ID '+E(order.user_id)+' · '+E(order.order_id)+'</small></div>'
+    + '<p id="npRefundDescription">'+tx('Telegram will return the full amount to the buyer. Their Plus access will be recalculated.','Telegram вернёт покупателю всю сумму. Срок его Plus будет пересчитан.')+'</p>'
+    + '<p class="np-error" role="alert" hidden></p><div class="np-actions">'
+    + '<button type="button" data-cancel autofocus>'+tx('Cancel','Отмена')+'</button>'
+    + '<button type="button" class="np-refund-confirm" data-confirm>'+tx('Return Stars','Вернуть Stars')+'</button></div>';
+  const cancel = dialog.querySelector('[data-cancel]'), confirm = dialog.querySelector('[data-confirm]');
+  const message = dialog.querySelector('[role=alert]');
+  cancel.onclick = () => dialog.close();
+  dialog.addEventListener('cancel', e => { if (refundBusy) e.preventDefault(); });
+  dialog.addEventListener('close', () => dialog.remove(), {once:true});
+  confirm.onclick = async () => {
+    if (refundBusy) return;
+    refundBusy = true;
+    cancel.disabled = confirm.disabled = true;
+    confirm.textContent = tx('Processing…','Возвращаем…');
+    message.hidden = true;
+    try {
+      const result = await api('/plus/admin', {action:'stars_refund',order_id:order.order_id,stars:order.stars,confirm:true});
+      if (result.status !== 'refunded' || !Number.isFinite(result.refunded_at)) throw Error(tx('Refund not confirmed.','Возврат не подтверждён.'));
+      order.refunded_at = result.refunded_at;
+      dialog.close();
+      drawStars();
+      await loadStars();
+      nvToast(tx('Stars returned to the buyer.','Stars возвращены покупателю.'));
+    } catch (e) {
+      message.textContent = e.message;
+      message.hidden = false;
+    } finally {
+      refundBusy = false;
+      cancel.disabled = confirm.disabled = false;
+      confirm.textContent = tx('Return Stars','Вернуть Stars');
+    }
+  };
+  document.body.append(dialog);
+  dialog.showModal();
+}
 function renderStarAdmin() {
   const locale = lang === 'en' ? 'en-US' : 'ru-RU';
   const format = (amount, fraction = 0) => new Intl.NumberFormat(locale, {maximumFractionDigits:9}).format(amount + fraction / 1e9) + ' Stars';
@@ -7252,7 +7461,8 @@ function renderStarAdmin() {
     const refunded = order.refunded_at != null;
     return '<li><div>'+(identity?'<b>'+E(identity)+'</b>':'')+'<small>Telegram ID '+E(order.user_id)+paid+'</small>'
       + '<small>'+E(order.order_id)+'</small></div><div class="np-stars-value"><b>'+format(order.stars)+'</b><small>'
-      + (refunded ? tx('Refunded','Возвращено')+'<time>'+E(date(order.refunded_at))+'</time>' : tx('Paid','Оплачено'))+'</small></div></li>';
+      + (refunded ? tx('Refunded','Возвращено')+'<time>'+E(date(order.refunded_at))+'</time>' : tx('Paid','Оплачено'))+'</small>'
+      + (order.paid_at && !refunded ? '<button type="button" class="np-refund" data-np="stars-refund" data-order="'+E(order.order_id)+'">'+tx('Refund','Вернуть')+'</button>' : '')+'</div></li>';
   }).join('');
   let balanceText = starsLoading ? tx('Updating balance…','Обновляем баланс…') : '';
   if (balanceError) balanceText = starBalance ? tx('Telegram is unavailable. Showing the last known balance.','Telegram недоступен. Показан последний известный баланс.') : tx('Could not read the balance from Telegram.','Не удалось получить баланс из Telegram.');
@@ -7323,7 +7533,7 @@ document.addEventListener('submit',async e=>{const form=e.target;if(!form.closes
  if(form.id==='npPersonal'){const next=Object.fromEntries(new FormData(form));if(!await requireFeature('themes_plus'))return;if(next.profile&&!await requireFeature('profile_plus'))return;ui={...ui,...next};try{await saveUI();nvToast(tx('Appearance saved.','Оформление сохранено.'))}catch(err){error=err.message}draw();return}
  const snapshot=Object.fromEntries(new FormData(form));busy=true;draw();try{if(form.id==='npSchedule')preview=await scheduleRequest(form);if(form.id==='npStudy'){const topics=studyData.topics[snapshot.subject]||[];preview=await api('/plus',{action:'study',...snapshot,minutes:Number(snapshot.minutes),daily_minutes:Number(snapshot.daily_minutes),existing:(studyData.tasks||[]).filter(t=>!t.done&&t.min).map(t=>({date:t.d,minutes:t.min})),topics,learn_label:tx('Study','Изучить'),review_label:tx('Review','Повторить')})}if(form.id==='npInsights')data=await api('/plus',{action:view==='fitness_pro'?'health':'insights',...snapshot,records:await collectRecords(view==='fitness_pro')})}catch(err){error=err.message}finally{busy=false;draw()}});
 document.addEventListener('change',e=>{if(e.target.id==='npMetricSelect'){selectedMetric=e.target.value;draw();return}if(e.target.matches('[data-np-call]')&&preview?.calls[e.target.dataset.npCall])preview.calls[e.target.dataset.npCall].selected=e.target.checked;if(e.target.matches('#npStudy [name=subject]')){const s=studyData?.subjects.find(x=>x.id===e.target.value),date=studyData?.profile.dates?.[s?.ex];if(date)document.querySelector('#npStudy [name=exam_date]').value=date}});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-np]');if(!b||b.disabled)return;const a=b.dataset.np;try{if(a==='open')return open();if(a==='back')return back();if(a==='refresh'){billingMessage='';await refresh();if(view==='admin')await loadAdmin();return}if(a==='dismiss')return gateDialog.close();if(a==='explore'){gateDialog.close();return open()}if(a==='upgrade')return gate(b.dataset.feature);if(a==='tool'){const f=b.dataset.feature;if(!await requireFeature(f))return;if(f==='recap_plus'){back();return nuvioRecap.open()}if(f==='intelligence_pro'){back();return nuvioIntelligence.open()}return open(b.dataset.view)}if(a==='personal')return open('personal');if(a==='admin')return open('admin');if(a==='study-retry')return loadStudy();if(a==='more-calls'){previewVisible+=50;draw();return}if(a==='apply')return applyPreview();if(a==='discard'){preview=null;draw();return}if(a==='select-all'||a==='select-none'){preview?.calls.forEach(c=>{if(!c.saved)c.selected=a==='select-all'});draw();return}if(a==='heat'){document.getElementById('npHeatDay').textContent=b.dataset.info;hapt('light');return}if(a==='metric'){selectedMetric=b.dataset.metric;draw();return}if(a==='load-day')return nvToast(b.dataset.info);if(a==='preset-save')return savePreset();if(a==='preset-load')return loadPreset(Number(b.dataset.i));if(a==='preset-delete'){ui.presets.splice(Number(b.dataset.i),1);await saveUI();draw();return}if(a==='studio'){window.nuvioUX?.remember();opened=false;document.getElementById('p')?.classList.remove('np-open');window.nuvioWidgets?.open('g');return}if(a==='fitness-plan'){back();showTab('ft');fa.wnew();return}if(a==='admin-refresh')return loadAdmin();if(a==='stars-refresh')return loadStars();if(a==='stars-more')return loadStarHistory(true);if(a==='audit-more'){if(busy)return;busy=true;draw();try{const before=adminData.audit.at(-1)?.id;if(before){const next=await api('/plus/admin',{action:'audit',before}),seen=new Set(adminData.audit.map(x=>x.id));adminData.audit.push(...next.audit.filter(x=>!seen.has(x.id)));adminData.auditComplete=next.audit.length<100}}finally{busy=false;draw()}return}if(a==='revoke'){if(await ask(tx('Revoke this user’s Plus membership?','Отозвать Plus у этого пользователя?')))await adminMutation('revoke');return}if(a==='reset'){if(await ask(tx('Reset today’s AI usage for this user?','Сбросить сегодняшние ИИ-счётчики пользователя?')))await adminMutation('reset');return}if(a==='trial'||a==='buy-stars')return handleBilling(a)}catch(err){error=err.message;nvToast(error);if(opened)draw()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-np]');if(!b||b.disabled)return;const a=b.dataset.np;try{if(a==='open')return open();if(a==='back')return back();if(a==='refresh'){billingMessage='';await refresh();if(view==='admin')await loadAdmin();return}if(a==='dismiss')return gateDialog.close();if(a==='explore'){gateDialog.close();return open()}if(a==='upgrade')return gate(b.dataset.feature);if(a==='tool'){const f=b.dataset.feature;if(!await requireFeature(f))return;if(f==='recap_plus'){back();return nuvioRecap.open()}if(f==='intelligence_pro'){back();return nuvioIntelligence.open()}return open(b.dataset.view)}if(a==='personal')return open('personal');if(a==='admin')return open('admin');if(a==='study-retry')return loadStudy();if(a==='more-calls'){previewVisible+=50;draw();return}if(a==='apply')return applyPreview();if(a==='discard'){preview=null;draw();return}if(a==='select-all'||a==='select-none'){preview?.calls.forEach(c=>{if(!c.saved)c.selected=a==='select-all'});draw();return}if(a==='heat'){document.getElementById('npHeatDay').textContent=b.dataset.info;hapt('light');return}if(a==='metric'){selectedMetric=b.dataset.metric;draw();return}if(a==='load-day')return nvToast(b.dataset.info);if(a==='preset-save')return savePreset();if(a==='preset-load')return loadPreset(Number(b.dataset.i));if(a==='preset-delete'){ui.presets.splice(Number(b.dataset.i),1);await saveUI();draw();return}if(a==='studio'){window.nuvioUX?.remember();opened=false;document.getElementById('p')?.classList.remove('np-open');window.nuvioWidgets?.open('g');return}if(a==='fitness-plan'){back();showTab('ft');fa.wnew();return}if(a==='admin-refresh')return loadAdmin();if(a==='stars-refresh')return loadStars();if(a==='stars-refund')return openRefund(b.dataset.order);if(a==='stars-more')return loadStarHistory(true);if(a==='audit-more'){if(busy)return;busy=true;draw();try{const before=adminData.audit.at(-1)?.id;if(before){const next=await api('/plus/admin',{action:'audit',before}),seen=new Set(adminData.audit.map(x=>x.id));adminData.audit.push(...next.audit.filter(x=>!seen.has(x.id)));adminData.auditComplete=next.audit.length<100}}finally{busy=false;draw()}return}if(a==='revoke'){if(await ask(tx('Revoke this user’s Plus membership?','Отозвать Plus у этого пользователя?')))await adminMutation('revoke');return}if(a==='reset'){if(await ask(tx('Reset today’s AI usage for this user?','Сбросить сегодняшние ИИ-счётчики пользователя?')))await adminMutation('reset');return}if(a==='trial'||a==='buy-stars')return handleBilling(a)}catch(err){error=err.message;nvToast(error);if(opened)draw()}});
 function sectionEntries(){const root=document.getElementById('pl');if(!root||root.hidden||!root.querySelector('#plCal')||root.querySelector('[data-np-section]'))return;const b=document.createElement('button');b.className='np-shortcut';b.dataset.np='tool';b.dataset.feature='smart_planning';b.dataset.view='smart_planning';b.dataset.npSection='1';b.innerHTML=ico('calendar-range')+'<span><b>'+E(title('smart_planning'))+'</b></span>'+ico('chevron-right');root.append(b)}
 document.addEventListener('click',e=>{if(opened&&e.target.closest('#profileOpen')){e.preventDefault();e.stopImmediatePropagation();back()}},true);const beforePlusTab=showTab;showTab=function(key){if(key!=='p'&&opened){opened=false;origin=null;viewHistory=[];document.getElementById('p')?.classList.remove('np-open');if(panel())panel().hidden=true}const result=beforePlusTab.apply(this,arguments);if(key==='pl')sectionEntries();return result};
 const profileRender=renderProfile;renderProfile=function(){profileRender.apply(this,arguments);mount()};const observe=new MutationObserver(sectionEntries);observe.observe(document.getElementById('pl'),{childList:true,subtree:true});sectionEntries();
