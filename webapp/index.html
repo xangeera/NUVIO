@@ -4194,6 +4194,12 @@ function drawWdLook(){
   }else if(wdV.look){renderOutfitPieces(box,...wdV.look)}
   else{box.innerHTML=`<p class="wx-copy" role="status">${esc(t('outl'))}</p>`}
 }
+function outfitCopy(text,items){
+  if(typeof text!=='string')return '';
+  return text.replace(/\s*(?:\(\s*item[\s#:=-]+\d+\s*\)|\[\s*item[\s#:=-]+\d+\s*\])/gi,'')
+    .replace(/\bitem[\s#:=-]+(\d+)\b/gi,(_,index)=>items[Number(index)]?.n||'')
+    .replace(/[ \t]+([.,!?;:])/g,'$1').replace(/[ \t]{2,}/g,' ').trim();
+}
 async function outfit(weather=lastWeather,options={}){
   const box=$('outfit');if(!box||!weather)return;
   const seq=++outSeq,{d,name}=weather,c=d.current,dl=d.daily,f=c.apparent_temperature,{s}=wear(f,dl.precipitation_probability_max[0],dl.uv_index_max[0]);
@@ -4208,18 +4214,21 @@ async function outfit(weather=lastWeather,options={}){
     let pieces = [];
     if (Array.isArray(j.pieces)) {
       pieces = j.pieces.slice(0,7).flatMap(x=>{
-        if (Number.isInteger(x?.item) && items[x.item]) return [{item:items[x.item],label:items[x.item].n,reason:x.reason}];
-        return !items.length && x?.item===null && typeof x.label==='string' && x.label.trim() ? [{label:x.label,reason:x.reason}] : [];
+        if (Number.isInteger(x?.item) && items[x.item]) return [{item:items[x.item],label:items[x.item].n,reason:outfitCopy(x.reason,items)}];
+        const label=!items.length&&x?.item===null?outfitCopy(x.label,items):'';
+        return label?[{label,reason:outfitCopy(x.reason,items)}]:[];
       });
     } else if (Array.isArray(j.outfit)) {
-      pieces = j.outfit.filter(x=>typeof x==='string'&&x.trim()).slice(0,7).map(label=>{
+      pieces = j.outfit.filter(x=>typeof x==='string'&&x.trim()).slice(0,7).flatMap(label=>{
         const matches = items.filter(x=>x.n===label||wdBrief(x)===label);
-        return matches.length===1 ? {label:matches[0].n,item:matches[0]} : {label};
+        if(matches.length===1)return [{label:matches[0].n,item:matches[0]}];
+        const cleaned=outfitCopy(label,items);
+        return cleaned?[{label:cleaned}]:[];
       });
     }
     if (!pieces.length) return fallback();
     const source=j.personalized&&pieces.some(x=>x.item)?wdL('Из гардероба · с учётом вашей палитры','From your wardrobe · matched to your palette'):pieces.some(x=>x.item)?wdL('Из вашего гардероба','From your wardrobe'):wdL('Рекомендации ИИ по погоде','AI suggestions for the weather');
-    display(pieces,j.tip,source);
+    display(pieces,outfitCopy(j.tip,items),source);
   } catch(e) { if(seq===outSeq&&box.isConnected)fallback(); }
 }
 let weatherRequest=0;
@@ -7432,9 +7441,8 @@ html:not(#_) #w .wx-scene-copy h2 { margin:0!important; color:var(--nv-text)!imp
 @media(prefers-reduced-motion:reduce),(prefers-reduced-data:reduce) { .wx-fx { display:none; } }
 #w .wx-out .out-heading { margin:0!important; }
 #w .wx-copy,#wxPiece .wx-copy { color:var(--nv-secondary); font-size:14px; line-height:1.45; }
-#w .wx-pieces { display:grid; list-style:none; padding:0; margin:9px 0 0; }
-#w .wx-pieces li+li { border-top:1px solid var(--nv-rim); }
-html:not(#_) #w button.wx-piece { display:grid; grid-template-columns:24px minmax(0,1fr) 16px; gap:12px; align-items:center; min-height:52px; width:100%; padding:8px 0!important; border:0!important; background:transparent!important; box-shadow:none!important; color:var(--nv-text)!important; text-align:left; font-size:15px!important; }
+#w .wx-pieces { display:grid; gap:6px; list-style:none; padding:0; margin:9px 0 0; }
+html:not(#_) #w button.wx-piece { display:grid; grid-template-columns:24px minmax(0,1fr) 16px; gap:10px; align-items:center; min-height:52px; width:100%; padding:8px 12px!important; border:0!important; border-radius:14px!important; color:var(--nv-text)!important; text-align:left; font-size:15px!important; overflow-wrap:anywhere; }
 #w .wx-piece small { display:block; font-size:13px; font-weight:400; color:var(--nv-secondary); }
 #w .wx-piece .lu,#wdPage .wd-item .lu { width:16px; height:16px; }
 #w .wx-tip,#wxPiece .wx-reason { margin:12px 0 0; padding:12px; border-radius:14px; background:var(--nv-panel-2); color:var(--nv-text); font-size:14px; line-height:1.55; }
@@ -8295,12 +8303,18 @@ html:not(#_):not(#_):not(#_) #home .hm-routine .hm-row{
   padding:12px 14px!important;border-radius:16px!important;border:0!important;
 }
 /* Keep the composited backdrop inside the same rounded contour as its card. */
-#nvMain :where(.nx-meals:not(.full) .nx-meal,.nx-mg,.hm-row,.gx-gc,.hl-tile,.hl-entry,.pcard,.fx-big,.fx-sm,.pl-event,.pl-hol){
+:is(#nvMain,#niDialog) :where(.nx-meals:not(.full) .nx-meal,.nx-mg,.hm-row,.gx-gc,.hl-tile,.hl-entry,.pcard,.fx-big,.fx-sm,.pl-event,.pl-hol,#w #app>.d,.wx-piece,.ni-assistant){
   clip-path:border-box;
 }
 @supports not (clip-path:border-box){
-  #nvMain :where(.nx-meals:not(.full) .nx-meal,.nx-mg,.hm-row,.gx-gc,.hl-tile,.hl-entry,.pcard,.fx-big,.fx-sm,.pl-event,.pl-hol){overflow:hidden}
+  :is(#nvMain,#niDialog) :where(.nx-meals:not(.full) .nx-meal,.nx-mg,.hm-row,.gx-gc,.hl-tile,.hl-entry,.pcard,.fx-big,.fx-sm,.pl-event,.pl-hol,#w #app>.d,.wx-piece,.ni-assistant){overflow:hidden}
 }
+#w #app>.d{
+  grid-template-columns:minmax(58px,.8fr) 24px minmax(0,1fr) auto;
+  min-height:46px;margin:0 0 6px;padding:8px 12px;border:0;border-radius:14px;
+}
+#w #app>.d b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#niDialog .ni-assistant{margin-right:28px;padding:12px 16px;border-radius:20px}
 #nvMain :where(.hm-row,.gx-gc,.hl-tile,.hl-entry,.fx-big,.fx-sm,.pl-event,.pl-hol):focus-visible{
   outline-offset:-4px;
 }
