@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://ege.fipi.ru https://oge.fipi.ru https://t.me https://*.t.me https://telegram.org https://*.telegram.org https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'self' https://gondola-hyperlink-showcase.ngrok-free.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com https://date.nager.at https://en.wikipedia.org https://cdnjs.cloudflare.com; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<html lang="ru"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://ege.fipi.ru https://oge.fipi.ru https://t.me https://*.t.me https://telegram.org https://*.telegram.org https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'self' https://nuvio-api.nuvio-xangeera.workers.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com https://date.nager.at https://en.wikipedia.org https://cdnjs.cloudflare.com; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <link rel="preload" as="image" href="img/bg/flow.c6405b69.webp" type="image/webp" fetchpriority="high">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>nuvio</title>
@@ -2642,7 +2642,7 @@ function updateHubWeather(){
 }
 
 /* ================= ИИ ================= */
-const API_URL="https://gondola-hyperlink-showcase.ngrok-free.dev";   // ← адрес сервера ИИ (Cloudflare или ngrok), например https://abc123.ngrok-free.app
+const API_URL="https://nuvio-api.nuvio-xangeera.workers.dev";   // ← адрес сервера ИИ (Cloudflare или ngrok), например https://abc123.ngrok-free.app
 const nvOperationId=()=>typeof crypto.randomUUID==='function'?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(20)),v=>v.toString(16).padStart(2,'0')).join('');
 async function nvReadEventStream(response,onEvent){
  const reader=response.body?.getReader();if(!reader)throw Error('stream_unavailable');const decoder=new TextDecoder();let buffer='',result=null;
