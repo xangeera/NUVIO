@@ -2387,7 +2387,7 @@ function nvStudyPages(list){const pages=[];let current=[],len=2;
 const st=(()=>{
  const cache=new Map(),pending=new Map(),running=new Map(),reads=new Map(),seen=new Set(),blocked=new Set(),offline=new Set(),invalid=new Set(),rev=new Map();
  const uid=tg?.initDataUnsafe?.user?.id,prefix=cs?(uid?'nvcs:'+uid+':':null):'nvls:';let lastState='',flushing=null;
- const owned=k=>/^(?:lang|blang|theme|palette|liquid_glass|place|wardrobe|gi|aw|fs_on|nv_start|np_ui|ae_bg|ws_w|ws_g|ws_ft|ws_nx|ws_hl|ws_pl|ws_study|body_sub|nuvio_calendar_events|nuvio_mood_entries|(?:g_|fit_|fw_|fh_|fd_|h_|h2_|sy_|mood_|plev_|pl_|rc_|dg_|nx_|wtr|fhi|fpr|ftot|fwi|fds)[A-Za-z0-9_.-]*)$/.test(k);
+ const owned=k=>/^(?:lang|blang|theme|palette|liquid_glass|place|wardrobe|gi|aw|fs_on|nv_start|nv_personal|nv_personal_draft|np_ui|ae_bg|ws_w|ws_g|ws_ft|ws_nx|ws_hl|ws_pl|ws_study|body_sub|nuvio_calendar_events|nuvio_mood_entries|(?:g_|fit_|fw_|fh_|fd_|h_|h2_|sy_|mood_|plev_|pl_|rc_|dg_|nx_|wtr|fhi|fpr|ftot|fwi|fds)[A-Za-z0-9_.-]*)$/.test(k);
  const emit=()=>{const x=status(),key=JSON.stringify(x);if(key!==lastState){lastState=key;document.dispatchEvent(new CustomEvent('nuvio-storage',{detail:x}))}};
  function status(){return{pending:pending.size,failed:[...pending.values()].filter(x=>x.failed).length,volatile:[...pending.values()].some(x=>!x.durable),blocked:blocked.size,offline:offline.size,invalid:invalid.size}}
  function mirror(k,e){if(!prefix)return false;try{if(!cs&&!e.p)localStorage.removeItem(prefix+k);else localStorage.setItem(prefix+k,JSON.stringify({v:e.v,p:!!e.p}));return true}catch{if(!e.p||!cs||!prefix)return false;for(const[old,c]of cache){if(old===k||c.p)continue;try{localStorage.removeItem(prefix+old);localStorage.setItem(prefix+k,JSON.stringify({v:e.v,p:true}));return true}catch{}}return false}}
@@ -2508,7 +2508,7 @@ function renderHubGreeting(){
   const now=new Date(),hour=now.getHours();
   const time=hour>=5&&hour<12?0:hour>=12&&hour<18?1:hour>=18&&hour<23?2:3;
   const words=lang==='en'?['Good morning','Good afternoon','Good evening','Good night']:['Доброе утро','Добрый день','Добрый вечер','Доброй ночи'];
-  const name=String(tg?.initDataUnsafe?.user?.first_name||'').trim();
+  const name=String(window.nuvioPersonal?.profile?.name??tg?.initDataUnsafe?.user?.first_name??'').trim();
   $('nvGreeting').textContent=words[time]+(name?', '+name:'');
   $('nvDate').textContent=sectionDate(now);
 }
@@ -2924,7 +2924,7 @@ function vMenu(){const p=F.prof,en=lang==='en',ts=F.hid.map(i=>parseInt(i,36)).f
    :`<p class="fx-empty">${en?'Reports and records appear after your first workout.':'После первой тренировки здесь появятся отчёты и рекорды.'}</p>`}
   ${top?`<div class="fx-pr">${ico('trophy')}<span>${esc(exn(top[0]))}</span><b>${top[1]} ${t('fkgu')}</b></div>`:''}</div>`;
   const sm=(c,a,ill,k,sub)=>`<div class="fx-sm ${c}" role="button" tabindex="0" data-a="go" data-v="${a}">${ill}${chev}<b>${t(k)}</b><small>${sub}</small></div>`;
-  return sectionCover('ft')+hero+go+hist+`<div class="fx-row">${sm('c1','cust',FX_ILL.sliders,'fcust',t('fcust_s'))+sm('c2','lib',FX_ILL.dumbbell,'flib',t('flib_s',Object.keys(EX).length))}</div>`}
+  return sectionCover('ft')+hero+go+hist+`<div class="fx-row">${sm('c1','cust',FX_ILL.sliders,'fcust',t('fcust_s'))+sm('c2','lib',FX_ILL.dumbbell,'flib',t('flib_s',Object.keys(EX).length))}</div>`+(window.nuvioPersonal?.recoveryEntry?.()||'')}
 function vHist(){const prs=Object.entries(F.pr).sort((a,b)=>b[1]-a[1]).slice(0,6);
   return back('menu')+title(t('fhist'))+(prs.length?`<div class="sec mb"><h2>${t('fpr_h')}</h2>${prs.map(([id,v])=>`<div class="kv"><span>${esc(exn(id))}</span><b>${v} ${t('fkgu')}</b></div>`).join('')}</div>`:'')
     +(F.hs.length?F.hs.map(s=>{const m=sumry(s);return `<div class="gcard" data-a="hopen" data-id="${esc(String(s.id))}"><div class="gm"><b>${esc(s.name)}</b><small>${dm(s.start)} · ${hm(s.start)} · ${fdur(m.dur)}</small></div><b class="gv">${!m.vol&&m.ex.some(x=>x.c)?m.ex.reduce((a,x)=>a+x.min,0)+' '+t('fminu'):fmtn(m.vol)+' '+t('fkgu')}</b></div>`}).join(''):`<p class="msg">${t('fnone')}</p>`)}
@@ -2964,49 +2964,63 @@ function vLib(){
   <input data-f="q" placeholder="${t('fsearch')}" value="${esc(F.q)}" style="margin:10px 0"><div id="liblist" class="liblist">${libList('lib')}</div>`}
 const cabSig=p=>JSON.stringify([p.h,p.w,p.tw||0,p.age||0,p.sex||'',p.body,p.goal,lang,Math.floor(F.tot/10)]);
 const fitText=(en,ru)=>lang==='en'?en:ru;
-const fitVaultOwner=String(tg?.initDataUnsafe?.user?.id||'browser');
-const fitPrivateEmpty=()=>({records:[],details:{},avoid:[],reviewed:{},use:false});
-let fitPrivate=fitPrivateEmpty(),fitPrivateVersion='',fitPrivateError=false,fitVaultDB,fitPrivateGeneration=0;
-const fitVaultAAD=new TextEncoder().encode('NUVIO fitness '+fitVaultOwner);
-function fitVault(){
-  return fitVaultDB??=new Promise((resolve,reject)=>{
-    const request=indexedDB.open('nuvio-fitness-private',1);
-    request.onupgradeneeded=()=>request.result.createObjectStore('profiles');
-    request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>{db.close();fitVaultDB=null};resolve(db)};
-    request.onerror=request.onblocked=()=>reject(Error('vault'));
-  }).catch(error=>{fitVaultDB=null;throw error});
+function nvPrivateVault(name,purpose){
+  const owner=String(tg?.initDataUnsafe?.user?.id||'browser'),encoder=new TextEncoder();
+  const additionalData=encoder.encode(purpose+owner);
+  let connection;
+  function open(){
+    return connection??=new Promise((resolve,reject)=>{
+      const request=indexedDB.open(name,1);
+      request.onupgradeneeded=()=>request.result.createObjectStore('profiles');
+      request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>{db.close();connection=null};resolve(db)};
+      request.onerror=request.onblocked=()=>reject(Error('vault'));
+    }).catch(error=>{connection=null;throw error});
+  }
+  async function load(){
+    const db=await open();
+    const record=await new Promise((resolve,reject)=>{
+      const request=db.transaction('profiles').objectStore('profiles').get(owner);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(Error('vault'));
+    });
+    if(!record)return {data:null,version:''};
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv,additionalData},record.key,record.data);
+    return {data:JSON.parse(new TextDecoder().decode(plain)),version:record.version||''};
+  }
+  async function write(data,expected){
+    const db=await open();
+    let record;
+    if(data){
+      const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData},key,encoder.encode(JSON.stringify(data)));
+      record={key,iv,data:bytes,version:crypto.randomUUID()};
+    }
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('profiles','readwrite'),store=tx.objectStore('profiles');
+      tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(Error('vault'));
+      if(!record){store.delete(owner);return}
+      const read=store.get(owner);
+      read.onsuccess=()=>{if((read.result?.version||'')!==expected){tx.abort();return}store.put(record,owner)};
+    });
+    return record?.version||'';
+  }
+  return {load,write};
 }
+const fitVault=nvPrivateVault('nuvio-fitness-private','NUVIO fitness ');
+const fitPrivateEmpty=()=>({records:[],details:{},avoid:[],reviewed:{},use:false});
+let fitPrivate=fitPrivateEmpty(),fitPrivateVersion='',fitPrivateError=false,fitPrivateGeneration=0;
 async function fitPrivateLoad(){
   const generation=fitPrivateGeneration;
   try{
-    const db=await fitVault();
-    const record=await new Promise((resolve,reject)=>{
-      const request=db.transaction('profiles').objectStore('profiles').get(fitVaultOwner);
-      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(Error('vault'));
-    });
-    const data=record?JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv,additionalData:fitVaultAAD},record.key,record.data))):fitPrivateEmpty();
+    const {data,version}=await fitVault.load();
     if(generation!==fitPrivateGeneration)return fitPrivateLoad();
-    fitPrivate=data;fitPrivateVersion=record?.version||'';fitPrivateError=false;
+    fitPrivate=data||fitPrivateEmpty();fitPrivateVersion=version;fitPrivateError=false;
     return true;
   }catch{if(generation!==fitPrivateGeneration)return fitPrivateLoad();fitPrivateError=true;return false}
 }
 async function fitPrivateWrite(data,expected=fitPrivateVersion){
-  const db=await fitVault();
-  let record;
-  if(data){
-    const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-    const iv=crypto.getRandomValues(new Uint8Array(12));
-    const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:fitVaultAAD},key,new TextEncoder().encode(JSON.stringify(data)));
-    record={key,iv,data:bytes,version:crypto.randomUUID()};
-  }
-  await new Promise((resolve,reject)=>{
-    const tx=db.transaction('profiles','readwrite'),store=tx.objectStore('profiles');
-    tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(Error('vault'));
-    if(!record){store.delete(fitVaultOwner);return}
-    const read=store.get(fitVaultOwner);
-    read.onsuccess=()=>{if((read.result?.version||'')!==expected){tx.abort();return}store.put(record,fitVaultOwner)};
-  });
-  fitPrivateGeneration++;fitPrivate=data||fitPrivateEmpty();fitPrivateVersion=record?.version||'';fitPrivateError=false;
+  const version=await fitVault.write(data,expected);
+  fitPrivateGeneration++;fitPrivate=data||fitPrivateEmpty();fitPrivateVersion=version;fitPrivateError=false;
 }
 const fitHasLimits=()=>fitPrivateError||fitPrivate.records.some(r=>r.status!=='recovered')||fitPrivate.avoid.length>0||
   ['conditions','activity','avoidNote','specialist','notes'].some(k=>fitPrivate.details[k]);
@@ -4017,14 +4031,231 @@ async function mbEnd(){const s=HL.mbs;if(!s)return;clearInterval(HL.tk);HL.mbs=n
 HV.mob=()=>{if(HL.mbs)return vMbRun();const M=HL.d.mob,ds=lastD(7);
   return `<div class="sec mb"><div class="stats"><div><small>${bi('Занятий за 7 дней','Sessions, 7 days')}</small><b>${M.filter(e=>ds.includes(e[0])).length}</b></div></div></div><div class="sec mb"><h2>${bi('Комплексы','Routines')}</h2>${MOB.map(([k,r,e,st3])=>`<div class="libi" data-a="mbstart" data-r="${k}"><div class="lh"><b>${bi(r,e)}</b><small>${Math.round(st3.reduce((a,x)=>a+x[2],0)/60)} ${bi('мин','min')}</small></div><div class="meta" style="font-size:13px">${st3.length} ${bi('упражнений','exercises')}</div></div>`).join('')}<p class="meta" style="margin-top:10px">${bi('Двигайтесь плавно и без боли. При травмах или боли посоветуйтесь с врачом.','Move smoothly and without pain. With an injury or pain, consult a doctor.')}</p></div>`
   +histList('mob',M.map((e,i)=>{const r=mbRoutine(e[1]);return [i,`${r?bi(r[1],r[2]):e[1]} · ${e[2]} ${bi('мин','min')}`,fdy(e[0])]}).reverse().slice(0,5))};
-HV.cyc=()=>{const C=HL.d.cyc,td=dkey(),starts=C.map(e=>e[0]).sort(),gaps=starts.slice(1).map((s,i)=>Math.round((new Date(s)-new Date(starts[i]))/864e5)),ac=gaps.length?Math.round(avg(gaps)):null,
-    pl=C.filter(e=>e[1]).map(e=>Math.round((new Date(e[1])-new Date(e[0]))/864e5)+1),ap=pl.length?Math.round(avg(pl)):null,ls=starts.at(-1),day=ls?Math.round((new Date(td)-new Date(ls))/864e5)+1:null,open=C.length&&!C[C.length-1][1];
-  let nx=null;if(ls&&ac){nx=new Date(ls+'T12:00:00');nx.setDate(nx.getDate()+ac)}
-  return `<div class="sec mb"><div class="stats"><div><small>${bi('День цикла','Cycle day')}</small><b>${day&&day>0&&day<=90?day:'—'}</b></div><div><small>${bi('Длина цикла','Cycle length')}</small><b>${ac?ac+' '+bi('дн.','d'):'—'}</b></div><div><small>${bi('Период','Period')}</small><b>${ap?ap+' '+bi('дн.','d'):'—'}</b></div></div><p class="meta" style="margin-top:10px">${nx?`${bi('Ориентировочно следующий период около','Next period expected around')}: <b>${nx.toLocaleDateString(loc(),{day:'numeric',month:'long'})}</b>`:bi('Отметьте несколько циклов, и появится прогноз.','Log a few cycles to see an estimate.')}</p></div>
-  <div class="sec mb"><h2>${bi('Отметить','Log')}</h2><button class="p wide" data-a="cystart">${bi('Период начался сегодня','Period started today')}</button>${open?`<button class="wide" data-a="cyend" style="margin-top:8px">${bi('Период закончился сегодня','Period ended today')}</button>`:''}
-  <div class="row" style="margin-top:12px"><div><label>${bi('Начало','Start')}</label><input type="date" data-f="cs" value="${HL.f.cs??''}"></div><div><label>${bi('Конец (необязательно)','End (optional)')}</label><input type="date" data-f="ce" value="${HL.f.ce??''}"></div></div><button class="wide" data-a="cyadd" style="margin-top:8px">${bi('Добавить за прошлую дату','Add a past date')}</button></div>
-  <p class="meta" style="margin-bottom:12px">${bi('Прогноз ориентировочный: это не метод контрацепции и не диагноз. При нерегулярных циклах, сильной боли или задержке обратитесь к врачу.','The estimate is approximate: it is not contraception or a diagnosis. For irregular cycles, severe pain or a delay, see a doctor.')}</p>`
-  +histList('cyc',C.map((e,i)=>[i,fdy(e[0])+(e[1]?' – '+fdy(e[1]):''),'']).reverse().slice(0,8))};
+/* Cycle diary. All new records stay in the account's encrypted device vault. */
+const cycleDiary=(()=>{
+  const vault=nvPrivateVault('nuvio-cycle-private','NUVIO cycle ');
+  const blank=()=>({periods:[],days:{},forecast:true});
+  const time=key=>Date.parse(key+'T00:00:00Z');
+  const keyOf=ms=>new Date(ms).toISOString().slice(0,10);
+  const dayMS=86400000;
+  const add=(date,days)=>keyOf(time(date)+days*dayMS);
+  const delta=(end,start)=>(time(end)-time(start))/dayMS;
+  const valid=key=>typeof key==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(key)&&Number.isFinite(time(key))&&keyOf(time(key))===key;
+  const today=()=>dkey();
+  const recordable=key=>valid(key)&&key<=today();
+  const fmt=(key,opts={day:'numeric',month:'short'})=>new Intl.DateTimeFormat(loc(),{...opts,timeZone:'UTC'}).format(time(key));
+  const range=(from,to)=>from===to||!to?fmt(from):fmt(from)+' — '+fmt(to);
+  const flowIcons={spot:'droplet',light:'droplet',medium:'droplets',heavy:'droplets'};
+  // Store keys, not localized labels. Resolve labels again when the language changes.
+  const flowNames=()=>({spot:bi('Мажущие','Spotting'),light:bi('Слабые','Light'),medium:bi('Средние','Medium'),heavy:bi('Обильные','Heavy')});
+  const symptoms=()=>({
+    cramps:bi('Спазмы','Cramps'),head:bi('Головная боль','Headache'),back:bi('Боль в пояснице','Lower back pain'),
+    breast:bi('Чувствительность груди','Breast tenderness'),bloat:bi('Вздутие','Bloating'),tired:bi('Усталость','Fatigue'),
+    skin:bi('Высыпания','Breakouts'),nausea:bi('Тошнота','Nausea'),mood:bi('Перепады настроения','Mood changes'),
+    sleep:bi('Плохой сон','Poor sleep'),energy:bi('Много энергии','High energy'),calm:bi('Спокойствие','Calm')
+  });
+  let data=blank(),version='',status='idle',busy=false,selected='',month='',page='main',draft=null,error='',loadJob;
+  const storageError=()=>bi('Не удалось открыть хранилище дневника. Попробуй ещё раз.','Could not open diary storage. Try again.');
+  const visible=()=>activeTab==='hl'&&HL.c==='cyc';
+  const redraw=()=>{if(visible())renderHl()};
+  function legacy(){
+    const periods=new Map();
+    for(const entry of Array.isArray(HL.d.cyc)?HL.d.cyc:[]){
+      if(!Array.isArray(entry)||!recordable(entry[0]))continue;
+      const [start,end]=entry,previous=periods.get(start);
+      const finish=recordable(end)&&end>=start?end:'';
+      if(!previous||finish>previous)periods.set(start,finish);
+    }
+    return [...periods].sort(([a],[b])=>a.localeCompare(b));
+  }
+  function open(){
+    if(!selected){selected=today();month=selected.slice(0,7)}
+    if(loadJob)return loadJob;
+    status='loading';error='';
+    loadJob=(async()=>{
+      try{
+        const row=await vault.load();
+        data=row.data||{...blank(),periods:legacy()};version=row.version;status='ready';
+      }catch{status='error'}
+      finally{loadJob=null;redraw()}
+    })();
+    redraw();
+    return loadJob;
+  }
+  function getStats(){
+    const latest=data.periods.at(-1),before=data.periods.slice(-7);
+    const lengths=before.slice(1).map(([start],i)=>delta(start,before[i][0]));
+    const periodLengths=before.filter(([,end])=>end).map(([start,end])=>delta(end,start)+1);
+    const from=latest&&lengths.length>=2?add(latest[0],Math.min(...lengths)):'';
+    const to=from?add(latest[0],Math.max(...lengths)):'';
+    const estimate=data.forecast&&to>=today()&&(!latest?.[1]||latest[1]<from)?{from,to}:null;
+    return {latest,lengths,periodLengths,estimate};
+  }
+  const periodAt=day=>data.periods.find(([start,end])=>day>=start&&day<=(end||start));
+  const hasPeriod=day=>!!periodAt(day)||(data.days[day]?.flow&&data.days[day].flow!=='spot');
+  const act=(action,label,cls='',attrs='')=>`<button type="button" class="${cls}" data-cy-action="${action}" ${attrs}>${label}</button>`;
+  const glyph=(action,icon,label,disabled=false)=>act(action,ico(icon),'cy-icon',`aria-label="${esc(label)}" ${disabled?'disabled':''}`);
+  const field=(id,label,content)=>`<label class="cy-field" for="${id}"><span>${label}</span>${content}</label>`;
+  const errorLine=()=>error?`<p class="cy-error" role="alert">${esc(error)}</p>`:'';
+  function hero({latest,estimate}){
+    const live=latest&&!latest[1],day=latest?delta(today(),latest[0])+1:0;
+    const title=day>0?bi('День '+day+' цикла','Cycle day '+day):bi('Отслеживание цикла','Cycle tracking');
+    let detail=bi('Добавь даты месячных, чтобы видеть ход цикла.','Log your period dates to follow your cycle.');
+    if(live)detail=bi('Начало месячных','Period started')+' · '+fmt(latest[0]);
+    else if(latest)detail=bi('Последнее начало','Last start')+' · '+fmt(latest[0]);
+    const estimateText=estimate?range(estimate.from,estimate.to):!data.forecast?bi('Прогноз выключен','Estimate is off'):
+      data.periods.length<3?bi('Появится после трёх дат начала','Available after three period starts'):bi('Уточни даты последних месячных','Update your latest period dates');
+    return `<header class="sec cy-hero"><div class="cy-emblem" aria-hidden="true">${ico('flower-2')}</div>
+      <div class="cy-hero-text"><h3>${title}</h3><p>${detail}</p></div>
+      <div class="cy-estimate"><small>${bi('Следующее начало · ориентир','Estimated next start')}</small><strong>${estimateText}</strong></div>
+      <div class="cy-actions">${act('newPeriod',bi('Отметить месячные','Log period'),'p')}${live?act('finishPeriod',bi('Завершить месячные','End period')):''}</div>
+    </header>`;
+  }
+  function calendar(estimate){
+    const start=month+'-01',at=time(start),count=new Date(Date.UTC(+month.slice(0,4),+month.slice(5,7),0)).getUTCDate();
+    const offset=(new Date(at).getUTCDay()+6)%7;
+    const weekdays=Array.from({length:7},(_,i)=>`<span aria-hidden="true">${fmt(add(start,i-offset),{weekday:'short'})}</span>`).join('');
+    const days=Array.from({length:count},(_,i)=>{
+      const key=add(start,i),logged=hasPeriod(key),entry=!!data.days[key],predicted=!!estimate&&key>=today()&&key>=estimate.from&&key<=estimate.to&&!logged;
+      const name=[fmt(key,{dateStyle:'full'}),logged?bi('месячные','period'):predicted?bi('ожидаемое начало','estimated start'):'',entry?bi('есть запись','entry logged'):''].filter(Boolean).join(', ');
+      return act('day','<span>'+(i+1)+'</span>'+(entry?'<i aria-hidden="true"></i>':''),'cy-day',
+        `data-date="${key}" aria-label="${esc(name)}" aria-pressed="${selected===key}" ${key===today()?'aria-current="date"':''} data-mark="${logged?'period':predicted?'estimate':''}"`);
+    }).join('');
+    return `<section class="sec cy-calendar"><div class="cy-month">
+      ${glyph('prev','chevron-left',bi('Предыдущий месяц','Previous month'))}
+      <h3 aria-live="polite">${fmt(start,{month:'long',year:'numeric'})}</h3>
+      ${glyph('next','chevron-right',bi('Следующий месяц','Next month'))}</div>
+      <div class="cy-week">${weekdays}</div>
+      <div class="cy-days" role="group" aria-label="${bi('Дни месяца','Days of the month')}">${'<span aria-hidden="true"></span>'.repeat(offset)}${days}</div>
+      <div class="cy-cal-footer"><div class="cy-legend"><span><i data-mark="period"></i>${bi('Месячные','Period')}</span>
+      ${estimate?`<span><i data-mark="estimate"></i>${bi('Ожидаемое начало','Estimated start')}</span>`:''}<span><i data-mark="entry"></i>${bi('Запись','Entry')}</span></div>
+      ${selected!==today()?act('today',bi('Сегодня','Today'),'cy-today'):''}</div></section>`;
+  }
+  function selectedDay(){
+    const entry=data.days[selected],period=periodAt(selected),names=symptoms(),flow=flowNames()[entry?.flow];
+    const items=[flow,...(entry?.symptoms||[]).map(id=>names[id])].filter(Boolean);
+    return `<section class="sec cy-selected"><div class="cy-section-head"><h3>${selected===today()?bi('Сегодня','Today')+' · ':''}${fmt(selected,{day:'numeric',month:'long'})}</h3>
+      ${period?`<small>${bi('Месячные','Period')}</small>`:''}</div>
+      ${items.length?`<ul class="cy-tags">${items.map(label=>`<li>${esc(label)}</li>`).join('')}</ul>`:''}
+      ${entry?.note?`<p class="cy-note">${esc(entry.note)}</p>`:''}
+      ${recordable(selected)?`<div class="cy-actions">${act('editDay',entry?bi('Редактировать запись','Edit entry'):bi('Отметить самочувствие','Log symptoms'),'p')}
+      ${period?act('editPeriod',bi('Изменить даты','Edit dates'),'',`data-date="${period[0]}"`):''}</div>`:
+      `<p class="meta">${bi('Записи доступны за прошедшие дни и за сегодня.','You can log past dates and today.')}</p>`}</section>`;
+  }
+  function history({lengths,periodLengths}){
+    if(!data.periods.length)return '';
+    const metric=(label,items)=>items.length?`<div><small>${label}</small><b>${Math.round(avg(items))} ${bi('дн.','days')}</b></div>`:'';
+    return `<details class="sec cy-history nv-section-disclosure" id="cyHistory" ${$('cyHistory')?.open?'open':''}><summary>${bi('История циклов','Cycle history')} · ${data.periods.length}</summary>
+      <div class="cy-metrics">${metric(bi('Средняя длина цикла','Average cycle length'),lengths)}${metric(bi('Средняя длительность месячных','Average period length'),periodLengths)}</div>
+      <ul>${data.periods.slice().reverse().map(([start,end],i,rows)=>{
+        const next=rows[i-1]?.[0],details=[end?bi('Месячные','Period')+' · '+(delta(end,start)+1)+' '+bi('дн.','days'):'',next?bi('Цикл','Cycle')+' · '+delta(next,start)+' '+bi('дн.','days'):''].filter(Boolean);
+        return `<li>${act('editPeriod',`<span><b>${range(start,end)}</b>${details.length?`<small>${details.join(' · ')}</small>`:''}</span>${ico('chevron-right')}`,'cy-history-row',`data-date="${start}"`)}</li>`;
+      }).join('')}</ul></details>`;
+  }
+  function settings(){
+    const content=bi('Новые записи зашифрованы и доступны только на этом устройстве. Старые даты из Telegram появляются при первом открытии.','New entries are encrypted and available on this device only. Earlier dates from Telegram appear on first use.');
+    return `<details class="sec nv-section-disclosure cy-settings" id="cySettings" ${$('cySettings')?.open?'open':''}>
+      <summary>${bi('Прогноз и данные','Estimates and data')}</summary><p class="meta">${content}</p>
+      <p class="meta">${bi('Ориентир рассчитывается по последним записям о начале месячных. Для контрацепции нужен подходящий метод.','The estimate uses your recent period starts. Use a suitable method for contraception.')}</p>
+      <div class="cy-actions">${act('forecast',data.forecast?bi('Выключить прогноз','Turn off estimates'):bi('Включить прогноз','Turn on estimates'),'',busy?'disabled':'')}
+      ${data.periods.length||Object.keys(data.days).length||legacy().length?act('clear',bi('Удалить дневник','Delete diary'),'danger',busy?'disabled':''):''}</div>
+    </details>`;
+  }
+  function editor(){
+    const period=page==='period',names=symptoms();
+    const save=act(period?'savePeriod':'saveDay',bi('Сохранить','Save'),'p',busy?'disabled':'');
+    const remove=period?draft.original:!!data.days[selected],canDelete=remove?act(period?'deletePeriod':'deleteDay',bi('Удалить запись','Delete entry'),'danger',busy?'disabled':''):'';
+    const title=period?(draft.original?bi('Изменить даты месячных','Edit period dates'):bi('Даты месячных','Period dates')):fmt(selected,{dateStyle:'long'});
+    const dateField=(name,label,min='')=>field('cy-'+name,label,`<input type="date" id="cy-${name}" data-cy-field="${name}" max="${today()}" ${min?`min="${min}"`:''} value="${esc(draft[name])}">`);
+    const dayForm=period?'':`<fieldset><legend>${bi('Выделения','Flow')}</legend><div class="cy-pills">${Object.entries(flowNames()).map(([key,label])=>act('flow',ico(flowIcons[key])+label,'cy-pill',`data-value="${key}" aria-pressed="${draft.flow===key}"`)).join('')}</div></fieldset>
+      <fieldset><legend>${bi('Самочувствие','Symptoms and mood')}</legend><div class="cy-pills">${Object.entries(names).map(([key,label])=>act('symptom',label,'cy-pill',`data-value="${key}" aria-pressed="${draft.symptoms.includes(key)}"`)).join('')}</div></fieldset>
+      ${field('cy-note',bi('Заметка','Note'),`<textarea id="cy-note" data-cy-field="note" rows="3" maxlength="500">${esc(draft.note)}</textarea>`)}`;
+    return `<section class="cy-editor sec"><h3>${title}</h3>${period?
+      dateField('start',bi('Первый день','First day'))+dateField('end',bi('Последний день, если известен','Last day, if known'),draft.start):dayForm}
+      ${errorLine()}<div class="cy-actions">${save}${act('cancel',bi('Отмена','Cancel'),'',busy?'disabled':'')}${canDelete}</div></section>`;
+  }
+  function view(){
+    if(status==='idle'||status==='loading')return '<p class="meta" role="status">'+bi('Открываю дневник…','Opening diary…')+'</p>';
+    if(status==='error')return `<p class="meta" role="alert">${storageError()}</p>${act('retry',bi('Повторить','Try again'))}`;
+    if(page!=='main'&&draft)return '<div class="cy-page">'+editor()+'</div>';
+    const stats=getStats();return '<div class="cy-page">'+hero(stats)+calendar(stats.estimate)+selectedDay()+history(stats)+settings()+errorLine()+'</div>';
+  }
+  function back(){
+    if(busy)return;
+    if(page==='main'){ha.home();return}
+    page='main';draft=null;error='';redraw();
+  }
+  const select=key=>{selected=key;month=key.slice(0,7);redraw()};
+  function periodEditor(start,finish){
+    const found=data.periods.find(([key])=>key===start);
+    draft={original:found?.[0]||'',start:found?.[0]||(recordable(selected)?selected:today()),end:finish?today():found?.[1]||''};
+    page='period';error='';redraw();
+  }
+  async function save(next,toMain=false,dropLegacy=false){
+    if(busy)return;
+    busy=true;error='';redraw();
+    try{
+      version=await vault.write(next,version);data=next;
+      if(dropLegacy&&(HL.d.cyc||[]).length){
+        if(!await st.del('h_cyc'))throw Error('legacy');
+        HL.d.cyc=[];
+      }
+      if(toMain){page='main';draft=null}
+    }catch{error=bi('Не удалось сохранить. Открой дневник заново и проверь записи.','Could not save. Reopen the diary and check the entries.')}
+    finally{busy=false;redraw()}
+  }
+  const actions={
+    retry:open,today:()=>select(today()),day:d=>{if(valid(d.date))select(d.date)},
+    prev:()=>shiftMonth(-1),next:()=>shiftMonth(1),cancel:back,
+    editDay(){if(!recordable(selected))return;const entry=data.days[selected];draft={flow:entry?.flow||'',symptoms:[...(entry?.symptoms||[])],note:entry?.note||''};page='day';error='';redraw()},
+    newPeriod:()=>periodEditor(),editPeriod:d=>periodEditor(d.date),finishPeriod:()=>periodEditor(data.periods.at(-1)?.[0],true),
+    flow(d){draft.flow=draft.flow===d.value?'':d.value;redraw()},
+    symptom(d){draft.symptoms=draft.symptoms.includes(d.value)?draft.symptoms.filter(id=>id!==d.value):[...draft.symptoms,d.value];redraw()},
+    saveDay(){
+      if(!recordable(selected))return;
+      const days={...data.days},note=draft.note.trim();
+      if(!draft.flow&&!draft.symptoms.length&&!note)delete days[selected];
+      else days[selected]={flow:draft.flow,symptoms:draft.symptoms,note};
+      return save({...data,days},true);
+    },
+    savePeriod(){
+      const {start,end,original}=draft;
+      if(!recordable(start)||end&&(!recordable(end)||end<start)){
+        error=bi('Укажи начало и проверь порядок дат.','Enter a start date and check the order of the dates.');redraw();return;
+      }
+      const periods=data.periods.filter(([key])=>key!==original);
+      if(periods.some(([from,to])=>start<=(to||from)&&(end||start)>=from)){
+        error=bi('Эти даты пересекаются с другой записью. Измени даты в истории.','These dates overlap with another entry. Edit its dates in the history.');redraw();return;
+      }
+      selected=start;month=start.slice(0,7);
+      return save({...data,periods:[...periods,[start,end]].sort(([a],[b])=>a.localeCompare(b))},true);
+    },
+    async deleteDay(){if(!await ask(bi('Удалить запись за этот день?','Delete the entry for this day?')))return;const days={...data.days};delete days[selected];return save({...data,days},true)},
+    async deletePeriod(){if(!await ask(bi('Удалить даты этих месячных?','Delete these period dates?')))return;return save({...data,periods:data.periods.filter(([key])=>key!==draft.original)},true)},
+    forecast:()=>save({...data,forecast:!data.forecast}),
+    async clear(){if(await ask(bi('Удалить весь дневник на этом устройстве и старые даты из Telegram?','Delete the diary on this device and earlier dates from Telegram?')))return save(blank(),true,true)}
+  };
+  function shiftMonth(amount){
+    const date=new Date(time(month+'-01'));date.setUTCMonth(date.getUTCMonth()+amount);
+    select(keyOf(+date));
+  }
+  $('hl').addEventListener('click',e=>{
+    const button=e.target.closest('[data-cy-action]');if(!button||button.disabled||busy)return;
+    const action=button.dataset.cyAction;
+    actions[action]?.(button.dataset);
+    if(['day','today','prev','next','flow','symptom'].includes(action)){
+      const query=action==='day'||action==='today'?`[data-cy-action="day"][data-date="${selected}"]`:
+        button.dataset.value?`[data-cy-action="${action}"][data-value="${button.dataset.value}"]`:`[data-cy-action="${action}"]`;
+      $('hl').querySelector(query)?.focus({preventScroll:true});
+    }
+  });
+  $('hl').addEventListener('input',e=>{
+    const key=e.target.dataset.cyField;if(draft&&key)draft[key]=e.target.value;
+    if(key==='start')$('cy-end').min=e.target.value;
+  });
+  return {open,view,back,key:()=>page,training(){return status==='ready'?{...(data.days[today()]||{})}:null},reset(){page='main';draft=null;error=''}};
+})();
+HV.cyc=cycleDiary.view;
 const hlMedTime=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:'';
 const hlMedFields=(prefix,n,times=[])=>`<div class="hl-med-times">${Array.from({length:n},(_,j)=>`<label for="${prefix+j}"><span>${bi('Приём','Dose')} ${j+1}</span><input id="${prefix+j}" type="time" data-f="${prefix+j}" value="${esc(hlMedTime(HL.f[prefix+j]??times[j]))}"></label>`).join('')}</div>`;
 const hlMedRead=(prefix,n)=>Array.from({length:n},(_,j)=>hlMedTime(HL.f[prefix+j]));
@@ -4048,10 +4279,9 @@ function hsub(c){const D=HL.d,td=dkey(),no=bi('Нет данных','No data'),w
     case 'hear':{const m=D.hear.filter(x=>x[0]===td).reduce((a,x)=>a+x[1],0);return m?`${m} ${bi('мин сегодня','min today')}`:no}
     case 'br':{const n=D.br.filter(x=>wk.includes(x[0])).length;return n?`${n} ${bi('сессий за неделю','sessions this week')}`:no}
     case 'mob':{const n=D.mob.filter(x=>wk.includes(x[0])).length;return n?`${n} ${bi('занятий за неделю','sessions this week')}`:no}
-    case 'cyc':{const e=D.cyc.at(-1);return e?`${bi('Последний','Last')}: ${fdy(e[0])}`:no}
     case 'med':{const l=HL.med.list;if(!l.length)return no;const exp=l.reduce((a,m)=>a+m.per,0),got=l.reduce((a,m)=>a+Math.min(m.per,(HL.med.log[td]||{})[m.id]||0),0);return `${got}/${exp} ${bi('сегодня','today')}`}
     default:return HL.cfg.om.length?`${HL.cfg.om.length} ${bi('метрик','metrics')}`:no}}
-const ackCard=()=>HL.ack?'':`<div class="sec mb"><h2>${ico('lock')}${bi('Конфиденциальность','Privacy')}</h2><p class="meta">${bi('Ваши записи хранятся в вашем аккаунте Телеграма. Когда вы просите ИИ их проанализировать, нужные записи (включая заметки) отправляются ИИ-сервису. Не вносите лишнего.','Your entries are stored in your Telegram account. When you ask AI to analyze them, the relevant entries (including notes) are sent to the AI service. Don’t enter more than you’re comfortable sharing.')}</p><button class="wide" data-a="ack" style="margin-top:10px">${bi('Понятно','Got it')}</button></div>`,
+const ackCard=()=>HL.ack?'':`<div class="sec mb"><h2>${ico('lock')}${bi('Конфиденциальность','Privacy')}</h2><p class="meta">${bi('Дневник цикла хранится на этом устройстве. Остальные записи раздела хранятся в твоём аккаунте Telegram. По запросу ИИ-обзора нужные записи этих категорий отправляются ИИ-сервису.','Your cycle diary stays on this device. Other health records stay in your Telegram account. When you request an AI overview, it receives the relevant records from those categories.')}</p><button class="wide" data-a="ack" style="margin-top:10px">${bi('Понятно','Got it')}</button></div>`,
   ovCard=()=>`<div class="sec mb"><h2>${ico('sparkles')}${bi('ИИ-обзор здоровья','AI health overview')}</h2><div id="hov">${hAiHtml(HL.ai.ov)}</div><button class="p wide" data-a="ovai" style="margin-top:10px">${bi('Составить обзор','Create overview')}</button><p class="meta" style="margin-top:8px">${bi('ИИ анализирует данные, когда вы просите. Фонового наблюдения и уведомлений пока нет.','AI analyzes your data when you ask. There’s no background monitoring or notifications yet.')}</p></div>`;
 function hlCategoryRows(ids){
   return `<div class="hlist">${ids.map(id=>{
@@ -4063,7 +4293,7 @@ function vHlList(){
   const activity=HL.d.act.find(row=>row[0]===dkey()), goal=Number(HL.cfg.sg)||8000;
   const progress=activity?Math.max(0,Math.round(activity[1]/goal*100)):null;
   const tile=(key,icon,label,meta,attr)=>`<button type="button" class="hl-tile lg" data-hl-tile="${key}" ${attr}><span class="hl-tile-icon">${ico(icon)}</span><b>${label}</b><small>${meta}</small>${ico('chevron-right','hl-chevron')}</button>`;
-  const entry=(id,icon,label,meta)=>`<button type="button" class="hl-entry lg" data-h2="${id}">${ico(icon)}<span>${label}${meta?`<small>${meta}</small>`:''}</span>${ico('chevron-right','hl-chevron')}</button>`;
+  const entry=(attrs,icon,label,meta)=>`<button type="button" class="hl-entry lg" ${attrs}>${ico(icon)}<span>${label}${meta?`<small>${meta}</small>`:''}</span>${ico('chevron-right','hl-chevron')}</button>`;
   return sectionCover('hl')+`<button type="button" class="hl-step-card lg" data-a="open" data-c="act">
     <span class="hl-ring">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" pathLength="100"/>${progress>0?`<circle cx="32" cy="32" r="26" pathLength="100" stroke-dasharray="${Math.min(100,progress)} 100"/>`:''}</svg>
@@ -4082,16 +4312,20 @@ function vHlList(){
     ${tile('stats','chart-column',bi('Аналитика','Analytics'),bi('Динамика записей','Trends over time'),'data-h2="analytics"')}
   </div>
   <div class="hl-links">
-    ${entry('overview','sparkles','NUVIO Intelligence',bi('ИИ-обзор здоровья','AI health overview'))}
-    ${entry('import','upload',bi('Источники данных','Data sources'))}
-    ${entry('reminders','alarm-clock',bi('Напоминания','Reminders'))}
+    ${window.nuvioPersonal?.moduleRows?.()??entry('data-a="open" data-c="cyc"','flower-2',cName('cyc'),bi('Календарь, месячные и самочувствие','Calendar, periods and symptoms'))}
+    ${entry('data-h2="overview"','sparkles','NUVIO Intelligence',bi('ИИ-обзор здоровья','AI health overview'))}
+    ${entry('data-h2="import"','upload',bi('Источники данных','Data sources'))}
+    ${entry('data-h2="reminders"','alarm-clock',bi('Напоминания','Reminders'))}
   </div>
-  <details class="nv-section-disclosure" id="hlMore"${$('hlMore')?.open?' open':''}><summary>${bi('Другие показатели и записи','More metrics and records')}</summary>${hlCategoryRows(['vit','heart','med','cyc','hear','oth'])}</details>${ackCard()}`;
+  <details class="nv-section-disclosure" id="hlMore"${$('hlMore')?.open?' open':''}><summary>${bi('Другие показатели и записи','More metrics and records')}</summary>${hlCategoryRows(['vit','heart','med','hear','oth'])}</details>${ackCard()}`;
 }
-function renderHl(){window.nuvioUX?.enter('hl',HL.v+':'+(HL.c||''),HL.v!=='list'?()=>ha.home():null);const el=$('hl');if(!HL.loaded){el.innerHTML=sectionCover('hl')+(window.nuvioUX?.skeleton('health')||'<p class="msg">…</p>');return}
-  const col=HL.c?CCOL[HL.c]:350,body=HL.v==='list'?vHlList():hlTitle(cName(HL.c))+(HL.crisis?crisisCard():'')+(HL.urgent?urgentCard():'')+HV[HL.c]()+(HL.brs||HL.mbs?'':aiCard(HL.c));
+function renderHl(){
+  const cycle=HL.c==='cyc',k=HL.v+':'+(HL.c||'')+(cycle?':'+cycleDiary.key():'');
+  window.nuvioUX?.enter('hl',k,cycle?cycleDiary.back:HL.v!=='list'?()=>ha.home():null);
+  const el=$('hl');if(!HL.loaded){el.innerHTML=sectionCover('hl')+(window.nuvioUX?.skeleton('health')||'<p class="msg">…</p>');return}
+  const col=HL.c?CCOL[HL.c]:350,body=HL.v==='list'?vHlList():hlTitle(cName(HL.c))+(HL.crisis?crisisCard():'')+(HL.urgent?urgentCard():'')+HV[HL.c]()+(cycle||HL.brs||HL.mbs?'':aiCard(HL.c));
   el.innerHTML=`<div style="--accent:hsl(${col} 78% 56%);--tint:hsl(${col} 85% 56%/.13)">${body}</div>`;
-  const k=HL.v+HL.c;if(HL.lv!==k){HL.lv=k;window.nuvioUX?.commit()}}
+  if(HL.lv!==k){HL.lv=k;window.nuvioUX?.commit()}}
 function hlTitle(label){return '<h2 class="hl-page-title">'+label+'</h2>'}
 /* --- сводки для ИИ (кратко) --- */
 const hasData=c=>c==='med'?HL.med.list.length>0:c==='heart'?HL.d.vit.some(e=>e[1]==='pulse'||e[1]==='bp'):c==='oth'?HL.d.oth.length>0:(HL.d[c]||[]).length>0;
@@ -4107,12 +4341,12 @@ function hsum(c,n){const D=HL.d;
     case 'hear':return{entries:hlast(D.hear,n+4)};
     case 'br':return{sessions:hlast(D.br,n)};
     case 'mob':return{sessions:hlast(D.mob,n)};
-    case 'cyc':return{cycles:hlast(D.cyc,n)};
     case 'med':return{meds:HL.med.list.map(m=>({name:m.n,dose:m.dose,timesPerDay:m.per})),takenLast7Days:lastD(7).map(d=>[d,HL.med.log[d]||{}])};
     default:return{metrics:HL.cfg.om,entries:hlast(D.oth,n*2)}}}
-const hAll=()=>Object.fromEntries(CATS.filter(([c])=>hasData(c)).map(([c])=>[c,hsum(c,5)]));
+const hAll=()=>Object.fromEntries(CATS.filter(([c])=>c!=='cyc'&&hasData(c)).map(([c])=>[c,hsum(c,5)]));
 const updAi=k=>{const el=$(k==='ov'?'hov':'hai');if(el)el.innerHTML=hAiHtml(HL.ai[k])};
 async function hAI(mode,c){
+  if(c==='cyc')return;
   if(!HL.ack){if(!await ask(bi('Для анализа нужные записи будут отправлены ИИ-сервису. Продолжить?','To analyze, the relevant entries will be sent to the AI service. Continue?')))return;HL.ack=true;st.set('h_ack','1');renderHl()}
   const key=mode==='overview'?'ov':c;if(mode==='category'&&!hasData(c)){HL.ai[key]={err:bi('Сначала добавьте несколько записей.','Add a few entries first.')};return updAi(key)}
   HL.ai[key]={loading:true};updAi(key);
@@ -4121,7 +4355,8 @@ async function hAI(mode,c){
 /* --- действия --- */
 const ha={
   home(){brEnd();mbEnd();HL.v='list';HL.c=null;HL.f={};HL.crisis=HL.urgent=false;renderHl()},
-  open(d){HL.v='cat';HL.c=d.c;HL.f={};HL.crisis=HL.urgent=false;renderHl()},
+  open(d){HL.v='cat';HL.c=d.c;HL.f={};HL.crisis=HL.urgent=false;
+    if(d.c==='cyc'){cycleDiary.reset();return cycleDiary.open()}renderHl()},
   set(d){HL.f[d.k]=d.v;renderHl()},
   tag(d){const a=HL.f.tags||(HL.f.tags=[]),i=a.indexOf(d.v);i<0?a.push(d.v):a.splice(i,1);renderHl()},
   async del(d){HL.d[d.c].splice(+d.i,1);await hsave(d.c);renderHl()},
@@ -4139,9 +4374,6 @@ const ha={
   brstop(){brEnd()},
   mbstart(d){const r=mbRoutine(d.r);HL.mbs={r:d.r,i:0,left:r[3][0][2],t0:Date.now()};clearInterval(HL.tk);HL.tk=setInterval(mbTick,1000);renderHl()},
   mbskip(){mbNext()},mbstop(){mbEnd()},
-  async cystart(){const td=dkey(),C=HL.d.cyc;if(!C.find(e=>e[0]===td)){C.push([td,'']);C.sort((x,y)=>x[0]<y[0]?-1:1)}await hsave('cyc');renderHl()},
-  async cyend(){const C=HL.d.cyc,l=C[C.length-1];if(l&&!l[1]){l[1]=dkey();await hsave('cyc')}renderHl()},
-  async cyadd(){const s=HL.f.cs,e=HL.f.ce||'';if(!s||(e&&e<s))return;const C=HL.d.cyc;if(!C.find(x=>x[0]===s))C.push([s,e]);C.sort((x,y)=>x[0]<y[0]?-1:1);await hsave('cyc');HL.f={};renderHl()},
   async madd(){const n=(HL.f.mn||'').trim().slice(0,40);if(!n||HL.med.list.length>=12)return;const per=+(HL.f.mp||1);HL.med.list.push({id:Date.now().toString(36),n,dose:(HL.f.md||'').trim().slice(0,40),per,times:hlMedRead('m_time_',per)});await hmedSave();HL.f={};renderHl()},
   async mtake(d){const m=HL.med.list[+d.i],td=dkey(),l=HL.med.log[td]||(HL.med.log[td]={}),got=l[m.id]||0,j=+d.j;l[m.id]=j<got?j:j+1;await hmedSave();renderHl()},
   async mdel(d){if(!await ask(bi('Удалить лекарство?','Delete this medication?')))return;const m=HL.med.list.splice(+d.i,1)[0];if(m&&HL.me===m.id)HL.me=null;await hmedSave();renderHl()},
@@ -4293,7 +4525,7 @@ function renderAdmin(){const el=$('adm');if(!el||!isAdmin())return;const s=AD.st
   $('adref').onclick=()=>adminLoad(AD.show);
   if($('adq'))$('adq').oninput=e=>{AD.q=e.target.value;$('adl').innerHTML=adminRows()}}
 function renderProfile(){
-  const u=tg?.initDataUnsafe?.user||{},name=[u.first_name,u.last_name].filter(Boolean).join(' ')||'NUVIO',un=u.username?'@'+u.username:'',th=document.documentElement.dataset.theme;
+  const u=tg?.initDataUnsafe?.user||{},name=window.nuvioPersonal?.profile?.name||[u.first_name,u.last_name].filter(Boolean).join(' ')||'NUVIO',un=u.username?'@'+u.username:'',th=document.documentElement.dataset.theme;
   $('p').innerHTML=sectionCover('p')+`<div class="pcard"><div class="ava"><span>${esc((name[0]||'N').toUpperCase())}</span>${u.photo_url?`<img src="${esc(u.photo_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>
     <div class="pn"><b>${esc(name)}</b><small>${esc(un)}</small></div><button class="idp" id="idp" aria-label="${t('pcopy')}">${COPYI}<span id="idt">${u.id||'—'}</span></button></div>
   <div class="sub"><button class="np-entry" data-np="open">${ico('sparkles')}<span><b>NUVIO Plus</b><small>${lang==='en'?'Plan and daily limits':'Тариф и дневные лимиты'}</small></span>${ico('chevron-right')}</button></div>
@@ -5044,7 +5276,7 @@ function setLang(l){lang=l;st.set('lang',l);applyStatic();renderWardrobe();rende
   else{$('splash').classList.add('ask');$('langs').innerHTML=`<button data-l="ru" aria-label="Русский">Русский</button><button data-l="en" aria-label="English">English</button>`;
     lang=await new Promise(r=>$('langs').querySelectorAll('button').forEach(b=>b.onclick=()=>r(b.dataset.l)));
     st.set('lang',lang);applyStatic();await init()}
-  {const sp=$('splash');await window.nuvioEntry?.ready;window.renderHome?.();window.nuvioEntry?.complete();sp.classList.add('off');sp.inert=true;sp.setAttribute('aria-hidden','true');$('nvMain').inert=false;document.querySelector('.nv-appbar').inert=false;setTimeout(()=>{sp.style.display='none'},matchMedia('(prefers-reduced-motion:reduce)').matches?0:260)}
+  {const sp=$('splash');await window.nuvioEntry?.ready;await window.nuvioPersonal?.boot();window.renderHome?.();window.nuvioEntry?.complete();sp.classList.add('off');sp.inert=true;sp.setAttribute('aria-hidden','true');$('nvMain').inert=!!window.nuvioPersonal?.isOpen;document.querySelector('.nv-appbar').inert=!!window.nuvioPersonal?.isOpen;setTimeout(()=>{sp.style.display='none'},matchMedia('(prefers-reduced-motion:reduce)').matches?0:260)}
 })();
 </script>
 <script>
@@ -5968,7 +6200,7 @@ $('study').addEventListener('nuvio-leave',storeStudyDraft);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)storeStudyDraft()});
 function render(){
  const nested=V.d||V.entry||V.origin||V.mat||V.review||V.quiz||V.tab!=='home';
- window.nuvioUX?.enter('study',[V.tab,V.entry,V.d?.k,V.d?.id,V.d?.subject||studyNav.subjects?.[V.d?.id],V.sub,V.mat,V.pe??'-',V.task,V.review?'review':'',V.quiz?'quiz':'',V.runActive?'run':''].join(':'),nested?A.back:null);
+ window.nuvioUX?.enter('study',[V.tab,V.entry,V.d?.k,V.d?.id,V.d?.subject||studyNav.subjects?.[V.d?.id],V.sub,V.mat,V.pe??'-',V.review?'review':'',V.quiz?'quiz':'',V.runActive?'run':''].join(':'),nested?A.back:null);
  const root=$('study');if(!root)return;if(V.run&&$('syRun')){keepRun();saveRun()}if(V.fp&&$('syFipi'))keepAns();
  let body='';try{body=(VIEWS[V.tab]||VIEWS.home)()}catch(e){console.error(e);body=empty(tr('Something went wrong','Что-то пошло не так'),E(e.message))}
  const overview=V.tab==='home'&&!V.entry;
@@ -6167,7 +6399,7 @@ function modesCard(S){if(!S.tasks||!S.proj)return'';const n=S.tasks.length;
 function notebookRow(x,S){const s=D.subj.find(z=>z.ex===x.id&&z.ref===S.id),n=s&&D.topics[s.id]?.length,m=s&&mastery(s.id);if(s&&!D.topics[s.id]&&!subjLoads.has(s.id)&&!subjErrors.has(s.id))subjData(s.id).then(()=>fillTopics(s)).then(()=>{if(V.d?.id===x.id)render()},e=>{subjErrors.set(s.id,e);note(e.message)});
  return '<section class="sy-card sy-nb"><button class="sy-row" data-sy="notebook"><span><b>'+tr('Topics and notes','Темы и конспекты')+'</b><small>'+(n?n+' '+tr('topics','тем')+(m!=null?' · '+m+'% '+tr('mastered','освоено'):''):tr('Official topics, materials, flashcards, tests','Официальные темы, материалы, карточки, тесты'))+'</small></span><i class="sy-chev" aria-hidden="true"></i></button></section>'}
 function subjCard(x,S){let h='<section class="sy-card"><div class="sy-ch"><h3>'+tr('Tasks by number','Задания по номерам')+'</h3><span>'+[S.total&&S.total+' '+tr('tasks','заданий'),S.maxPrimary&&S.maxPrimary+' '+tr('primary pts','перв. баллов'),S.minutes&&hm(S.minutes)].filter(Boolean).join(' · ')+'</span></div>';
- if(S.tasks){h+='<div class="sy-tasks">'+S.tasks.map(t=>'<button class="sy-tn '+tstate(tstat(x.id,S.id,t[0]))+(t[1]!=='Б'?' p2':'')+(V.task===t[0]?' sel':'')+'" data-sy="task" data-v="'+t[0]+'" aria-label="'+tr('Task ','Задание ')+t[0]+': '+E(cut(t[3],60))+'">'+t[0]+'</button>').join('')+'</div><p class="sy-legend"><i class="ok"></i>'+tr('mastered','освоено')+' <i class="work"></i>'+tr('needs practice','нужно повторить')+' <i></i>'+tr('not started','не начато')+' <i class="p2"></i>'+tr('advanced or high level','повышенный или высокий уровень')+'</p>';
+ if(S.tasks){h+='<div class="sy-tasks">'+S.tasks.map(t=>'<button class="sy-tn '+tstate(tstat(x.id,S.id,t[0]))+(t[1]!=='Б'?' p2':'')+(V.task===t[0]?' sel':'')+'" data-sy="task" data-v="'+t[0]+'" aria-expanded="'+(V.task===t[0])+'" aria-label="'+tr('Task ','Задание ')+t[0]+': '+E(cut(t[3],60))+'">'+t[0]+'</button>').join('')+'</div><p class="sy-legend"><i class="ok"></i>'+tr('mastered','освоено')+' <i class="work"></i>'+tr('needs practice','нужно повторить')+' <i></i>'+tr('not started','не начато')+' <i class="p2"></i>'+tr('advanced or high level','повышенный или высокий уровень')+'</p>';
   const t=V.task&&S.tasks.find(r=>r[0]===V.task);if(t)h+=taskBox(x,S,t)}
  else h+='<p class="sy-muted">'+tr('The task-by-task plan of this subject could not be read reliably from the specification, so it is not shown. The specification is in the official materials below; practice by bank topics is here.','Поэтапный план заданий этого предмета не удалось надёжно прочитать из спецификации, поэтому он не показан. Спецификация — в официальных материалах ниже, здесь — практика по темам банка ФИПИ.')+'</p>';
  if(!S.tasks)h+=themePicker(S);
@@ -6564,7 +6796,15 @@ const A={
   }
   V.d.subject=R.sid;V.sub='prep';V.runActive=true;render();
  },
- rgo(b){const R=V.run;if(!R)return;const i=+b.dataset.v;if(!(i>=0&&i<R.items.length))return;keepRun();R.i=i;drawRun(true)},
+ rgo(b){
+  const R=V.run,i=+b.dataset.v;if(!R||!(i>=0&&i<R.items.length))return;
+  const strip=b.closest('.sy-strip'),left=strip?.scrollLeft;
+  keepRun();R.i=i;drawRun(!strip);
+  if(strip){
+   const next=$('syRun')?.querySelector('.sy-strip');
+   if(next){next.scrollLeft=left;next.querySelector('.sel')?.focus({preventScroll:true})}
+  }
+ },
  async runfin(){const R=V.run;if(!R||R.done||R.checking)return;keepRun();const un=R.items.filter(it=>it.q&&!it.q.ext&&!it.q.ans).length;
   if(!R.timeup&&un&&!await ask(tr('Without an answer: ','Без ответа: ')+un+tr('. Finish the exam?','. Завершить экзамен?')))return;
   if(V.run!==R||R.done||R.checking)return;
@@ -6748,7 +6988,10 @@ const A={
   V.d.subject=b.dataset.v;studyNav.subjects={...studyNav.subjects,[V.d.id]:V.d.subject};saveStudyNav();
   V.task=null;V.fp=null;V.ai.st=V.ai.err=null;render();
  },
- task(b){const n=+b.dataset.v;V.task=V.task===n?null:n;V.fp=null;V.ai.st=null;render()},
+ task(b){
+  const n=+b.dataset.v;V.task=V.task===n?null:n;V.fp=null;V.ai.st=null;render();
+  $('study').querySelector('[data-sy="task"][data-v="'+n+'"]')?.focus({preventScroll:true});
+ },
  async tmark(b){const c=V.ctx,n=+b.dataset.n||V.task||+V.f.pn;if(!c||!n)return;await bump(tkey(c.ex,c.sid),n,b.dataset.v==='1');ok(tr('Saved to your progress','Учтено в прогрессе'));render()},
  gotask(b){studyRoute('exams','',true);V.d={k:'exam',id:b.dataset.ex,subject:b.dataset.sid};V.sub='prep';V.task=+b.dataset.v;render()},
  // FIPI open bank: real prototypes by codifier topic; the panel redraws in place so typed answers stay
@@ -7432,7 +7675,7 @@ document.addEventListener('input',e=>{if(e.target.dataset.aeb!=='intensity')retu
 const updateWeather=updateHubWeather;updateHubWeather=function(){updateWeather();update()};
 new MutationObserver(()=>{sceneKey='';update()}).observe(root,{attributes:true,attributeFilter:['data-theme','data-palette']});
 function visibility(){clearInterval(timer);timer=null;update()}document.addEventListener('visibilitychange',visibility);tg?.onEvent?.('activated',()=>{appActive=true;visibility()});tg?.onEvent?.('deactivated',()=>{appActive=false;visibility()});motion.addEventListener('change',update);transparency.addEventListener('change',update);
-window.nuvioAdaptive={scene,update,get config(){return{...cfg}},groupProfile};
+window.nuvioAdaptive={scene,update,get config(){return{...cfg}},preview(value){cfg={...cfg,...value};sceneKey='';update()},groupProfile};
 Promise.all([jget('ae_bg',defaults),jget('place',null)]).then(([v,p])=>{if(v&&typeof v==='object')cfg={...defaults,on:v.on===true,mode:v.mode==='static'?'static':'auto',intensity:Number.isFinite(+v.intensity)?Math.max(0,Math.min(100,+v.intensity)):35,power:v.power===true,phase:['morning','day','evening','night'].includes(v.phase)?v.phase:'day',weather:['clear','cloud','rain','snow','storm'].includes(v.weather)?v.weather:'clear'};latitude=Number(p?.lat)||null;ready=true;update();groupProfile()}).catch(()=>{});
 })();
 </script>
@@ -7593,7 +7836,7 @@ async function applyGoal(call){const a=call.args,id=a.id??call.key,i=goals.findI
  g._ni=call.key;if(nvCloudBytes(JSON.stringify(g))>4000)throw Error('full');if(i>=0)goals[i]=g;else goals.push(g);const saved=await saveGoal(g);if(!saved&&!await st.get('g_'+id)&&i<0)goals=goals.filter(x=>x.id!==id);renderGoals();return saved&&(await st.get('g_'+id))===JSON.stringify(g)&&(await jget('gi',[])).includes(id)}
 async function preflight(c){if(c.scope==='reminders')return;if(!c.before)return;const d=await nuvioContext([c.scope]),list=c.scope==='study'?d.study.tasks:d[c.scope],current=list.find(x=>String(x.id)===String(c.args.id));if(current?._ni===c.key||(c.name==='goal_log'&&current?.log?.some(x=>x[3]===c.key))||(!current&&c.name.endsWith('_delete')))return;if(!nuvioIntelSame(c.scope,current,c.before))throw Error('changed')}
 async function confirmProposal(token){const p=proposals[token];if(!p||working)return;working=true;applying=true;error='';draw();let localSaved=false;try{for(const c of p.calls)await preflight(c);const result=await request('commit',{token});p.result=result.result;p.state=result.done?'done':'applying';const keys=[];for(const r of result.result){if(r.state!=='pending_client')continue;const c=r.call;await preflight(c);let saved=false;if(c.scope==='goals')saved=await applyGoal(c);if(c.scope==='plan')saved=await nuvioPlanApply(c);if(c.scope==='study')saved=await nuvioStudyApply(c);if(!saved)throw Error('pending');localSaved=true;keys.push(c.key)}if(keys.length){try{const receipt=await request('receipt',{token,keys});p.result=receipt.result;p.state=receipt.done?'done':'applying'}catch{throw Error('receipt')}}if(p.state==='done'){try{tg?.HapticFeedback?.notificationOccurred?.('success')}catch{}error=tx('Changes saved.','Изменения сохранены.')}document.dispatchEvent(new Event('nuvio-data-changed'));window.renderHome?.()}catch(e){error=errText(e);if(localSaved)document.dispatchEvent(new Event('nuvio-data-changed'))}finally{working=false;applying=false;draw()}}
-async function submit(text){if(!working&&!preparing&&!attachment&&isFitnessPlanRequest(text)){draft='';dialog.close();return openFitIntelligencePlan()}if(working||preparing||!state||(!text.trim()&&!attachment))return;const photo=attachment,message=text.trim()||tx('Help me understand this image in NUVIO.','Помоги разобраться с этим изображением в рамках NUVIO.'),userMessage={role:'user',text:message.slice(0,2000),image:!!photo,...(photo?{photo:photo.data}:{})};draft='';messages.push(userMessage);trimMessages();working=true;error='';facts='';draw();const epoch=++requestEpoch;try{const grants=state.prefs.scopes,allowed=window.nuvioPlus?.can('intelligence_pro')?grants:grants.includes(basicScope)?[basicScope]:grants.slice(0,1),context=await nuvioContext(allowed.filter(x=>x!=='reminders'));subjectNames=Object.fromEntries((context.study?.subjects||[]).map(x=>[x.id,x.name||x.n||'']));const res=await request('chat',{message,scope:allowed[0]||'',timezone:tz(),context,...(photo?{image:photo.data}:{})});if(epoch!==requestEpoch)return;attachment=null;messages.push({role:'assistant',text:res.answer,proposal:res.proposal?.token||''});trimMessages();if(res.proposal)proposals[res.proposal.token]={...res.proposal,state:'preview',result:[]};factScopes=allowed.filter(x=>['plan','goals','study','activity','reminders'].includes(x)).slice(0,3);if(!res.proposal&&!res.restricted&&/итог|сводк|статистик|прогресс|summary|summari|stats|progress/i.test(message)){try{const d=await nuvioContext(factScopes.filter(x=>x!=='reminders'));facts='<div class="ni-facts">'+factScopes.filter(x=>x!=='reminders').map(type=>{const g=nuvioWidgets.gallery.find(x=>x[0]===type);return '<button data-ni="section" data-target="'+g[4]+'">'+tx(g[2],g[3])+ico('chevron-right')+'</button>'+nuvioWidgets.content(type,d,'M')}).join('')+'</div>'}catch{facts=''}}}catch(e){error=errText(e);draft=text;attachment=photo;messages=messages.filter(m=>m!==userMessage)}finally{working=false;draw();dialog.querySelector('#niInput')?.focus({preventScroll:true})}}
+async function submit(text){if(!working&&!preparing&&!attachment&&isFitnessPlanRequest(text)){draft='';dialog.close();return openFitIntelligencePlan()}if(working||preparing||!state||(!text.trim()&&!attachment))return;const photo=attachment,message=text.trim()||tx('Help me understand this image in NUVIO.','Помоги разобраться с этим изображением в рамках NUVIO.'),userMessage={role:'user',text:message.slice(0,2000),image:!!photo,...(photo?{photo:photo.data}:{})};draft='';messages.push(userMessage);trimMessages();working=true;error='';facts='';draw();const epoch=++requestEpoch;try{const grants=state.prefs.scopes,allowed=window.nuvioPlus?.can('intelligence_pro')?grants:grants.includes(basicScope)?[basicScope]:grants.slice(0,1),context=await nuvioContext(allowed.filter(x=>x!=='reminders'));subjectNames=Object.fromEntries((context.study?.subjects||[]).map(x=>[x.id,x.name||x.n||'']));const res=await request('chat',{message,scope:allowed[0]||'',timezone:tz(),personalization:window.nuvioPersonal?.aiContext()||null,context,...(photo?{image:photo.data}:{})});if(epoch!==requestEpoch)return;attachment=null;messages.push({role:'assistant',text:res.answer,proposal:res.proposal?.token||''});trimMessages();if(res.proposal)proposals[res.proposal.token]={...res.proposal,state:'preview',result:[]};factScopes=allowed.filter(x=>['plan','goals','study','activity','reminders'].includes(x)).slice(0,3);if(!res.proposal&&!res.restricted&&/итог|сводк|статистик|прогресс|summary|summari|stats|progress/i.test(message)){try{const d=await nuvioContext(factScopes.filter(x=>x!=='reminders'));facts='<div class="ni-facts">'+factScopes.filter(x=>x!=='reminders').map(type=>{const g=nuvioWidgets.gallery.find(x=>x[0]===type);return '<button data-ni="section" data-target="'+g[4]+'">'+tx(g[2],g[3])+ico('chevron-right')+'</button>'+nuvioWidgets.content(type,d,'M')}).join('')+'</div>'}catch{facts=''}}}catch(e){error=errText(e);draft=text;attachment=photo;messages=messages.filter(m=>m!==userMessage)}finally{working=false;draw();dialog.querySelector('#niInput')?.focus({preventScroll:true})}}
 
 launch.onclick=()=>open();launch.setAttribute('aria-haspopup','dialog');launch.setAttribute('aria-controls','niDialog');launch.setAttribute('aria-expanded','false');
 dialog.addEventListener('close',()=>{launch.setAttribute('aria-expanded','false');if(activeTab==='home')launch.focus({preventScroll:true})});dialog.addEventListener('cancel',()=>capture());dialog.addEventListener('submit',e=>{e.preventDefault();const text=dialog.querySelector('#niInput')?.value||'';submit(text)});dialog.addEventListener('input',e=>{if(e.target.id==='niInput')draft=e.target.value;if(e.target.id==='niMemory')memoryDraft=e.target.value});dialog.addEventListener('change',async e=>{if(e.target.id==='niImageFile'){const file=e.target.files?.[0];if(!file||working||preparing)return;preparing=true;error='';draw();try{attachment=await readAttachment(file)}catch{error=errText(Error('image'))}finally{preparing=false;draw()}return}if(e.target.matches('[data-ni-scope],#niMemoryOn'))prefsDraft={scopes:[...dialog.querySelectorAll('[data-ni-scope]:checked')].map(x=>x.dataset.niScope),memory:dialog.querySelector('#niMemoryOn').checked}});
@@ -8585,7 +8828,7 @@ html:not(#_) .nv-appbar .nv-nav-action{display:inline-flex;align-items:center;ju
 #nvMain :is(button,input,textarea,select,summary){scroll-margin-top:68px}
 #nvMain :is(button,input,textarea,select,summary):focus-visible,.nv-appbar button:focus-visible{outline:2px solid var(--nv-blue);outline-offset:3px}
 #nvMain :is(h1,h2,h3,[tabindex="-1"]):focus{outline:none}
-.nv-hub-intro{margin:28px 2px 24px}
+.nv-hub-intro{margin:12px 2px 24px}
 #nvDate{margin:0 0 7px;color:var(--nv-secondary);font-size:.875rem;font-weight:650;line-height:1.4}
 html[data-theme=dark] #nvDate{color:color-mix(in srgb,var(--nv-secondary) 50%,var(--nv-text))}
 html:not(#_) #nvGreeting{margin:0;color:var(--nv-text);font-size:clamp(1.85rem,8vw,2.7rem);font-weight:730;line-height:1.09;letter-spacing:-.055em;overflow-wrap:anywhere}
@@ -8697,7 +8940,7 @@ html:not(#_) #g .gx-list-head .gx-cta{margin:0!important;width:auto;min-height:4
   html:not(#_) body:has(#home:not([hidden])){max-width:680px}
   .nv-hub-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   html:not(#_) #nvSections button:is([data-hub="pl"],[data-hub="w"]){grid-column:span 2;min-height:135px}
-  .nv-hub-intro{margin-top:42px}
+  .nv-hub-intro{margin-top:26px}
 }
 @container hub (max-width:17rem){
   .nv-hub-grid{grid-template-columns:minmax(0,1fr)}
@@ -8799,6 +9042,77 @@ html:not(#_) #hl .hl-page-title{margin:18px 2px 12px;font-size:clamp(1.7rem,8vw,
   }
 }
 </style>
+<style id="nuvio-cycle-diary">
+#hl .cy-page{
+  --cy-mark:#84335e;--cy-fill:#f4dce9;--cy-error:#9d234c;
+  display:grid;gap:12px;color:var(--nv-text)
+}
+html[data-theme=dark] #hl .cy-page{--cy-mark:#f6bfdb;--cy-fill:#553047;--cy-error:#ffc3d7}
+html[data-palette=mono] #hl .cy-page{--cy-mark:var(--nv-text);--cy-fill:color-mix(in srgb,var(--nv-text) 15%,var(--nv-base))}
+#hl .cy-page>.sec{margin:0!important;padding:14px!important}
+#hl .cy-page h3{margin:0;color:var(--nv-text);font-size:1.04rem;line-height:1.2;letter-spacing:-.02em}
+#hl .cy-page :is(.meta,small,.cy-hero-text p,.cy-legend){color:var(--nv-secondary);font-size:.82rem;line-height:1.4}
+.cy-hero{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:10px 12px}
+.cy-emblem{display:grid;place-items:center;height:42px;border-radius:14px;background:var(--cy-fill);color:var(--cy-mark)}
+#hl .cy-emblem .lu{margin:0;width:22px;height:22px}
+#hl .cy-hero-text h3{font-size:clamp(1.25rem,5vw,1.65rem)}
+.cy-hero-text p{margin:3px 0 0}
+.cy-estimate,.cy-hero>.cy-actions{grid-column:1/-1}
+.cy-estimate{border-top:1px solid var(--nv-rim);padding-top:9px;display:grid;gap:3px}
+.cy-estimate strong{font-size:.96rem;line-height:1.25;color:var(--cy-mark)}
+.cy-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.cy-actions button{min-height:44px;white-space:normal;text-align:center}
+.cy-month{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:6px;margin-bottom:8px}
+.cy-month h3{text-align:center}
+.cy-month h3:first-letter{text-transform:uppercase}
+.cy-week,.cy-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;align-items:center}
+.cy-week{color:var(--nv-secondary);font-size:.75rem;margin-bottom:4px}
+html:not(#_) #hl .cy-page :is(.cy-day,.cy-icon,.cy-today,.cy-history-row){
+  background:transparent!important;box-shadow:none!important;border:1px solid transparent!important;
+  padding:0!important;margin:0!important;color:var(--nv-text)!important
+}
+html:not(#_) #hl .cy-page :is(.cy-day,.cy-icon){min-width:0;width:100%;height:42px;min-height:42px;border-radius:12px!important}
+html:not(#_) #hl .cy-page .cy-icon{border-color:var(--nv-rim)!important}
+.cy-icon .lu{margin:0}
+.cy-day{position:relative;font-size:.92rem;font-variant-numeric:tabular-nums}
+.cy-day[aria-current=date] span{text-decoration:underline;text-underline-offset:3px}
+.cy-day i{position:absolute;bottom:4px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:currentColor}
+html:not(#_) #hl .cy-page .cy-day[data-mark=period]{background:var(--cy-fill)!important;border-color:var(--cy-mark)!important;color:var(--cy-mark)!important}
+html:not(#_) #hl .cy-page .cy-day[data-mark=estimate]{border:1px dashed var(--cy-mark)!important;color:var(--cy-mark)!important}
+html:not(#_) #hl .cy-page .cy-day[aria-pressed=true]{outline:2px solid var(--nv-text);outline-offset:-3px}
+html:not(#_) #hl .cy-page :is(button,input,textarea,summary):focus-visible{outline:2px solid var(--nv-blue);outline-offset:1px}
+.cy-cal-footer{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center;margin-top:10px}
+.cy-legend{display:flex;gap:5px 12px;flex-wrap:wrap}
+.cy-legend span{display:flex;gap:5px;align-items:center}
+.cy-legend i{width:12px;height:12px;border-radius:4px;flex:none}
+.cy-legend [data-mark=period]{background:var(--cy-fill);border:1px solid var(--cy-mark)}
+.cy-legend [data-mark=estimate]{border:1px dashed var(--cy-mark)}
+.cy-legend [data-mark=entry]{width:5px;height:5px;margin:0 3px;border-radius:50%;background:currentColor}
+html:not(#_) #hl .cy-page .cy-today{padding:0 8px!important;min-height:40px;border-color:var(--nv-rim)!important}
+.cy-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cy-section-head small{font-weight:680}
+.cy-tags,.cy-history ul{list-style:none;padding:0;margin:8px 0 0}
+.cy-tags{display:flex;gap:6px;flex-wrap:wrap}
+.cy-tags li{border:1px solid var(--nv-rim);border-radius:11px;padding:4px 8px;font-size:.8rem}
+.cy-note{margin:9px 0 0;font-size:.93rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.cy-metrics{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.cy-metrics>div{flex:1 1 124px;padding:9px;border:1px solid var(--nv-rim);border-radius:12px}
+.cy-metrics b,.cy-history-row small{display:block;margin-top:3px}
+.cy-history li+li{border-top:1px solid var(--nv-rim)}
+html:not(#_) #hl .cy-page .cy-history-row{width:100%;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+.cy-history-row .lu{flex:none}
+.cy-settings p{margin:8px 0}
+.cy-editor{display:grid;gap:14px}
+.cy-editor fieldset{margin:0;padding:0;min-width:0;border:0}
+.cy-editor legend,.cy-field>span{display:block;margin-bottom:6px;font-size:.9rem;font-weight:650}
+.cy-field{display:block;min-width:0;margin:0}
+.cy-field :is(input,textarea){width:100%;min-width:0;max-width:100%;font-size:1rem}
+.cy-pills{display:flex;flex-wrap:wrap;gap:6px}
+html:not(#_) #hl .cy-page .cy-pill{min-height:42px;margin:0!important;padding:6px 10px!important;white-space:normal}
+html:not(#_) #hl .cy-page .cy-pill[aria-pressed=true]{border-color:var(--cy-mark)!important;background:var(--cy-fill)!important;color:var(--cy-mark)!important}
+.cy-pill .lu{width:15px;height:15px;margin-inline-end:4px}
+.cy-error{margin:0;color:var(--cy-error);font-size:.87rem;font-weight:650}
+</style>
 <style id="nuvio-unified-glass">
 /* The tile material is shared by the Hub, section surfaces and controls. */
 :root{
@@ -8865,7 +9179,7 @@ html:not(#_):not(#_):not(#_) :where(
   #nvMain :is(.wd-add,.wd-review,.wd-list:not(.wd-review .wd-list),.wd-entry,.wd-look,.wx-palette-note,.h,.d,.items span),
   #npPage :is(.np-panel,.np-section,.np-feature,.np-billing,.np-suggestion,.np-stars-panel,.np-compare),
   dialog,.ni-message,.ni-source,.rc-metric,.rc-summary,.rc-period,.rc-entry,.wd-piece-panel,.wx-piece-detail,
-  #nvMain button:not(.hm-link,.nx-link,.sy-link,.gx-link,.pl-day,.gx-day,.sy-m,.mo-pick,.mo-day,.hm-face,.nx-day-link,.nx-meal-main,.nx-fd,.np-row,.hrow,.sy-row,.ni-suggest),
+  #nvMain button:not(.hm-link,.nx-link,.sy-link,.gx-link,.pl-day,.gx-day,.sy-m,.mo-pick,.mo-day,.hm-face,.nx-day-link,.nx-meal-main,.nx-fd,.np-row,.hrow,.sy-row,.ni-suggest,.cy-day,.cy-icon,.cy-today,.cy-history-row,.cy-pill),
   dialog button:not(.ni-link,.rc-progress button)
 ){
   background:
@@ -8899,7 +9213,7 @@ html:not(#_):not(#_):not(#_) :where(#nvMain button.danger,dialog button.danger){
 html:not(#_):not(#_):not(#_) :where(
   #nvMain :is(button.on,button[aria-pressed=true],button[aria-current=page],button[aria-selected=true]),
   dialog :is(button.on,button[aria-pressed=true])
-):not(:where(.hm-face,.mo-pick,.mo-day,.pl-day,.gx-day,.sy-m)){
+):not(:where(.hm-face,.mo-pick,.mo-day,.pl-day,.gx-day,.sy-m,.cy-day,.cy-pill)){
   --nv-surface:color-mix(in srgb,var(--nv-glass-accent) 22%,var(--nv-glass-field));
   color:var(--nv-text)!important;
   box-shadow:inset 0 1px 0 var(--nv-glass-shine),inset 0 0 0 1px color-mix(in srgb,var(--nv-glass-accent) 50%,transparent)!important;
@@ -9010,5 +9324,187 @@ html:not(#_):not(#_):not(#_) #nvToday>summary{
   .ws-widget.lg{--nv-surface:var(--nv-base)}
 }
 </style>
+<style id="nuvio-personalization">
+/* A focused, full-screen layer. The app's own scene remains visible underneath. */
+#nvOnboard{--ob-ink:var(--nv-text);--ob-muted:color-mix(in srgb,var(--nv-text) 74%,var(--nv-base));position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;color:var(--ob-ink);background:color-mix(in srgb,var(--nv-base) 78%,transparent);overflow:hidden;overscroll-behavior:contain}
+#nvOnboard::backdrop{background:transparent}#nvOnboard[open]{display:flex;flex-direction:column}#nvOnboard *{box-sizing:border-box}#nvOnboard .lu{flex:none;width:22px;height:22px}
+.ob-shell{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;margin:auto;padding:calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px) + 12px) 24px max(16px,env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px))}
+.ob-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}.ob-brand{font-size:23px;font-weight:700;letter-spacing:-.04em}.ob-top button{border:0;background:transparent;color:inherit;min-height:44px;padding:8px;font-size:14px}.ob-top button:first-child{margin-left:-8px}.ob-top button:last-child{margin-right:-8px}.ob-progress{display:flex;gap:5px;margin:16px 0 0}.ob-progress i{height:3px;flex:1;background:color-mix(in srgb,var(--ob-ink) 17%,transparent);border-radius:8px}.ob-progress i.ob-done{background:var(--nv-blue)}
+.ob-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--nv-rim) transparent;padding:36px 0 20px;scroll-padding:16px}.ob-scroll h1{font-size:32px;line-height:1.13;letter-spacing:-.035em;font-weight:650;margin:0 0 14px;text-wrap:balance}.ob-scroll p{font-size:16px;line-height:1.5;margin:0 0 24px;color:var(--ob-muted)}.ob-scroll .ob-note{font-size:13px;line-height:1.5;margin:16px 0;color:var(--ob-muted)}.ob-scroll h2{font-size:17px;font-weight:600;margin:24px 0 12px}.ob-scroll label{font-size:15px}.ob-scroll input[type=text]{width:100%;min-height:58px;font:inherit;font-size:25px;border:0;border-bottom:1px solid var(--nv-rim);border-radius:0;background:transparent;color:inherit;padding:12px 0;caret-color:var(--nv-blue)}
+.ob-footer{flex:none;padding-top:12px}.ob-primary{width:100%;min-height:54px;border:1px solid var(--nv-rim);border-radius:28px;background:var(--nv-blue);color:var(--nv-base);font:inherit;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}.ob-primary:disabled{opacity:.5}.ob-footer small{display:block;color:var(--ob-muted);text-align:center;margin:10px 0 0;font-size:12px;line-height:1.4}.ob-error{color:var(--nv-text);font-size:14px;margin:0 0 12px;line-height:1.45}.ob-error:empty{display:none}
+.ob-options{display:grid;gap:0;margin:20px 0}.ob-option{display:flex;align-items:center;gap:16px;min-height:76px;width:100%;padding:16px 0;border:0;border-bottom:1px solid var(--nv-rim);border-radius:0!important;background:transparent!important;color:inherit;text-align:left;font:inherit;font-size:17px}.ob-option span{flex:1}.ob-option small{display:block;font-size:13px;color:var(--ob-muted);line-height:1.4;margin-top:4px}.ob-check{display:grid;place-items:center;flex:none;width:24px;height:24px;border:1px solid var(--nv-rim);border-radius:50%}.ob-check .lu{width:16px!important;height:16px!important;visibility:hidden}.ob-option[aria-pressed=true] .ob-check,.ob-chip[aria-pressed=true] .ob-check{background:var(--nv-blue);border-color:transparent;color:var(--nv-base)}.ob-option[aria-pressed=true] .ob-check .lu,.ob-chip[aria-pressed=true] .ob-check .lu{visibility:visible}
+.ob-interests{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}.ob-chip{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 15px;border:1px solid var(--nv-rim);border-radius:28px;background:color-mix(in srgb,var(--nv-base) 35%,transparent);color:inherit;font:inherit;font-size:15px}.ob-chip[aria-pressed=true]{border-color:var(--nv-blue);background:color-mix(in srgb,var(--nv-blue) 17%,var(--nv-base))}.ob-chip .ob-check{width:19px;height:19px}.ob-chip .ob-check .lu{width:13px!important;height:13px!important}
+.ob-orbit{position:relative;height:220px;margin:8px 0 36px;display:grid;place-items:center}.ob-orbit:before,.ob-orbit:after{content:'';position:absolute;inset:20px 22px;border:1px solid var(--nv-rim);border-radius:50%;transform:rotate(-25deg)}.ob-orbit:after{inset:46px 8px;transform:rotate(32deg)}.ob-core{position:relative;display:grid;place-items:center;width:108px;height:108px;border-radius:32px;border:1px solid var(--nv-rim);background:var(--nv-panel);box-shadow:inset 0 1px 0 var(--nv-hi),0 12px 32px rgb(0 0 0/.12);backdrop-filter:blur(12px)}.ob-core .lu{width:44px!important;height:44px!important}.ob-satellite{position:absolute;background:var(--nv-base);border:1px solid var(--nv-rim);border-radius:50%;width:48px;height:48px;display:grid;place-items:center;z-index:1}.ob-satellite:nth-child(2){left:18px;top:76px;color:var(--nv-blue)}.ob-satellite:nth-child(3){right:24px;top:24px}.ob-satellite:nth-child(4){right:48px;bottom:2px}.ob-welcome h1{font-size:36px;max-width:330px}.ob-welcome p{max-width:32ch}
+.ob-wheel-wrap{position:relative;margin:28px auto 12px;width:240px;max-width:100%}.ob-wheel-wrap:before{content:'';position:absolute;top:88px;left:8px;right:8px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--nv-blue) 13%,transparent);border-block:1px solid var(--nv-rim);pointer-events:none}.ob-wheel{height:220px;overflow:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:88px 0;outline-offset:4px;position:relative;mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}.ob-wheel::-webkit-scrollbar{display:none}.ob-age{height:44px;scroll-snap-align:center;text-align:center;line-height:44px;font-size:24px;color:var(--ob-muted);font-variant-numeric:tabular-nums;cursor:pointer}.ob-age[aria-selected=true]{font-size:30px;font-weight:600;color:var(--ob-ink)}
+.ob-settings{margin:24px 0}.ob-setting{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:62px;border-bottom:1px solid var(--nv-rim);padding:10px 0}.ob-setting span{flex:1;font-size:16px;line-height:1.4}.ob-setting small{display:block;font-size:12px;line-height:1.5;color:var(--ob-muted);margin-top:4px}.ob-setting input[type=checkbox]{appearance:none;flex:none;width:48px;height:30px;padding:0;border:1px solid var(--nv-rim);border-radius:20px;background:color-mix(in srgb,var(--nv-text) 20%,var(--nv-base));cursor:pointer;position:relative}.ob-setting input[type=checkbox]:before{content:'';position:absolute;width:24px;height:24px;top:2px;left:2px;background:var(--nv-text);border-radius:50%;transition:transform 180ms cubic-bezier(.16,1,.3,1)}.ob-setting input:checked{background:var(--nv-blue)}.ob-setting input:checked:before{transform:translateX(18px);background:var(--nv-base)}.ob-themes{display:flex;gap:10px}.ob-themes button{flex:1;min-height:46px;border:1px solid var(--nv-rim);border-radius:24px;font:inherit;font-size:14px;background:transparent;color:inherit}.ob-themes button[aria-pressed=true]{border-color:var(--nv-blue);background:color-mix(in srgb,var(--nv-blue) 16%,transparent)}.ob-preview{border:1px solid var(--nv-rim);border-radius:24px;background:var(--nv-panel);padding:20px;margin-top:24px;box-shadow:inset 0 1px 0 var(--nv-hi)}.ob-preview b{font-size:21px;font-weight:600}.ob-preview p{margin:6px 0 0;font-size:14px}.ob-preview-icons{display:flex;gap:20px;margin-top:20px}.ob-preview-icons .lu{width:24px!important;height:24px!important}.ob-privacy{display:flex;align-items:flex-start;gap:14px;padding:20px 0;margin-top:20px;border-top:1px solid var(--nv-rim)}.ob-privacy p{font-size:14px;margin:0}.ob-summary{padding:20px 0;border-block:1px solid var(--nv-rim);display:grid;gap:14px}.ob-summary div{display:flex;align-items:center;gap:12px;font-size:15px}.ob-finish .ob-core{animation:ob-settle 700ms cubic-bezier(.16,1,.3,1) both}.ob-finish .ob-satellite{animation:ob-arrive 650ms cubic-bezier(.16,1,.3,1) both}.ob-finish .ob-satellite:nth-child(3){animation-delay:80ms}.ob-finish .ob-satellite:nth-child(4){animation-delay:160ms}
+@keyframes ob-settle{from{transform:scale(.88);opacity:.2}to{transform:none;opacity:1}}@keyframes ob-arrive{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.ob-profile-entry,.ob-module-entry,.ob-recovery-entry{display:flex;align-items:center;gap:14px;text-align:left;width:100%;min-height:64px;border:0;border-bottom:1px solid var(--nv-rim);border-radius:0;padding:14px 0;background:transparent;color:var(--nv-text);font:inherit}.ob-profile-entry span,.ob-module-entry span,.ob-recovery-entry span{flex:1}.ob-profile-entry b,.ob-module-entry b{font-weight:600;font-size:16px}.ob-profile-entry small,.ob-module-entry small,.ob-recovery-entry small{display:block;font-size:13px;color:color-mix(in srgb,var(--nv-text) 75%,var(--nv-base));margin-top:4px;line-height:1.4}.ob-profile-entry .lu,.ob-module-entry .lu,.ob-recovery-entry .lu{width:22px;height:22px;flex:none}.ob-profile-entry{margin:4px 0 16px}.ob-recovery-entry{margin-bottom:20px}
+html:not(#_) #p .ob-profile-entry{display:flex;align-items:center;gap:12px;padding:16px 18px!important}
+html:not(#_) #p .ob-profile-entry>span{min-width:0;overflow-wrap:anywhere}
+html:not(#_) #p .ob-profile-entry>.lu{width:22px;height:22px;flex:0 0 22px;margin:0;align-self:center}
+html:not(#_) #ft .ob-recovery-entry{display:flex;align-items:center;gap:12px;padding:16px 18px!important;margin:18px 0 0!important;min-height:68px}
+html:not(#_) #ft .ob-recovery-entry>span{min-width:0;overflow-wrap:anywhere}
+html:not(#_) #ft .ob-recovery-entry>.lu{width:22px;height:22px;flex:0 0 22px;margin:0;align-self:center}
+html[data-ob-glass=off] #nvOnboard .ob-core,html[data-ob-glass=off] #nvOnboard .ob-preview{background:var(--nv-base);backdrop-filter:none}html[data-ob-glass=off]{--lg-filter:none!important;--lg-rim:none!important}html[data-ob-glass=off] body .lg,html[data-ob-glass=off] body .sec,html[data-ob-glass=off] body .pcard{backdrop-filter:none!important;filter:none!important;background:var(--nv-base)!important}
+#nvOnboard button:focus-visible,#nvOnboard input:focus-visible,#nvOnboard [tabindex]:focus-visible{outline:2px solid var(--nv-blue);outline-offset:4px}#nvOnboard button:active{scale:.98}.ob-shell ::selection{background:var(--nv-blue);color:var(--nv-base)}
+@media(min-width:700px){.ob-shell{padding-inline:48px}.ob-scroll{padding-top:48px}.ob-orbit{height:240px;margin-top:12px}.ob-scroll h1{font-size:36px}}@media(max-height:650px){.ob-scroll{padding-top:20px}.ob-orbit{height:130px;margin-bottom:24px}.ob-core{width:80px;height:80px;border-radius:24px}.ob-satellite{width:40px;height:40px}.ob-welcome h1{font-size:32px}.ob-wheel-wrap{margin-top:8px}.ob-scroll h1{font-size:28px}.ob-footer small{display:none}}
+@media(prefers-reduced-motion:reduce){#nvOnboard *,#nvOnboard *:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){#nvOnboard{background:var(--nv-base)}.ob-core,.ob-preview,.ob-chip{background:var(--nv-base);backdrop-filter:none}}
+</style>
+<style id="nuvio-personalization-isolation">
+/* Exclude the setup layer from the legacy all-dialog/all-button glass rules. */
+html:not(#_):not(#__):not(#___) body #nvOnboard,html:not(#_):not(#__):not(#___) body #nvCare{background:color-mix(in srgb,var(--nv-base) 58%,transparent)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-radius:0!important;outline:0!important;filter:none!important;transform:none!important}
+html:not(#_):not(#__):not(#___) body #nvCare{background:var(--nv-base)!important}html:not(#_):not(#__):not(#___) body #nvOnboard:before,html:not(#_):not(#__):not(#___) body #nvOnboard:after,html:not(#_):not(#__):not(#___) body #nvCare:before,html:not(#_):not(#__):not(#___) body #nvCare:after{display:none!important}html:not(#_):not(#__):not(#___) body #nvOnboard::backdrop,html:not(#_):not(#__):not(#___) body #nvCare::backdrop{background:transparent!important;backdrop-filter:none!important}
+body:has(#nvOnboard[open]) #nvMain,body:has(#nvOnboard[open]) .nv-appbar,body:has(#nvCare[open]) #nvMain,body:has(#nvCare[open]) .nv-appbar{visibility:hidden!important}
+html:not(#_):not(#__):not(#___) body #nvOnboard button,html:not(#_):not(#__):not(#___) body #nvCare button{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;background-image:none!important;text-shadow:none!important}
+html:not(#_):not(#__):not(#___) body #nvOnboard button:before,html:not(#_):not(#__):not(#___) body #nvOnboard button:after,html:not(#_):not(#__):not(#___) body #nvCare button:before,html:not(#_):not(#__):not(#___) body #nvCare button:after{display:none!important}
+html:not(#_):not(#__):not(#___) body #nvOnboard .ob-top button,html:not(#_):not(#__):not(#___) body #nvCare .ob-top button{background:transparent!important;border:0!important;color:var(--nv-text)!important;border-radius:0!important;font-size:14px!important;font-weight:400!important}
+html:not(#_):not(#__):not(#___) body #nvOnboard .ob-primary,html:not(#_):not(#__):not(#___) body #nvCare .ob-primary{background:var(--nv-blue)!important;color:var(--nv-base)!important;border:0!important;border-radius:28px!important}
+html:not(#_):not(#__):not(#___) body #nvOnboard .ob-option,html:not(#_):not(#__):not(#___) body #nvCare .ob-option{background:transparent!important;border:0!important;border-bottom:1px solid var(--nv-rim)!important;color:var(--nv-text)!important;border-radius:0!important}
+html:not(#_):not(#__):not(#___) body #nvOnboard .ob-chip{background:color-mix(in srgb,var(--nv-base) 35%,transparent)!important;border:1px solid var(--nv-rim)!important;border-radius:28px!important;color:var(--nv-text)!important}html:not(#_):not(#__):not(#___) body #nvOnboard .ob-chip[aria-pressed=true]{background:color-mix(in srgb,var(--nv-blue) 17%,var(--nv-base))!important;border-color:var(--nv-blue)!important}
+html:not(#_):not(#__):not(#___) body #nvOnboard .ob-themes button{background:transparent!important;border:1px solid var(--nv-rim)!important;border-radius:24px!important;color:var(--nv-text)!important}html:not(#_):not(#__):not(#___) body #nvOnboard .ob-themes button[aria-pressed=true]{background:color-mix(in srgb,var(--nv-blue) 16%,transparent)!important;border-color:var(--nv-blue)!important}
+html:not(#_):not(#__):not(#___) body #nvOnboard input[type=text]{background:transparent!important;border:0!important;border-bottom:1px solid var(--nv-rim)!important;border-radius:0!important;box-shadow:none!important;filter:none!important}
+html:not(#_):not(#__):not(#___) body #nvOnboard .ob-setting input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;width:48px!important;height:30px!important;min-width:48px!important;min-height:30px!important;max-width:48px!important;padding:0!important;border:1px solid var(--nv-rim)!important;border-radius:20px!important;background:color-mix(in srgb,var(--nv-text) 20%,var(--nv-base))!important;box-shadow:none!important;position:relative!important;filter:none!important}
+html:not(#_):not(#__):not(#___) body #nvOnboard .ob-setting input:checked{background:var(--nv-blue)!important}html:not(#_):not(#__):not(#___) body #nvOnboard .ob-setting input:before{display:block!important;content:''!important;width:24px!important;height:24px!important;position:absolute!important;top:2px!important;left:2px!important;border-radius:50%!important;background:var(--nv-text)!important;box-shadow:none!important}html:not(#_):not(#__):not(#___) body #nvOnboard .ob-setting input:after{display:none!important}html:not(#_):not(#__):not(#___) body #nvOnboard .ob-setting input:checked:before{transform:translateX(18px)!important;background:var(--nv-base)!important}
+html:not(#_):not(#__):not(#___) body #nvOnboard .ob-setting{display:flex!important;position:relative!important;overflow:visible!important;transform:none!important;padding:10px 0!important;gap:16px!important}html:not(#_):not(#__):not(#___) body #nvOnboard .ob-setting span{display:block!important;position:static!important;transform:none!important;min-width:0!important;color:var(--nv-text)!important}
+html:not(#_):not(#__):not(#___) body #nvOnboard .ob-scroll,html:not(#_):not(#__):not(#___) body #nvCare .ob-scroll{overflow-x:hidden!important}html:not(#_):not(#__):not(#___) body #nvOnboard h1,html:not(#_):not(#__):not(#___) body #nvCare h1{outline:none!important}html:not(#_):not(#__):not(#___) body #nvOnboard svg.lu,html:not(#_):not(#__):not(#___) body #nvCare svg.lu{display:inline-block!important;visibility:visible;width:22px;height:22px;vertical-align:middle}html:not(#_):not(#__):not(#___) body #nvOnboard .ob-check .lu,html:not(#_):not(#__):not(#___) body #nvCare .ob-check .lu{visibility:hidden}html:not(#_):not(#__):not(#___) body #nvOnboard [aria-pressed=true] .ob-check .lu,html:not(#_):not(#__):not(#___) body #nvCare [aria-pressed=true] .ob-check .lu{visibility:visible}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html:not(#_):not(#__):not(#___) body #nvOnboard{background:var(--nv-base)!important}}
+html:not(#_):not(#__):not(#___) body #nvOnboard,html:not(#_):not(#__):not(#___) body #nvCare{height:var(--ob-viewport,100dvh)!important;top:var(--ob-offset,0px)!important;bottom:auto!important;overflow:hidden!important}
+html:not(#_):not(#__):not(#___) body #nvCare .ob-shell{display:flex!important;height:100%!important;min-height:0!important;overflow:hidden!important}.ob-shell{min-width:0}.ob-scroll{min-width:0}.ob-summary div{overflow-wrap:anywhere}
+html:has(#nvOnboard[open]),html:has(#nvCare[open]){overflow:hidden!important;scrollbar-gutter:auto!important}
+html:not(#_):not(#__):not(#___) body #nvOnboard .ob-setting input[type=checkbox]:not(:checked){background:color-mix(in srgb,var(--nv-text) 18%,var(--nv-base))!important}
+html:not(#_):not(#__):not(#___) body #nvOnboard .ob-setting input[type=checkbox]:before{background:#fff!important;box-shadow:0 1px 3px rgb(0 0 0/.15)!important}
+@media(prefers-reduced-motion:reduce){html:not(#_):not(#__):not(#___) body :is(#nvOnboard,#nvCare),html:not(#_):not(#__):not(#___) body :is(#nvOnboard,#nvCare) *,html:not(#_):not(#__):not(#___) body :is(#nvOnboard,#nvCare) *:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>/* NUVIO_PERSONALIZATION: resumable setup; explicit AI consent; on-device wellbeing. */
+(()=>{'use strict';
+Object.assign(LUC,{'arrow-right':'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>','trash-2':'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>'});
+const KEY='nv_personal',DRAFT='nv_personal_draft',q=id=>document.getElementById(id),tx=(en,ru)=>lang==='en'?en:ru,E=v=>esc(String(v??''));
+const interests=[['study','graduation-cap','Study','Учёба','study'],['fitness','dumbbell','Fitness','Фитнес','ft'],['health','heart-pulse','Health','Здоровье','hl'],['productivity','calendar-range','Productivity','Продуктивность','pl'],['nutrition','utensils','Nutrition','Питание','nx'],['sleep','moon','Sleep','Сон','hl'],['style','shirt','Style','Стиль','w'],['growth','target','Self-development','Саморазвитие','g']];
+const templates=[['study','Read for 20 minutes','Читать по 20 минут'],['fitness','Move a little every day','Двигаться каждый день'],['health','Check in with myself','Отмечать самочувствие'],['productivity','Plan tomorrow in the evening','Планировать завтра с вечера'],['nutrition','Keep a food diary','Вести дневник питания'],['sleep','Make time to wind down','Находить время для отдыха перед сном'],['style','Prepare an outfit for tomorrow','Готовить одежду на завтра'],['growth','Make time for something new','Находить время для нового']];
+const blank=()=>({v:1,done:false,name:String(tg?.initDataUnsafe?.user?.first_name||'').slice(0,40),gender:'universal',age:null,interests:[],goalPicks:[],customGoals:[],modules:{cycle:false,care:false},ai:false,appearance:{theme:document.documentElement.dataset.theme==='light'?'light':'dark',glass:true,live:window.nuvioAdaptive?.config.on===true,haptics:true}});
+function clean(v){const b=blank();if(!v||typeof v!=='object'||Array.isArray(v))return b;return {...b,goalKeys:(Array.isArray(v.goalKeys)?v.goalKeys:[]).filter(k=>typeof k==='string'&&/^[a-z0-9]{1,30}$/.test(k)).slice(-64),session:/^[a-z0-9]{1,20}$/.test(v.session||'')?v.session:Date.now().toString(36),done:v.done===true,name:typeof v.name==='string'?v.name.trim().slice(0,40):b.name,gender:['male','female','universal'].includes(v.gender)?v.gender:'universal',age:Number.isInteger(v.age)&&v.age>=8&&v.age<=100?v.age:null,interests:[...new Set((Array.isArray(v.interests)?v.interests:[]).filter(id=>interests.some(x=>x[0]===id)))],goalPicks:[...new Set((Array.isArray(v.goalPicks)?v.goalPicks:[]).filter(id=>templates.some(x=>x[0]===id)))].slice(0,5),customGoals:(Array.isArray(v.customGoals)?v.customGoals:[]).filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,80)).slice(0,5),modules:{cycle:v.modules?.cycle===true,care:v.modules?.care===true},ai:v.ai===true,appearance:{theme:v.appearance?.theme==='light'?'light':v.appearance?.theme==='dark'?'dark':b.appearance.theme,glass:v.appearance?.glass!==false,live:v.appearance?.live===true,haptics:v.appearance?.haptics!==false}}}
+let profile=null,draft=null,step=0,mode='setup',origin=null,busy=false,error='',queue=Promise.resolve(),revision=0,returnFocus=null,ageTimer,started=false,bootJob;
+const dialog=document.createElement('dialog');dialog.id='nvOnboard';dialog.setAttribute('aria-labelledby','obTitle');document.body.append(dialog);
+const icon=name=>ico(name),check='<i class="ob-check" aria-hidden="true">'+ico('check')+'</i>';
+const selectedTitles=()=>[...draft.goalPicks.map(id=>{const t=templates.find(x=>x[0]===id);return tx(t[1],t[2])}),...draft.customGoals].slice(0,5);
+const goalTag=title=>'c'+[...title].reduce((h,c)=>(Math.imul(h,31)+c.codePointAt(0))>>>0,0).toString(36);
+const goalItems=()=>[...draft.goalPicks.map(id=>({tag:id,title:tx(...templates.find(x=>x[0]===id).slice(1))})),...draft.customGoals.map(title=>({tag:goalTag(title),title}))].slice(0,5);
+const picked=()=>draft.goalPicks.length+draft.customGoals.length;
+function pulse(){if(draft?.appearance.haptics??profile?.appearance.haptics??true)try{tg?.HapticFeedback?.selectionChanged?.()}catch{}}
+function persist(){const value=JSON.stringify({profile:draft,step,mode:mode==='setup'?'setup':'edit'});queue=queue.catch(()=>false).then(()=>st.set(DRAFT,value));return queue}
+function preview(p){if(!p)return;applyTheme(p.appearance.theme,false);document.documentElement.dataset.obGlass=p.appearance.glass?'on':'off';window.nuvioAdaptive?.preview({on:p.appearance.live})}
+function setInert(on){q('nvMain').inert=on;document.querySelector('.nv-appbar').inert=on}
+function orbit(finish=false){return '<div class="ob-orbit'+(finish?' ob-finish':'')+'" aria-hidden="true"><div class="ob-core">'+icon(finish?'check':'sparkles')+'</div><span class="ob-satellite">'+icon('target')+'</span><span class="ob-satellite">'+icon('graduation-cap')+'</span><span class="ob-satellite">'+icon('heart-pulse')+'</span></div>'}
+function toggle(key,label,on,note=''){return '<label class="ob-setting"><span>'+label+(note?'<small>'+note+'</small>':'')+'</span><input type="checkbox" data-ob-toggle="'+key+'" '+(on?'checked':'')+'></label>'}
+function choice(value,title,note,on){return '<button type="button" class="ob-option" data-ob-gender="'+value+'" aria-pressed="'+on+'"><span>'+title+'<small>'+note+'</small></span>'+check+'</button>'}
+function appearance(){const a=draft.appearance;return '<div class="ob-themes" role="group" aria-label="'+tx('Theme','Тема')+'">'+[['light','Light','Светлая'],['dark','Dark','Тёмная']].map(([id,en,ru])=>'<button type="button" data-ob-theme="'+id+'" aria-pressed="'+(a.theme===id)+'">'+tx(en,ru)+'</button>').join('')+'</div><div class="ob-preview"><b>'+E(draft.name||'NUVIO')+'</b><p>'+tx('A day at your own pace','День в твоём ритме')+'</p><div class="ob-preview-icons" aria-hidden="true">'+(draft.interests.length?draft.interests.slice(0,4).map(id=>interests.find(x=>x[0]===id)[1]):['calendar-range','target','heart-pulse']).map(icon).join('')+'</div></div><div class="ob-settings">'+toggle('glass','Liquid Glass',a.glass,tx('Light and depth on controls','Свет и глубина элементов управления'))+toggle('live',tx('Living background','Живой фон'),a.live,tx('Adapts to your day. Motion follows device settings.','Меняется вместе с днём. Движение учитывает настройки устройства.'))+toggle('haptics',tx('Haptic feedback','Тактильная отдача'),a.haptics,tx('Available in Telegram on supported devices','В Telegram на поддерживаемых устройствах'))+'</div>'}
+function modules(){return '<h2>'+tx('Your modules','Твои модули')+'</h2>'+toggle('cycle','NUVIO Cycle',draft.modules.cycle,tx('Cycle calendar and wellbeing diary','Календарь цикла и дневник самочувствия'))+toggle('care','NUVIO Care',draft.modules.care,tx('Skin, hair, beard and recovery','Кожа, волосы, борода и восстановление'))+'<p class="ob-note">'+tx('Both are available to everyone. Enabling a module does not grant access to medical data.','Оба доступны всем. Включение модуля не даёт доступа к медицинским данным.')+'</p>'}
+function ai(){return '<div class="ob-privacy">'+icon('shield')+'<p>'+tx('With your permission, your age, interests and chosen goals are sent with your requests to the AI provider through NUVIO.','С твоего разрешения возраст, интересы и выбранные цели передаются вместе с запросами провайдеру ИИ через NUVIO.')+'</p></div>'+toggle('ai',tx('Personalize Intelligence','Персонализировать Intelligence'),draft.ai)+'<p class="ob-note">'+tx('Optional. Cycle, symptoms and Care diary stay on this device and are never included. Other section access is granted separately in Intelligence. You can revoke this permission here at any time.','Это добровольно. Цикл, симптомы и дневник Care остаются на устройстве и не передаются. Доступ к другим разделам настраивается отдельно в Intelligence. Разрешение можно отозвать здесь в любой момент.')+'</p>'}
+function goalsView(){const ids=[...new Set([...draft.interests,...templates.map(x=>x[0])])],limit=goalLimit();return '<p class="ob-note">'+tx('Select up to '+limit+' habits to add to Goals. You can change them later.','Выбери до '+limit+' привычек для раздела «Цели». Их можно изменить позже.')+' <span id="obCount">'+picked()+' / '+limit+'</span></p>'+(mode==='edit'?'<p class="ob-note">'+tx('New choices are added as goals. Deselecting never deletes an existing goal; manage those in Goals.','Новые варианты добавляются как цели. Снятие выбора не удаляет созданные цели — они редактируются в разделе «Цели».')+'</p>':'')+'<div class="ob-options">'+ids.map(id=>{const t=templates.find(x=>x[0]===id);return '<button type="button" class="ob-option" data-ob-goal="'+id+'" aria-pressed="'+draft.goalPicks.includes(id)+'"><span>'+tx(t[1],t[2])+'</span>'+check+'</button>'}).join('')+draft.customGoals.map((t,i)=>'<button type="button" class="ob-option" data-ob-remove="'+i+'" aria-label="'+tx('Remove ','Убрать ')+E(t)+'"><span>'+E(t)+'</span>'+icon('x')+'</button>').join('')+'</div><label for="obCustom">'+tx('Your own goal','Своя цель')+'</label><input id="obCustom" type="text" maxlength="80" placeholder="'+tx('What matters to you?','Что важно для тебя?')+'"><button type="button" class="ob-option" data-ob="add-goal">'+icon('plus')+'<span>'+tx('Add a goal','Добавить цель')+'</span></button>'}
+function goalLimit(){const state=window.nuvioPlus?.state,limit=state?.limits?.goals;return Number.isInteger(limit)?Math.max(0,Math.min(5,limit-goals.filter(g=>!g.closed&&!finished(g)&&!String(g.id).startsWith('np_'+draft.session+'_')).length)):5}
+function content(){
+ const heads=[['Your day. Your rules.','Твой день. Твои правила'],['What should I call you?','Как тебя называть?'],['A profile that fits you','Профиль под тебя'],['Your age, your pace','Твой возраст. Твой темп'],['What are you into?','Что тебе интересно?'],['Start with what matters','Начни с важного'],['Make it feel like you','Твоё пространство'],['A little more personal','Чуть ближе к тебе'],['Your space is ready','Твоё пространство готово']];
+ const descriptions=[['A few touches to make NUVIO yours. Every choice can be changed.','Несколько штрихов, чтобы NUVIO стал твоим. Любой выбор можно изменить.'],['Your Telegram name is already here. Keep it or choose another.','Имя из Telegram уже здесь. Оставь его или выбери другое.'],['This only suggests modules. Every feature stays available.','Это только рекомендации модулей. Все функции остаются доступны.'],['Optional. Helps keep suggestions appropriate for you.','Необязательно. Поможет предлагать то, что подходит тебе.'],['Choose a few. The things you care about come first on Home.','Выбери своё. Важные для тебя разделы будут первыми на Главной.'],['Small habits make a good beginning. Nothing is selected for you.','Маленькие привычки — хорошее начало. Ничего не выбрано за тебя.'],['See the changes as you choose.','Изменения видны сразу.'],['NUVIO Intelligence can take your preferences into account. You decide.','NUVIO Intelligence может учитывать твои предпочтения. Решать тебе.'],['A place for your plans, progress and everyday life.','Место для твоих планов, прогресса и повседневных дел.']];
+ let body='',n=step;
+ if(mode==='settings'){return '<h1 id="obTitle" tabindex="-1">'+tx('Personalization','Персонализация')+'</h1><p>'+tx('Your choices, at your pace.','Твои настройки, в твоём ритме.')+'</p><div class="ob-options">'+[['name',draft.name||tx('Name','Имя'),1],['gender',tx('Profile and modules','Профиль и модули'),2],['age',draft.age?String(draft.age):tx('Age · not specified','Возраст · не указан'),3],['interests',tx('Interests and Home','Интересы и Главная'),4],['goals',tx('Goals and habits','Цели и привычки'),5],['appearance',tx('Appearance','Оформление'),6],['ai','NUVIO Intelligence',7]].map(([id,label,i])=>'<button type="button" class="ob-option" data-ob-edit="'+i+'"><span>'+E(label)+'</span>'+icon('chevron-right')+'</button>').join('')+'</div>'}
+ if(n===0)body=orbit()+'<h1 id="obTitle" tabindex="-1">'+tx(...heads[n])+'</h1><p>'+tx(...descriptions[n])+'</p><p class="ob-note">'+tx('About a minute. Only what you want to share.','Около минуты. Только то, чем хочется поделиться.')+'</p>';
+ else {body=(n===8?orbit(true):'')+'<h1 id="obTitle" tabindex="-1">'+tx(...heads[n])+'</h1><p>'+tx(...descriptions[n])+'</p>';
+ if(n===1)body+='<label for="obName">'+tx('Your name','Твоё имя')+'</label><input id="obName" type="text" maxlength="40" autocomplete="given-name" enterkeyhint="next" value="'+E(draft.name)+'"><p class="ob-note">'+tx('Used in your greeting. Your Telegram profile stays the same.','Для приветствия внутри приложения. Профиль Telegram не изменится.')+'</p>';
+ if(n===2)body+='<div class="ob-options">'+choice('male',tx('Male','Мужской'),tx('Care is suggested','Рекомендуем Care'),draft.gender==='male')+choice('female',tx('Female','Женский'),tx('Cycle is suggested','Рекомендуем Cycle'),draft.gender==='female')+choice('universal',tx('Universal','Универсальный'),tx('Choose your own modules','Выбери модули самостоятельно'),draft.gender==='universal')+'</div>'+modules();
+ if(n===3)body+='<div class="ob-wheel-wrap"><div id="obAge" class="ob-wheel" role="listbox" tabindex="0" aria-label="'+tx('Age','Возраст')+'" aria-activedescendant="obAge'+(draft.age??0)+'">'+[null,...Array.from({length:93},(_,i)=>i+8)].map(age=>'<div class="ob-age" role="option" id="obAge'+(age??0)+'" data-ob-age="'+(age??'')+'" aria-selected="'+(age===draft.age)+'">'+(age??tx('Not set','Не указан'))+'</div>').join('')+'</div></div><p class="ob-note">'+tx('Swipe to choose, or use arrow keys. You can leave this blank.','Листай, чтобы выбрать. Можно использовать стрелки или не указывать возраст.')+'</p>';
+ if(n===4)body+='<div class="ob-interests" role="group" aria-label="'+tx('Interests','Интересы')+'">'+interests.map(([id,ic,en,ru])=>'<button type="button" class="ob-chip" data-ob-interest="'+id+'" aria-pressed="'+draft.interests.includes(id)+'">'+icon(ic)+tx(en,ru)+check+'</button>').join('')+'</div><p class="ob-note">'+tx('All sections remain a tap away. No labels, no limits.','Все разделы останутся под рукой. Без ярлыков и ограничений.')+'</p>';
+ if(n===5)body+=goalsView();if(n===6)body+=appearance();if(n===7)body+=ai();
+ if(n===8)body+='<div class="ob-summary"><div>'+icon('user')+E(draft.name||tx('Welcome','Добро пожаловать'))+'</div><div>'+icon('target')+tx(selectedTitles().length+' habits chosen',selectedTitles().length+' '+(selectedTitles().length===1?'привычка выбрана':'привычек выбрано'))+'</div><div>'+icon('shield')+tx(draft.ai?'Personalization allowed':'Intelligence personalization is off',draft.ai?'Персонализация разрешена':'Персонализация Intelligence выключена')+'</div></div>';
+ }
+ return body;
+}
+function draw(focus=true){clearTimeout(ageTimer);const active=document.activeElement,entry=Object.entries(active?.dataset||{}).find(([key])=>key.startsWith('ob')),focusPath=active?.id?'#'+CSS.escape(active.id):entry?'[data-'+entry[0].replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+'="'+CSS.escape(entry[1])+'"]':null;const editing=mode!=='setup',title=mode==='settings'?tx('Save changes','Сохранить изменения'):step===8?tx('Go to NUVIO','В NUVIO'):editing?tx('Save answer','Сохранить ответ'):step===0?tx('Make it mine','Настроить под себя'):tx('Continue','Продолжить');
+ const scroll=dialog.querySelector('.ob-scroll')?.scrollTop||0;dialog.innerHTML='<form class="ob-shell" novalidate><header class="ob-top"><button type="button" data-ob="back" aria-label="'+tx(editing?'Close or back':'Back',editing?'Закрыть или назад':'Назад')+'">'+icon(editing&&mode==='settings'?'x':'chevron-left')+'</button><span class="ob-brand">nuvio.</span><button type="button" data-ob="skip">'+tx(editing?'Cancel':'Skip',editing?'Отмена':'Пропустить')+'</button></header>'+(!editing?'<div class="ob-progress" role="progressbar" aria-label="'+tx('Getting to know you','Знакомство')+'" aria-valuemin="0" aria-valuemax="9" aria-valuenow="'+(step+1)+'" aria-valuetext="'+(step+1)+' / 9">'+Array.from({length:9},(_,i)=>'<i class="'+(i<=step?'ob-done':'')+'"></i>').join('')+'</div>':'')+'<main class="ob-scroll '+(step===0?'ob-welcome':'')+'">'+content()+'</main><footer class="ob-footer"><p class="ob-error" role="status" aria-live="polite">'+E(error)+'</p><button class="ob-primary" type="submit" '+(busy?'disabled':'')+'>'+ (busy?tx('Saving…','Сохраняем…'):title)+(!busy?icon('arrow-right'):'')+'</button><small>'+tx('You can change everything in Profile','Всё можно изменить в Профиле')+'</small></footer></form>';
+ if(step===3&&mode!=='settings'){const el=q('obAge');el.scrollTop=draft.age==null?0:(draft.age-7)*44;el.addEventListener('scroll',()=>{clearTimeout(ageTimer);ageTimer=setTimeout(readAge,100)},{passive:true})}
+ if(focus){q('obTitle')?.focus({preventScroll:true});if(!matchMedia('(prefers-reduced-motion:reduce)').matches)dialog.querySelector('.ob-scroll').animate([{opacity:.4,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.16,1,.3,1)'})}else{dialog.querySelector('.ob-scroll').scrollTop=scroll;if(focusPath)dialog.querySelector(focusPath)?.focus({preventScroll:true})}dialog.querySelector('.ob-scroll').scrollLeft=0;
+}
+function readAge(){const el=q('obAge');if(!el)return;const i=Math.max(0,Math.min(93,Math.round(el.scrollTop/44))),age=i?i+7:null;if(age===draft.age)return;draft.age=age;el.setAttribute('aria-activedescendant','obAge'+(age??0));el.querySelectorAll('[role=option]').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.obAge===String(age??''))));pulse();persist()}
+async function open(edit=false){if(busy)return;returnFocus=document.activeElement;origin=profile?structuredClone(profile):blank();if(profile?.done){origin.appearance.theme=document.documentElement.dataset.theme;origin.appearance.live=window.nuvioAdaptive?.config.on===true}draft=clean(origin);mode=edit?'settings':'setup';step=0;error='';if(!edit){const saved=await jget(DRAFT,null);if(saved?.profile){draft=clean(saved.profile);step=Math.max(0,Math.min(8,Number(saved.step)||0))}}preview(draft);if(!dialog.open)dialog.showModal();setInert(true);draw();persist()}
+async function boot(){return bootJob??=(async()=>{try{profile=clean(await jget(KEY,null));document.documentElement.dataset.obGlass=profile.appearance.glass?'on':'off';renderHubGreeting();if(!profile.done)await open(false);else refresh()}catch{profile=null;draft=blank();mode='setup';step=0;error=tx('Could not read your profile. Reload before continuing.','Не удалось прочитать профиль. Перезагрузи приложение перед продолжением.');dialog.showModal();setInert(true);draw()}})()}
+function close(){revision++;dialog.close();setInert(false);preview(origin||profile);returnFocus?.focus?.({preventScroll:true});refresh()}
+async function finish(){if(busy)return;if(step===3)readAge();busy=true;error='';draw(false);try{
+ {
+  for(const {tag,title}of goalItems()){if(mode!=='setup'&&draft.goalKeys?.includes(tag))continue;const id='np_'+draft.session+'_'+tag;let g=goals.find(g=>g.id===id)||await jget('g_'+id,null);if(!g){const deadline=new Date();deadline.setDate(deadline.getDate()+30);g={id,title,unit:'',from:null,to:null,created:Date.now(),made:Date.now(),deadline:iso(deadline),log:[],steps:[],sd:[],nd:0}}if(!goals.some(x=>x.id===id))goals.push(g);if(!await saveGoal(g)){if(!await st.get('g_'+id))goals=goals.filter(x=>x.id!==id);throw Error(tx('A goal could not be saved. Check connection and retry, or go back and remove it.','Не удалось сохранить цель. Проверь соединение и повтори или вернись и убери её.'))}}
+ }
+ const next=clean({...draft,done:true,goalKeys:[...new Set([...(draft.goalKeys||[]),...goalItems().map(g=>g.tag)])]});await queue;if(!await st.set(KEY,JSON.stringify(next)))throw Error(tx('Saving is pending. Check connection and retry.','Сохранение ожидает подтверждения. Проверь соединение и повтори.'));profile=next;origin=structuredClone(next);
+ await st.set('theme',next.appearance.theme);await st.set('liquid_glass',next.appearance.glass?'on':'off');await st.set('ae_bg',JSON.stringify({...window.nuvioAdaptive?.config,on:next.appearance.live}));await st.del(DRAFT);renderGoals();renderProfile();renderHubGreeting();close();document.dispatchEvent(new Event('nuvio-personal-changed'));
+ }catch(e){error=e.message;draw(false)}finally{busy=false;if(dialog.open)draw(false)}}
+async function next(){if(busy)return;error='';if(mode==='settings')return finish();if(step===1){const name=q('obName').value.trim();if(!name){error=tx('Enter a name, or use Skip.','Введи имя или нажми «Пропустить».');draw(false);q('obName').focus();return}draft.name=name}if(step===3)readAge();if(mode==='edit'){mode='settings';draw();persist();return}if(step===8)return finish();if(!draft.session)draft.session=Date.now().toString(36);step++;persist();draw()}
+dialog.addEventListener('submit',e=>{e.preventDefault();next()});dialog.addEventListener('cancel',e=>{e.preventDefault();if(mode==='setup'){step=Math.max(0,step-1);persist();draw()}else close()});
+dialog.addEventListener('input',e=>{if(e.target.id==='obName'){draft.name=e.target.value.slice(0,40);persist()}});
+dialog.addEventListener('change',e=>{const key=e.target.dataset.obToggle;if(!key)return;const value=e.target.checked;if(['glass','live','haptics'].includes(key)){draft.appearance[key]=value;preview(draft)}else if(key==='ai')draft.ai=value;else draft.modules[key]=value;pulse();persist()});
+dialog.addEventListener('keydown',e=>{if(e.target.id==='obCustom'&&e.key==='Enter'){e.preventDefault();addCustom();return}if(e.target.id==='obAge'&&['ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key)){e.preventDefault();const el=e.target,i=Math.round(el.scrollTop/44),next=e.key==='Home'?0:e.key==='End'?93:i+(e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:e.key==='PageUp'?-5:5);el.scrollTop=Math.max(0,Math.min(93,next))*44;readAge()}});
+function addCustom(){const field=q('obCustom'),value=field.value.trim();if(!value)return field.focus();if(picked()>=goalLimit()){error=tx('You have reached the available goal limit. Remove one to add another.','Достигнут доступный лимит целей. Убери одну, чтобы добавить другую.');draw(false);return}draft.customGoals.push(value.slice(0,80));error='';persist();draw(false);q('obCustom').focus({preventScroll:true})}
+dialog.addEventListener('click',async e=>{const b=e.target.closest('button,[data-ob-age]');if(!b||busy)return;const d=b.dataset;
+ if(d.ob==='back'){if(mode==='settings')return close();if(mode==='edit')mode='settings';else step=Math.max(0,step-1);error='';persist();draw();return}
+ if(d.ob==='skip'){if(mode!=='setup')return close();if(step===0){draft.ai=false;draft.goalPicks=[];draft.customGoals=[];return finish()}if(step===1)draft.name=blank().name;if(step===2){draft.gender='universal';draft.modules={cycle:false,care:false}}if(step===3)draft.age=null;if(step===4)draft.interests=[];if(step===5){draft.goalPicks=[];draft.customGoals=[]}if(step===7)draft.ai=false;if(step===8)return finish();step++;persist();draw();return}
+ if(d.ob==='add-goal')return addCustom();if(d.obEdit){step=Number(d.obEdit);mode='edit';error='';draw();return}
+ if(d.obGender){draft.gender=d.obGender;draft.modules={cycle:d.obGender==='female',care:d.obGender==='male'};persist();pulse();draw(false);return}
+ if(d.obInterest){const i=draft.interests.indexOf(d.obInterest);i<0?draft.interests.push(d.obInterest):draft.interests.splice(i,1);b.setAttribute('aria-pressed',String(i<0));persist();pulse();return}
+ if(d.obGoal){const i=draft.goalPicks.indexOf(d.obGoal);if(i<0&&picked()>=goalLimit()){error=tx('Choose up to '+goalLimit()+' goals.','Выбери не более '+goalLimit()+' целей.');dialog.querySelector('.ob-error').textContent=error;return}i<0?draft.goalPicks.push(d.obGoal):draft.goalPicks.splice(i,1);b.setAttribute('aria-pressed',String(i<0));q('obCount').textContent=picked()+' / '+goalLimit();error='';dialog.querySelector('.ob-error').textContent='';persist();pulse();return}
+ if(d.obRemove!=null){draft.customGoals.splice(Number(d.obRemove),1);persist();draw(false);return}if(d.obTheme){draft.appearance.theme=d.obTheme;preview(draft);persist();pulse();draw(false);return}if(d.obAge!=null){q('obAge').scrollTop=d.obAge?(Number(d.obAge)-7)*44:0;readAge()}
+});
+const originalOpen=ha.open;ha.open=function(d){if(d.c==='cyc'&&window.nuvioCare)return window.nuvioCare.open('cycle');return originalOpen.call(this,d)};
+function refresh(){if(!profile)return;const p=q('p');if(p.querySelector('.pcard')&&!p.querySelector('[data-ob-open]'))p.querySelector('.pcard').insertAdjacentHTML('afterend','<button type="button" class="ob-profile-entry" data-ob-open>'+icon('sliders-horizontal')+'<span><b>'+tx('Personalization','Персонализация')+'</b><small>'+tx('Profile, interests, modules and privacy','Профиль, интересы, модули и приватность')+'</small></span>'+icon('chevron-right')+'</button>');
+ const sections=q('nvSections');if(sections){const base=['pl','w','g','study','ft','nx','hl','ai'],preferred=[...new Set(profile.interests.map(id=>interests.find(x=>x[0]===id)?.[4]).filter(Boolean))],order=[...preferred,...base.filter(id=>!preferred.includes(id))];order.forEach((id,i)=>{const el=sections.querySelector('[data-hub="'+id+'"]');if(el&&sections.children[i]!==el)sections.insertBefore(el,sections.children[i]||null)})}
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-ob-open]'))open(true)});
+new MutationObserver(()=>refresh()).observe(q('p'),{childList:true});document.addEventListener('nuvio-language',()=>{refresh();if(dialog.open)draw()});document.addEventListener('nuvio-personal-changed',refresh);
+// Every existing haptic call goes through the same user preference, including legacy screens.
+const feedback=tg?.HapticFeedback;if(feedback)for(const method of ['impactOccurred','notificationOccurred','selectionChanged']){const fn=feedback[method];if(typeof fn==='function')try{feedback[method]=function(...args){if((dialog.open?draft?.appearance.haptics:profile?.appearance.haptics)!==false)return fn.apply(this,args)}}catch{}}
+window.nuvioPersonal={boot,open:()=>open(true),get profile(){return profile?structuredClone(profile):null},get isOpen(){return dialog.open},aiContext(){if(!profile?.done||!profile.ai)return null;return {consent:true,age:profile.age,interests:[...profile.interests],goals:[...profile.goalPicks.map(id=>{const t=templates.find(x=>x[0]===id);return tx(t[1],t[2])}),...profile.customGoals].slice(0,5)}},moduleRows(){const row=(id,ic,label,note)=>'<button type="button" class="hl-entry lg ob-module-entry" data-care-open="'+id+'">'+icon(ic)+'<span><b>'+label+'</b><small>'+note+'</small></span>'+icon('chevron-right')+'</button>';return (profile?.modules.cycle?'<button type="button" class="hl-entry lg" data-a="open" data-c="cyc">'+icon('flower-2')+'<span>NUVIO Cycle<small>'+tx('Calendar, periods and wellbeing','Календарь, месячные и самочувствие')+'</small></span>'+icon('chevron-right')+'</button>':'')+(profile?.modules.care?row('care','sparkles','NUVIO Care',tx('Care habits and recovery','Привычки ухода и восстановление')):'')},recoveryEntry(){return profile?.modules.cycle||profile?.modules.care?'<button type="button" class="ob-recovery-entry" data-care-open="recovery">'+icon('heart-pulse')+'<span>'+tx('Your recovery today','Твоё восстановление сегодня')+'<small>'+tx('Adapt the day to how you feel','Настрой день по самочувствию')+'</small></span>'+icon('chevron-right')+'</button>':''},cycleOpen(){return originalOpen.call(ha,{c:'cyc'})}};
+// Inline scripts may finish parsing after local storage has already resolved init().
+const splash=q('splash');if(splash.classList.contains('off'))boot();else {const observer=new MutationObserver(()=>{if(splash.classList.contains('off')){observer.disconnect();boot()}});observer.observe(splash,{attributes:true,attributeFilter:['class']})}
+function viewport(){const v=window.visualViewport;document.documentElement.style.setProperty('--ob-viewport',(v?.height||innerHeight)+'px');document.documentElement.style.setProperty('--ob-offset',(v?.offsetTop||0)+'px')}viewport();window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);tg?.onEvent?.('viewportChanged',viewport);
+})();
+</script>
+<style id="nuvio-care">
+#nvCare{--ob-ink:var(--nv-text);--ob-muted:color-mix(in srgb,var(--nv-text) 74%,var(--nv-base));position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;color:var(--ob-ink);background:var(--nv-base);overflow:hidden}#nvCare[open]{display:flex;flex-direction:column}#nvCare::backdrop{background:transparent}#nvCare *{box-sizing:border-box}#nvCare .lu{flex:none;width:22px;height:22px}#nvCare button:focus-visible,#nvCare input:focus-visible,#nvCare select:focus-visible{outline:2px solid var(--nv-blue);outline-offset:3px}.cr-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}.cr-tabs button{font:inherit;font-size:14px;min-height:44px;padding:8px 14px;border:1px solid var(--nv-rim);border-radius:24px;color:inherit;background:transparent}.cr-tabs button[aria-pressed=true]{background:var(--nv-panel);border-color:var(--nv-blue)}.cr-date{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0}.cr-date input{width:auto;min-width:0;max-width:65%;min-height:44px;color:inherit;background:var(--nv-panel);border:1px solid var(--nv-rim);border-radius:12px;padding:8px;font:inherit}.cr-field{display:block;margin:20px 0}.cr-field select,.cr-field textarea{display:block;width:100%;margin-top:8px;min-height:48px;padding:12px;font:inherit;background:var(--nv-panel);border:1px solid var(--nv-rim);border-radius:12px;color:inherit}.cr-history{display:grid;gap:12px;margin:20px 0}.cr-history p{font-size:14px;margin:0;padding:12px 0;border-bottom:1px solid var(--nv-rim)}.cr-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.cr-tools button{font:inherit;font-size:14px;min-height:44px;border:1px solid var(--nv-rim);border-radius:24px;background:transparent;color:inherit;padding:8px 14px}
+</style>
+<script>/* NUVIO_CARE: encrypted local routines and recovery, never sent to Intelligence. */
+(()=>{'use strict';
+const tx=(en,ru)=>lang==='en'?en:ru,E=v=>esc(String(v??'')),day=()=>iso(Date.now()),vault=nvPrivateVault('nuvio-care-private','NUVIO care '),blank=()=>({consents:{},routines:[],days:{}});
+const parts=()=>[['skin',tx('Skin','Кожа')],['hair',tx('Hair','Волосы')],['beard',tx('Beard','Борода')]],names=()=>({skin:tx('Daily skin care','Ежедневный уход за кожей'),hair:tx('Hair care','Уход за волосами'),beard:tx('Beard care','Уход за бородой')});
+let data=null,version='',loading=false,busy=false,error='',view='care',target='care',selected=day(),part='all',focus=null,epoch=0,edits={};
+const dialog=document.createElement('dialog');dialog.id='nvCare';dialog.setAttribute('aria-labelledby','crTitle');document.body.append(dialog);
+function validDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(v)&&v<=day()&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v}
+async function load(){const row=await vault.load();data=row.data||blank();version=row.version;data.consents=data.consents||{};data.routines=Array.isArray(data.routines)?data.routines.slice(0,12):[];data.days=data.days||{}}
+async function save(next){if(busy)return false;busy=true;error='';try{version=await vault.write(next,version);data=next;return true}catch{error=tx('Could not save on this device. Retry before leaving.','Не удалось сохранить на устройстве. Повтори перед выходом.');return false}finally{busy=false}}
+function close(){epoch++;dialog.close();focus?.focus?.({preventScroll:true})}
+async function open(which='care'){if(which==='modules'){await window.nuvioPersonal.open();return}focus=document.activeElement;target=which;view=which;selected=day();edits={};error='';loading=true;const id=++epoch;if(!dialog.open)dialog.showModal();draw();try{await load();if(id!==epoch)return;if(!data.consents[which])view='consent';else if(which==='cycle'){close();return window.nuvioPersonal.cycleOpen()}
+ if(which==='recovery'&&data.consents.cycle&&window.nuvioPersonal.profile?.modules.cycle)await cycleDiary.open();
+ }catch{if(id===epoch)error=tx('Could not open private storage. Retry; your records have not been changed.','Не удалось открыть личное хранилище. Повтори; записи не изменены.')}finally{if(id===epoch){loading=false;draw()}}}
+function selectField(id,label,opts,value){return '<label class="cr-field" for="'+id+'">'+label+'<select id="'+id+'">'+opts.map(([v,t])=>'<option value="'+v+'" '+(String(value??'')===String(v)?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'}
+function localAdvice(){const row=data?.days[day()]||{},cycle=data?.consents.cycle&&window.nuvioPersonal.profile?.modules.cycle?cycleDiary.training():null,symptoms=cycle?.symptoms||[];return Number(row.energy)>0&&Number(row.energy)<=2||Number(row.soreness)>=2||symptoms.some(x=>['cramps','tired','head','back','nausea'].includes(x))?tx('You logged lower energy or discomfort. You can shorten a workout or make room for rest. Let how you feel guide you, rather than a cycle prediction.','Ты отметил низкую энергию или дискомфорт. Можно сократить тренировку или оставить время для отдыха. Ориентируйся на самочувствие, а не на прогноз цикла.'):tx('No need to push for a streak. Choose your usual plan or a shorter session based on how you feel.','Не нужно тренироваться ради серии. Выбери обычный план или короткое занятие по самочувствию.')}
+function consent(){return '<h1 id="crTitle" tabindex="-1">'+tx('Your wellbeing is private','Личное остаётся личным')+'</h1><p>'+tx('Enable '+(target==='cycle'?'Cycle':target==='care'?'Care':'Recovery')+' on this device?','Включить '+(target==='cycle'?'Cycle':target==='care'?'Care':'восстановление')+' на этом устройстве?')+'</p><div class="ob-privacy">'+ico('lock')+'<p>'+tx('Entries are encrypted on this device, separately for your Telegram account. They are not sent to NUVIO, Telegram CloudStorage or the AI provider, and are not included in the app backup. Clearing browser data removes them.','Записи шифруются на этом устройстве отдельно для твоего Telegram-аккаунта. Они не отправляются NUVIO, в Telegram CloudStorage или провайдеру ИИ и не входят в резервную копию приложения. Очистка данных браузера удалит их.')+'</p></div><p class="ob-note">'+tx('Cycle estimates are approximate, not a diagnosis or contraception. You control which dates and symptoms to record. Medical data is optional.','Ориентиры цикла приблизительны: это не диагноз и не способ контрацепции. Ты сам выбираешь даты и симптомы для записи. Медицинские данные необязательны.')+'</p>'}
+function care(){const row=data.days[selected]||{},routines=data.routines.filter(x=>part==='all'||x.part===part);return '<h1 id="crTitle" tabindex="-1">NUVIO Care</h1><p>'+tx('A little care, a little consistency. Your own routine.','Немного заботы, немного постоянства. Твой собственный ритуал.')+'</p><label class="cr-date">'+tx('Day','День')+'<input id="crDate" type="date" max="'+day()+'" value="'+selected+'"></label><nav class="cr-tabs" aria-label="'+tx('Care category','Категория ухода')+'">'+[['all',tx('All','Всё')],...parts()].map(([id,t])=>'<button data-cr-part="'+id+'" aria-pressed="'+(part===id)+'">'+t+'</button>').join('')+'</nav><div class="ob-options">'+routines.map(r=>'<button class="ob-option" data-cr-check="'+E(r.id)+'" aria-pressed="'+(row.done||[]).includes(r.id)+'"><span>'+E(r.title)+'<small>'+parts().find(x=>x[0]===r.part)?.[1]+'</small></span><i class="ob-check" aria-hidden="true">'+ico('check')+'</i></button>').join('')+'</div>'+(!data.routines.length?'<p>'+tx('Choose a first habit below. Nothing is added automatically.','Выбери первую привычку ниже. Ничего не добавляется автоматически.')+'</p>':'')+'<details><summary>'+tx('Add a habit','Добавить привычку')+'</summary><div class="cr-tabs">'+parts().filter(([id])=>!data.routines.some(x=>x.id===id)).map(([id,label])=>'<button data-cr-preset="'+id+'">'+ico('plus')+label+'</button>').join('')+'</div><label class="cr-field" for="crName">'+tx('Your habit','Твоя привычка')+'<input id="crName" type="text" maxlength="60"></label>'+selectField('crPart',tx('Category','Категория'),parts(),'skin')+'<button class="ob-option" data-cr="add">'+ico('plus')+tx('Add habit','Добавить привычку')+'</button></details><div class="cr-tools"><button data-cr="recovery">'+tx('Recovery','Восстановление')+'</button><button data-cr="body">'+tx('Physical progress','Физический прогресс')+'</button><button data-cr="privacy">'+tx('Privacy and deletion','Приватность и удаление')+'</button></div><h2>'+tx('Recent check-ins','Последние отметки')+'</h2><div class="cr-history">'+Object.entries(data.days).filter(([,v])=>v.done?.length).sort(([a],[b])=>b.localeCompare(a)).slice(0,7).map(([d,v])=>'<p>'+E(d)+' · '+v.done.length+' '+tx('habits completed','привычек выполнено')+'</p>').join('')+'</div>'}
+function recovery(){const row=edits[selected]||data.days[selected]||{};return '<h1 id="crTitle" tabindex="-1">'+tx('Recovery','Восстановление')+'</h1><p>'+tx('Start with how you feel. You choose the pace.','Начни с самочувствия. Темп выбираешь ты.')+'</p><label class="cr-date">'+tx('Day','День')+'<input id="crDate" type="date" max="'+day()+'" value="'+selected+'"></label>'+selectField('crEnergy',tx('Energy','Энергия'),[['',tx('Not set','Не указана')],...[[1,'Very low','Очень низкая'],[2,'Low','Низкая'],[3,'Okay','Обычная'],[4,'Good','Хорошая'],[5,'High','Высокая']].map(([v,en,ru])=>[v,tx(en,ru)])],row.energy)+selectField('crSoreness',tx('Muscle discomfort','Дискомфорт в мышцах'),[['',tx('Not set','Не указан')],...[[0,'None','Нет'],[1,'Mild','Небольшой'],[2,'Noticeable','Ощутимый'],[3,'Strong','Сильный']].map(([v,en,ru])=>[v,tx(en,ru)])],row.soreness)+'<label class="cr-field" for="crNote">'+tx('A note for yourself','Заметка для себя')+'<textarea id="crNote" rows="2" maxlength="240">'+E(row.note||'')+'</textarea></label>'+(selected===day()?'<p class="ob-note">'+localAdvice()+'</p>':'')+'<p class="ob-note">'+tx('If symptoms are severe or unusual, stop exercising and seek medical advice. No diagnosis or phase-based training prescriptions.','При сильных или необычных симптомах прекрати тренировку и обратись за медицинской помощью. Здесь нет диагнозов и назначений по фазам цикла.')+'</p><div class="cr-tools"><button data-cr="short">'+tx('Choose a shorter workout','Выбрать короткую тренировку')+'</button><button data-cr="usual">'+tx('Keep my usual workout','Оставить обычную тренировку')+'</button><button data-cr="privacy">'+tx('Privacy and deletion','Приватность и удаление')+'</button></div>'}
+function privacy(){return '<h1 id="crTitle" tabindex="-1">'+tx('Your private diary','Твой личный дневник')+'</h1><p>'+tx('Care and recovery entries stay on this device. Cycle has its own diary and deletion control. Revoking permission hides the entries without deleting them.','Записи Care и восстановления остаются на устройстве. У Cycle свой дневник и своя кнопка удаления. Отзыв разрешения скрывает записи, не удаляя их.')+'</p><div class="ob-options">'+['cycle','care','recovery'].filter(k=>data.consents[k]).map(k=>'<button class="ob-option" data-cr-revoke="'+k+'"><span>'+tx('Revoke access: ','Отозвать доступ: ')+({cycle:'Cycle',care:'Care',recovery:tx('Recovery','Восстановление')})[k]+'</span>'+ico('lock')+'</button>').join('')+'</div><button class="ob-option" data-cr="clear"><span>'+tx('Delete Care and recovery data on this device','Удалить данные Care и восстановления на устройстве')+'</span>'+ico('trash-2')+'</button>'}
+function draw(){if(!dialog.open)return;const y=dialog.querySelector('.ob-scroll')?.scrollTop||0;dialog.innerHTML='<form class="ob-shell"><header class="ob-top"><button type="button" data-cr="back" aria-label="'+tx('Back','Назад')+'">'+ico('chevron-left')+'</button><span class="ob-brand">nuvio.</span><button type="button" data-cr="close" aria-label="'+tx('Close','Закрыть')+'">'+ico('x')+'</button></header><main class="ob-scroll">'+(loading?'<h1 id="crTitle">'+tx('Opening your diary…','Открываем дневник…')+'</h1>':!data?'<h1 id="crTitle">'+tx('Private storage','Личное хранилище')+'</h1><button class="ob-option" data-cr="retry">'+tx('Try again','Повторить')+'</button>':view==='consent'?consent():view==='privacy'?privacy():view==='recovery'?recovery():care())+'</main><footer class="ob-footer"><p class="ob-error" role="status">'+E(error)+'</p>'+(!loading&&data&&(view==='consent'||view==='recovery')?'<button class="ob-primary" '+(busy?'disabled':'')+'>'+tx(busy?'Saving…':view==='consent'?'Enable on this device':'Save check-in',busy?'Сохраняем…':view==='consent'?'Включить на устройстве':'Сохранить самочувствие')+'</button>':'')+'</footer></form>';dialog.querySelectorAll('button:not(.ob-primary)').forEach(b=>b.type='button');dialog.querySelector('.ob-scroll').scrollTop=y;dialog.querySelector('.ob-scroll').scrollLeft=0}
+async function saveCheck(){if(!validDate(selected)){error=tx('Choose today or an earlier date.','Выбери сегодняшнюю или прошедшую дату.');return false}const energy=dialog.querySelector('#crEnergy')?.value,soreness=dialog.querySelector('#crSoreness')?.value,note=dialog.querySelector('#crNote')?.value.trim().slice(0,240)||'',row={...data.days[selected],energy:energy===''?null:Number(energy),soreness:soreness===''?null:Number(soreness),note};edits[selected]=row;const saved=await save({...data,days:{...data.days,[selected]:row}});if(saved)delete edits[selected];return saved}
+dialog.addEventListener('submit',async e=>{e.preventDefault();if(busy||loading||!data)return;if(view==='consent'){if(await save({...data,consents:{...data.consents,[target]:true}})){if(target==='cycle'){close();window.nuvioPersonal.cycleOpen();return}view=target}}else if(view==='recovery'&&await saveCheck())error=tx('Saved on this device.','Сохранено на устройстве.');draw()});
+dialog.addEventListener('cancel',e=>{e.preventDefault();if(!busy)close()});dialog.addEventListener('change',e=>{if(e.target.id==='crDate'&&!busy){if(!validDate(e.target.value)){error=tx('Choose a valid date up to today.','Выбери корректную дату не позднее сегодня.');draw();return}selected=e.target.value;error='';draw()}});
+dialog.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||busy||loading)return;const d=b.dataset;
+ if(d.cr==='close'||d.cr==='back'&&view!=='privacy')return close();if(d.cr==='back'){view=target;draw();return}if(d.cr==='retry')return open(target);if(!data)return;
+ if(d.cr==='privacy'){view='privacy';draw();return}if(d.cr==='recovery')return open('recovery');if(d.cr==='body'){close();showTab('hl');return originalBody()}
+ if(d.cr==='short'||d.cr==='usual'){if(!await saveCheck()){draw();return}const todayRow={...(data.days[day()]||{}),short:d.cr==='short'};if(!await save({...data,days:{...data.days,[day()]:todayRow}})){draw();return}close();showTab('ft');if(F.prof)fa.go({v:'cust'});nvToast(tx(d.cr==='short'?'Your next workout will use one fewer set per exercise.':'Your usual workout is selected.',d.cr==='short'?'В следующей тренировке будет на один подход меньше в каждом упражнении.':'Выбрана обычная тренировка.'));return}
+ if(d.crPart){part=d.crPart;draw();return}if(d.crPreset){if(data.routines.length>=12)return;await save({...data,routines:[...data.routines,{id:d.crPreset,part:d.crPreset,title:names()[d.crPreset]}]});draw();return}
+ if(d.cr==='add'){const title=dialog.querySelector('#crName').value.trim(),part=dialog.querySelector('#crPart').value;if(!title)return dialog.querySelector('#crName').focus();if(data.routines.length>=12){error=tx('Up to 12 care habits.','До 12 привычек ухода.');draw();return}await save({...data,routines:[...data.routines,{id:crypto.randomUUID(),part,title:title.slice(0,60)}]});draw();return}
+ if(d.crCheck){const row={...data.days[selected]},done=new Set(row.done||[]);done.has(d.crCheck)?done.delete(d.crCheck):done.add(d.crCheck);await save({...data,days:{...data.days,[selected]:{...row,done:[...done]}}});draw();return}
+ if(d.crRevoke){await save({...data,consents:{...data.consents,[d.crRevoke]:false}});if(d.crRevoke==='cycle')cycleDiary.reset();draw();return}
+ if(d.cr==='clear'&&await ask(tx('Delete all Care and recovery entries on this device? Cycle records are kept in their own diary.','Удалить все записи Care и восстановления на устройстве? Записи Cycle остаются в отдельном дневнике.'))){await save(blank());view='consent';draw()}
+});
+const originalBody=()=>{HL.c='body';HL.v='cat';renderHl()},begin=fa.begin;
+fa.begin=async function(d){try{await load();const use=data.consents.recovery&&data.days[day()]?.short;if(use&&!F.act){await fitPrivateLoad();if(!fitHasLimits()){const w=F.ws.find(x=>x.id===d.id);if(w){const preview=w.ex.map(x=>Math.max(1,x.sets-1));if(!await ask(tx('Start a shorter session: one fewer set per exercise, with at least one set? Your saved workout stays the same.','Начать короткую тренировку: на один подход меньше в каждом упражнении, минимум один? Сохранённая тренировка не изменится.')))return;await begin.call(this,d);if(F.act?.wid===w.id){F.act.ex.forEach((x,i)=>x.sets=x.sets.slice(0,preview[i]));await saveAct();renderFit()}return}}}}catch{nvToast(tx('Recovery preferences could not be read. Your usual plan is available.','Не удалось прочитать настройки восстановления. Обычный план доступен.'))}return begin.call(this,d)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-care-open]');if(b)open(b.dataset.careOpen)});
+window.nuvioCare={open,get isOpen(){return dialog.open}};
+})();
+</script>
+
 </body></html>
 
