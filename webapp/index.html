@@ -2371,6 +2371,10 @@ html:not(#_) .tabs .glass{transition:none!important;animation:none!important}
     <p id="nvDate"></p>
     <h1 id="nvGreeting" tabindex="-1"></h1>
   </div>
+  <button type="button" id="nvSubscription" data-np="open">
+    <span data-nav-icon="sparkles"></span><span id="nvSubLabel">Подписка</span>
+    <small id="nvSubPlan"></small><span data-nav-icon="chevron-right"></span>
+  </button>
   <nav class="nv-hub-grid" id="nvSections">
     <button type="button" class="lg" data-hub="pl"><span class="nv-tile-icon" data-nav-icon="calendar-range"></span><span class="nv-tile-name">План</span><span class="nv-tile-note" id="nvPlanNote"></span></button>
     <button type="button" class="lg" data-hub="w"><span class="nv-tile-icon" id="nvWeatherIcon" data-nav-icon="cloud-sun"></span><span class="nv-tile-name">Погода</span><span class="nv-tile-note" id="nvWeatherNote"></span></button>
@@ -2540,6 +2544,7 @@ function renderHubGreeting(){
   const name=String(window.nuvioPersonal?.profile?.name??tg?.initDataUnsafe?.user?.first_name??'').trim();
   $('nvGreeting').textContent=words[time]+(name?', '+name:'');
   $('nvDate').textContent=sectionDate(now);
+  $('nvSubLabel').textContent=lang==='en'?'Subscription':'Подписка';
 }
 const dm=ts=>new Date(ts).toLocaleDateString(loc(),{day:'numeric',month:'short'}),wdn=ts=>new Date(ts).toLocaleDateString(loc(),{weekday:'short'});
 const FLAG={ru:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#1c57a5"/><rect y="13.33" width="30" height="6.67" fill="#d52b1e"/></svg>',
@@ -8772,7 +8777,9 @@ const gateDialog=document.createElement('dialog');gateDialog.id='npGate';gateDia
 function gate(f,detail={}){if(gateDialog.open)return;gateFocus=document.activeElement;gateDialog.innerHTML='<span class="np-mark">NUVIO Plus</span><h2 id="npGateTitle">'+E(title(f))+'</h2><p>'+E(detail.error==='resource_limit'?errorText(detail):desc(f))+'</p><div class="np-actions"><button class="p" data-np="explore">'+tx('Explore Plus','Возможности Plus')+'</button><button data-np="dismiss">'+tx('Close','Закрыть')+'</button></div>';gateDialog.showModal();hapt('light')}
 gateDialog.addEventListener('close',()=>gateFocus?.isConnected&&gateFocus.focus({preventScroll:true}));
 function panel(){return document.getElementById('npPage')}
-function mount(){const p=document.getElementById('p');if(!p||!p.querySelector('.pcard'))return;let entry=p.querySelector('.sub');if(!entry){entry=document.createElement('div');entry.className='sub';p.querySelector('.pcard').after(entry)}entry.innerHTML='<button class="np-entry" data-np="open">'+ico('sparkles')+'<span><b>NUVIO Plus</b><small>'+E(state?state.plan==='plus'?tx('Your Plus membership','Ваша подписка Plus'):tx('Your plan: NUVIO Free','Ваш тариф: NUVIO Free'):tx('Plan and daily limits','Тариф и дневные лимиты'))+'</small></span>'+ico('chevron-right')+'</button>';
+function mount(){
+ document.getElementById('nvSubPlan').textContent=state?(state.plan==='plus'&&(state.expires_at==null||state.expires_at>Date.now()/1000)?'Plus':'Free'):'';
+ const p=document.getElementById('p');if(!p||!p.querySelector('.pcard'))return;let entry=p.querySelector('.sub');if(!entry){entry=document.createElement('div');entry.className='sub';p.querySelector('.pcard').after(entry)}entry.innerHTML='<button class="np-entry" data-np="open">'+ico('sparkles')+'<span><b>NUVIO Plus</b><small>'+E(state?state.plan==='plus'?tx('Your Plus membership','Ваша подписка Plus'):tx('Your plan: NUVIO Free','Ваш тариф: NUVIO Free'):tx('Plan and daily limits','Тариф и дневные лимиты'))+'</small></span>'+ico('chevron-right')+'</button>';
  const name=p.querySelector('.pn b'),badge=name?.querySelector('.np-mark');if(state?.plan==='plus'&&!(state.expires_at!=null&&state.expires_at<=Date.now()/1000)){if(!badge)name.insertAdjacentHTML('beforeend',' <span class="np-mark">Plus</span>')}else badge?.remove();
  if(!panel()){const el=document.createElement('section');el.id='npPage';el.hidden=!opened;p.append(el)}p.classList.toggle('np-open',opened);panel().hidden=!opened;
  const appearance=p.querySelector('[data-ae-group=appearance] .ae-group-body');if(appearance&&!appearance.querySelector('[data-np=personal]'))appearance.insertAdjacentHTML('beforeend','<button class="np-row" data-np="personal">'+ico('sliders-horizontal')+'<span><b>'+tx('Plus personalization','Персонализация Plus')+'</b><small>'+tx('Live scenes, glass and profile','Live-сцены, стекло и вид профиля')+'</small></span>'+ico('chevron-right')+'</button>');
@@ -9281,10 +9288,13 @@ html:not(#_) #nvSections button[data-hub="w"] .nv-tile-icon .lu{max-width:100%}
 html:not(#_) #nvSections button:active{scale:.973}
 @media(hover:hover){html:not(#_) #nvSections button:hover{border-color:color-mix(in srgb,var(--nv-blue) 56%,var(--nv-rim))!important}}
 #nvToday{margin:12px 0 0}
-#nvToday>summary{display:flex;align-items:center;gap:10px;list-style:none;padding:8px 12px;min-height:46px;color:var(--nv-text);font-weight:650;cursor:pointer;border-bottom:1px solid var(--nv-rim)}
+#nvToday>summary,#home #nvSubscription{display:flex;align-items:center;gap:10px;list-style:none;padding:8px 12px;min-height:46px;color:var(--nv-text);font-weight:650;cursor:pointer;border-bottom:1px solid var(--nv-rim)}
+#home #nvSubscription{width:100%;margin:0 0 10px;font-size:1rem}
+#nvSubscription>span:first-child{color:var(--nv-accent,var(--nv-text))}
+#nvSubPlan{margin-inline-start:auto;color:var(--nv-secondary);font-size:.875rem}
 #nvToday>summary::-webkit-details-marker{display:none}
 #nvToday>summary>span:last-child{margin-inline-start:auto}
-#nvToday>summary .lu{width:18px;height:18px;margin:0;display:block}
+#nvToday>summary .lu,#nvSubscription .lu{width:18px;height:18px;margin:0;display:block}
 #nvToday[open]>summary>span:last-child{rotate:180deg}
 #nvTodayBody .hm-heading{justify-content:flex-start;margin-bottom:8px}
 #nvTodayBody .hm-heading button{min-height:44px}
@@ -9683,8 +9693,9 @@ html:not(#_):not(#_):not(#_) #p .palette-choice{
 #nvMain :where(.gx-gc,.hl-tile,.hl-entry,.fx-big,.fx-sm,.pl-event,.pl-hol):focus-visible{
   outline-offset:-4px;
 }
-html:not(#_):not(#_):not(#_) #nvToday>summary{
-  margin-top:12px;border-radius:16px;border:1px solid var(--nv-glass-edge);
+html:not(#_):not(#_):not(#_) #nvToday>summary{margin-top:12px}
+html:not(#_):not(#_):not(#_) :is(#nvToday>summary,#nvSubscription){
+  border-radius:16px;border:1px solid var(--nv-glass-edge);
   background:linear-gradient(145deg,var(--nv-glass-wash),transparent 62%) var(--nv-launch-glass);
   box-shadow:inset 0 1px 0 var(--nv-glass-shine);
   -webkit-backdrop-filter:var(--nv-opaque-filter,blur(3px) saturate(1.6));
