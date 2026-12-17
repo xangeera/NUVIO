@@ -700,27 +700,34 @@ html[data-liquid-glass=off] .tabs button.on{background:var(--nv-panel)!important
 
 </style>
 <style id="nuvio-opening-motion">
-/* The supplied NUVIO film is the visual authority. Its baked progress bar is masked. */
-html:not(#_) body #splash{--nv-entry-progress:0;isolation:isolate;overflow:hidden;background:#000!important;color:#f4f6fa!important;gap:0!important;transition:opacity 430ms ease-out,visibility 430ms}
+/* The first-run film stays intact. The vector version does not depend on media playback. */
+html:not(#_) body #splash{--nv-entry-progress:0;isolation:isolate;overflow:hidden;background:#000!important;color:#f4f6fa!important;gap:0!important;transition:opacity 245ms ease-out,visibility 245ms}
 html:not(#_) #splash:before,html:not(#_) #splash:after{content:none!important}
 html:not(#_) #splash.off{opacity:0;visibility:hidden;pointer-events:none}
 html:not(#_) #splash .splash-core{position:absolute;left:50%;top:50%;width:min(100vw,56.25vh);width:min(100vw,56.25svh);aspect-ratio:9/16;display:block;transform:translate(-50%,-50%);pointer-events:none}
 html:not(#_) #splash .nv-entry-symbol{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:#000;box-shadow:none;animation:none;opacity:1;transform:none}
-html:not(#_) #splash :is(.nv-loader-video,.nv-loader-still){display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;clip-path:inset(0 0 15% 0);pointer-events:none}
-html:not(#_) #splash .nv-loader-still{display:none}
-html:not(#_) #splash.nv-loader-static .nv-loader-still{display:block}
-html:not(#_) #splash.nv-loader-static .nv-loader-video{visibility:hidden}
-html:not(#_) #splash #mark{color:#f4f6fa!important;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-html:not(#_) #splash #mark span{animation:none!important;opacity:1;transform:none}
-html:not(#_) #splash.nv-loader-missing #mark{left:50%;top:60%;width:auto;height:auto;overflow:visible;clip-path:none;transform:translate(-50%,-50%);color:#eee;font-size:24px;font-weight:400;letter-spacing:.3em;text-transform:uppercase}
+html:not(#_) #splash .nv-loader-video{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;clip-path:inset(0 0 15% 0);pointer-events:none}
+html:not(#_) #splash:not([data-entry-mode=film]) .nv-loader-video{display:none}
+html:not(#_) #splash .nv-entry-vector{display:none;position:absolute;inset:0;background:#000}
+html:not(#_) #splash[data-entry-mode=orbit] .nv-entry-vector{display:block}
+html:not(#_) #splash .nv-entry-vector svg{position:absolute;left:50%;top:50%;width:82%;height:auto;transform:translate(-50%,-50%);animation:nv-orbit-arrive 900ms cubic-bezier(.16,1,.3,1) both}
+@keyframes nv-orbit-arrive{from{opacity:0;transform:translate(-50%,-50%) scale(.91)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+html:not(#_) #splash #mark{position:absolute;left:50%;top:50%;width:max-content;margin:0;color:#f4f6fa!important;font:650 clamp(2.1rem,9vw,3.8rem)/1 system-ui,sans-serif;letter-spacing:.13em;text-indent:.13em;white-space:nowrap;transform:translate(-50%,-50%);opacity:1;filter:none;animation:none!important;transition:opacity 245ms ease-out,transform 245ms ease-out,filter 245ms ease-out}
+html:not(#_) #splash[data-entry-mode=film].nv-video-frame #mark{opacity:0}
+html:not(#_) #splash[data-entry-mode=word] #mark{animation:nv-word-arrive 730ms cubic-bezier(.16,1,.3,1) both!important}
+@keyframes nv-word-arrive{from{opacity:0;filter:blur(7px);transform:translate(-50%,-47%) scale(.985)}to{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}}
+html:not(#_) #splash.off #mark{animation:none!important;opacity:0;filter:blur(8px);transform:translate(-50%,-54%) scale(1.035)}
 html:not(#_) #splash .splash-progress{position:absolute;left:34.7%;top:88.3%;width:30.6%;height:.55%;min-height:2px;overflow:hidden;border-radius:9px;background:#1c2431}
 html:not(#_) #splash .splash-progress i{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4285ff,#67dcee);transform:scaleX(var(--nv-entry-progress));transform-origin:left center;transition:transform 160ms linear;animation:none}
-html:not(#_) #splash.ask .splash-progress{visibility:hidden}
+html:not(#_) #splash.ask .splash-progress,html:not(#_) #splash[data-entry-state=error] .splash-progress{visibility:hidden}
+html:not(#_) #splash[data-entry-mode=word]:not(.nv-entry-waiting) .splash-progress{visibility:hidden}
 html:not(#_) #splash .splash-bottom{position:absolute;left:16px;right:16px;bottom:calc(4vh + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:1}
-html:not(#_) #splash #langs{display:flex;gap:12px;opacity:1;animation:none}
+html:not(#_) #splash #langs{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;opacity:1;animation:none}
 html:not(#_) #splash #langs button{min-width:112px;min-height:46px;padding:11px 16px;border-radius:16px;border:1px solid #434c5e!important;background:#171b24!important;color:#f4f6fa!important;font-size:15px;font-weight:650;box-shadow:none}
+html:not(#_) #splash #langs p{flex-basis:100%;margin:0;text-align:center;color:#f4f6fa}
 @media(prefers-reduced-motion:reduce){
 html:not(#_) #splash{transition:opacity 100ms ease-out,visibility 100ms!important}
+html:not(#_) #splash #mark{animation:none!important;transform:translate(-50%,-50%)!important;filter:none!important}
 html:not(#_) #splash .splash-progress i{transition:none!important}
 }
 </style>
@@ -2295,7 +2302,24 @@ html:not(#_) .tabs .glass{transition:none!important;animation:none!important}
 </style>
 
 </head><body><div id="nvBg" aria-hidden="true"><i></i></div>
-<div id="splash" data-entry-state="starting"><div class="splash-core"><div class="nv-entry-symbol" aria-hidden="true"><video id="nvLoaderVideo" class="nv-loader-video" data-src="img/bg/loading.626da6e4.mp4" muted playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1"></video><img class="nv-loader-still" src="img/bg/loading-still.52c0dc19.webp" alt="" decoding="async"></div><div class="mark" id="mark" aria-label="NUVIO">NUVIO</div><div class="splash-progress" role="progressbar" aria-label="Загрузка NUVIO" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div><div class="splash-bottom"><div id="langs"></div></div></div>
+<div id="splash" data-entry-state="starting" data-entry-mode="pending">
+ <div class="splash-core">
+  <div class="nv-entry-symbol" aria-hidden="true">
+   <video id="nvLoaderVideo" class="nv-loader-video" data-src="img/bg/loading.626da6e4.mp4" muted playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+   <div class="nv-entry-vector">
+    <svg viewBox="0 0 280 230" fill="none" focusable="false">
+     <ellipse cx="140" cy="115" rx="120" ry="43" transform="rotate(-27 140 115)" stroke="#497ec2" stroke-opacity=".44"/>
+     <ellipse cx="140" cy="115" rx="120" ry="43" transform="rotate(27 140 115)" stroke="#72b9ed" stroke-opacity=".36"/>
+     <g transform="rotate(-27 140 115)"><circle r="3" fill="#a5dfff"><animateMotion class="nv-orbit-motion" begin="indefinite" dur="2.7s" fill="freeze" path="M20 115 A120 43 0 0 1 260 115 A120 43 0 0 1 20 115"/></circle></g>
+     <g transform="rotate(27 140 115)"><circle r="2" fill="#6ba6ff"><animateMotion class="nv-orbit-motion" begin="indefinite" dur="2.7s" fill="freeze" path="M260 115 A120 43 0 0 1 20 115 A120 43 0 0 1 260 115"/></circle></g>
+    </svg>
+   </div>
+  </div>
+  <div class="mark" id="mark" aria-label="NUVIO">NUVIO</div>
+  <div class="splash-progress" role="progressbar" aria-label="Загрузка NUVIO" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+ </div>
+ <div class="splash-bottom"><div id="langs"></div></div>
+</div>
 <script>/* NUVIO_ENTRY_FILM: reference film, real startup progress and bounded playback. */
 (function(){
  'use strict';
@@ -2320,44 +2344,104 @@ html:not(#_) .tabs .glass{transition:none!important;animation:none!important}
      try{if(choice==='auto')localStorage.removeItem(key);else localStorage.setItem(key,choice)}catch{}
    }
  };
- const splash=document.getElementById('splash'),video=document.getElementById('nvLoaderVideo'),bar=splash.querySelector('.splash-progress'),poster=splash.querySelector('.nv-loader-still');
- const reduce=matchMedia('(prefers-reduced-motion:reduce)');let resolveReady,finished=false,stopped=false,loaded=0,shown=0,watchdog=0,frame=0,raf=0,last=0;
+ const splash=document.getElementById('splash'),video=document.getElementById('nvLoaderVideo'),bar=splash.querySelector('.splash-progress');
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)'),webApp=window.Telegram?.WebApp;
+ const user=webApp?.initDataUnsafe?.user?.id;
+ const seenKey='nv_entry_seen:'+(Number.isSafeInteger(user)?user:'browser');
+ const readLocal=k=>{try{return localStorage.getItem(k)}catch{return null}};
+ const hasHistory=()=>{
+  if(readLocal(seenKey)==='1')return true;
+  if(!Number.isSafeInteger(user))return ['ru','en'].includes(readLocal('lang'))||!!readLocal('nv_personal');
+  // Older releases already mirrored successful Telegram storage reads on this device.
+  const prior=readLocal('nvcs:'+user+':nv_personal')||readLocal('nvcs:'+user+':nv_start');
+  try{return !!JSON.parse(prior)?.v}catch{return false}
+ };
+ let resolveReady,mode,finished=false,loaded=0,shown=0,raf=0,prev=0,phase=0,total=0,lastPosition=0,stall=0,hasFrame=false,playToken=0;
  const ready=new Promise(r=>resolveReady=r),endAt=4.35;
  function progress(value){loaded=Math.max(loaded,Math.min(1,value));paint()}
  function paint(){
-  const elapsed=finished?1:Math.min(1,(video.currentTime||0)/endAt),next=Math.min(loaded,elapsed);
-  shown=Math.max(shown,next);splash.style.setProperty('--nv-entry-progress',String(shown));bar.setAttribute('aria-valuenow',String(Math.round(shown*100)));
+  const limit=mode==='film'?Math.min(1,(video.currentTime||0)/endAt):Math.min(1,phase/(mode==='orbit'?2650:1690));
+  shown=Math.max(shown,Math.min(loaded,finished?1:limit));
+  splash.style.setProperty('--nv-entry-progress',String(shown));bar.setAttribute('aria-valuenow',String(Math.round(shown*100)));
  }
- function cancel(){clearTimeout(watchdog);watchdog=0;if(frame&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frame);if(raf)cancelAnimationFrame(raf);frame=raf=0}
+ function stopFrames(){if(raf)cancelAnimationFrame(raf);raf=0;prev=0}
+ function releaseVideo(){
+  playToken++;video.pause();
+  if(video.hasAttribute('src')){video.removeAttribute('src');video.load()}
+ }
  function finish(state){
-  if(finished)return;finished=true;cancel();video.pause();splash.dataset.entryState=state;paint();resolveReady();
+  if(finished)return;finished=true;stopFrames();video.pause();splash.dataset.entryState=state;
+  if(mode==='word'&&loaded<1)splash.classList.add('nv-entry-waiting');
+  paint();resolveReady();
  }
- function still(){splash.classList.add('nv-loader-static');finish('static')}
- function tick(now){
-  frame=raf=0;if(stopped||document.hidden||finished)return;
-  if(now-last>=80){last=now;paint()}
-  if(video.currentTime>=Math.min(endAt,Number.isFinite(video.duration)?Math.max(.1,video.duration-.45):endAt)){finish('held');return}
+ function choose(next){
+  mode=next;phase=0;stall=0;prev=0;hasFrame=false;lastPosition=0;
+  splash.dataset.entryMode=next;splash.dataset.entryState=next==='film'?'starting':next;
+  splash.classList.remove('nv-video-frame','nv-entry-waiting');
+  if(next!=='film')releaseVideo();
+  if(next==='orbit')for(const el of splash.querySelectorAll('.nv-orbit-motion'))el.beginElement?.();
+  if(next==='still'){finish('still');return}
   schedule();
  }
- function schedule(){
-  if(stopped||finished||document.hidden)return;
-  if(video.requestVideoFrameCallback)frame=video.requestVideoFrameCallback(tick);else raf=requestAnimationFrame(tick);
- }
  function play(){
-  if(stopped||finished||document.hidden)return;clearTimeout(watchdog);watchdog=setTimeout(still,7000);
-  video.play().then(()=>{if(stopped||finished){video.pause();return}splash.dataset.entryState='playing';cancel();watchdog=setTimeout(still,7000);schedule()})
-   .catch(()=>{if(!document.hidden&&!stopped)still()});
+  if(mode!=='film'||document.hidden||finished)return;
+  const token=++playToken;
+  try{
+   Promise.resolve(video.play()).catch(()=>{if(token===playToken&&mode==='film'&&!finished&&!document.hidden)choose('orbit')});
+  }catch{if(mode==='film'&&!finished)choose('orbit')}
  }
- function stop(){if(stopped)return;stopped=true;cancel();video.pause();if(!finished){finished=true;resolveReady()}}
- window.nuvioEntry={ready,progress,complete(){loaded=1;shown=1;splash.style.setProperty('--nv-entry-progress','1');bar.setAttribute('aria-valuenow','100');splash.dataset.entryState='complete';cancel();video.pause()}};
- video.muted=true;video.defaultMuted=true;video.onended=()=>finish('held');video.onerror=still;
- poster.onerror=()=>splash.classList.add('nv-loader-missing');
- document.addEventListener('visibilitychange',()=>{if(document.hidden){cancel();video.pause()}else play()});
- reduce.addEventListener?.('change',()=>{if(reduce.matches)still()});
- const observer=new MutationObserver(()=>{if(splash.classList.contains('off')||splash.style.display==='none'){stop();video.removeAttribute('src');video.load();observer.disconnect()}});
- observer.observe(splash,{attributes:true,attributeFilter:['class','style']});
- if(reduce.matches||nuvioEffects.lite||navigator.connection?.saveData)still();else{video.src=video.dataset.src;play()}
-})();
+ function schedule(){if(!raf&&!finished&&!document.hidden)raf=requestAnimationFrame(tick)}
+ function tick(t){
+  raf=0;if(document.hidden||finished)return;
+  const delta=prev?Math.min(150,Math.max(0,t-prev)):0;prev=t;phase+=delta;total+=delta;
+  if(mode==='film'){
+   const pos=video.currentTime||0;
+   if(pos>lastPosition+.015){
+    lastPosition=pos;stall=0;
+    if(!hasFrame&&pos>.045&&video.readyState>=2){hasFrame=true;splash.classList.add('nv-video-frame');splash.dataset.entryState='playing'}
+   }else stall+=delta;
+   const stopAt=Number.isFinite(video.duration)?Math.min(endAt,Math.max(.15,video.duration-.45)):endAt;
+   if(hasFrame&&pos>=stopAt){finish('held');return}
+   if(stall>(hasFrame?1250:1050)||total>=5600){choose('orbit');return}
+  }
+  if(mode==='orbit'&&(phase>=2650||total>=6500)){finish('held');return}
+  if(mode==='word'&&phase>=1690){finish('held');return}
+  paint();schedule();
+ }
+ function visible(){
+  const svg=splash.querySelector('.nv-entry-vector svg');
+  if(document.hidden){stopFrames();playToken++;video.pause();svg?.pauseAnimations?.()}
+  else{svg?.unpauseAnimations?.();schedule();play()}
+ }
+ const cleanup=()=>{
+  stopFrames();releaseVideo();document.removeEventListener('visibilitychange',visible);
+  reduce.removeEventListener?.('change',motionChanged);
+ };
+ function motionChanged(){if(!finished&&reduce.matches)choose('still')}
+ window.nuvioEntry={ready,progress,complete(){
+  try{localStorage.setItem(seenKey,'1')}catch{}
+  loaded=1;shown=1;finish('complete');splash.dataset.entryState='complete';paint();cleanup();
+ }, fail(error){
+  if(!error?.nuvioStorage)console.error(error);
+  if(!finished)choose('still');
+  cleanup();splash.dataset.entryMode='still';splash.dataset.entryState='error';splash.classList.remove('nv-video-frame');splash.classList.add('ask');
+  if(error?.nuvioStorage&&document.getElementById('nvSaveStatus')?.hidden===false)return;
+  const box=document.getElementById('langs'),en=new URLSearchParams(location.search).get('lang')==='en'||readLocal('lang')==='en';
+  const notice=document.createElement('p'),retry=document.createElement('button');
+  notice.setAttribute('role','alert');notice.textContent=en?'NUVIO couldn’t load.':'Не удалось открыть NUVIO.';
+  retry.type='button';retry.textContent=en?'Try again':'Повторить';retry.onclick=()=>{if(!window.nuvioStorage?.status().volatile)location.reload()};
+  box.replaceChildren(notice,retry);
+ }};
+ video.muted=true;video.defaultMuted=true;video.playsInline=true;
+ video.onended=()=>{if(mode==='film'&&!finished)hasFrame?finish('held'):choose('orbit')};
+ video.onerror=()=>{if(mode==='film'&&!finished)choose('orbit')};
+ document.addEventListener('visibilitychange',visible);
+ reduce.addEventListener?.('change',motionChanged);
+ if(reduce.matches)choose('still');
+ else if(hasHistory())choose('word');
+ else if(nuvioEffects.lite||navigator.connection?.saveData)choose('orbit');
+ else{choose('film');video.src=video.dataset.src;play()}
+ })();
 </script>
 <header class="nv-appbar" inert>
   <div id="nvBrand" class="nv-brand" aria-label="NUVIO">nuvio<span aria-hidden="true"></span></div>
@@ -5355,15 +5439,14 @@ async function init(){
 }
 function setLang(l){lang=l;st.set('lang',l);applyStatic();renderWardrobe();renderGoals();renderProfile();renderFit();renderNx();renderHl();renderMood();if(activeTab==='study')renderStudy();if(lastWeather)render(lastWeather.d,lastWeather.name);document.dispatchEvent(new Event('nuvio-language'))}
 (async()=>{
-  $('mark').innerHTML=[...'nuvio'].map((c,i)=>`<span style="animation-delay:${(.42+i*.055).toFixed(3)}s">${c}</span>`).join('');
   const q0=new URLSearchParams(location.search).get('lang'),qp=(q0==='ru'||q0==='en')?q0:null,[sv,seen,th,pal]=await Promise.all(['lang','blang','theme','palette'].map(k=>st.get(k)));
   window.nuvioEntry?.progress(.25);if(th)applyTheme(th);applyPalette(pal,false);applyLiquidGlass(true,false);if(qp)st.set('blang',qp);const l=qp&&qp!==seen?qp:((sv==='ru'||sv==='en')?sv:qp);
   if(l==='ru'||l==='en'){lang=l;st.set('lang',l);applyStatic();await init()}
   else{$('splash').classList.add('ask');$('langs').innerHTML=`<button data-l="ru" aria-label="Русский">Русский</button><button data-l="en" aria-label="English">English</button>`;
-    lang=await new Promise(r=>$('langs').querySelectorAll('button').forEach(b=>b.onclick=()=>r(b.dataset.l)));
+    lang=await new Promise(r=>$('langs').querySelectorAll('button').forEach(b=>b.onclick=()=>r(b.dataset.l)));$('splash').classList.remove('ask');$('langs').replaceChildren();
     st.set('lang',lang);applyStatic();await init()}
   {const sp=$('splash');await window.nuvioEntry?.ready;await window.nuvioPersonal?.boot();window.renderHome?.();window.nuvioEntry?.complete();sp.classList.add('off');sp.inert=true;sp.setAttribute('aria-hidden','true');$('nvMain').inert=!!window.nuvioPersonal?.isOpen;document.querySelector('.nv-appbar').inert=!!window.nuvioPersonal?.isOpen;setTimeout(()=>{sp.style.display='none'},nuvioEffects.lite||matchMedia('(prefers-reduced-motion:reduce)').matches?0:260)}
-})();
+})().catch(error=>window.nuvioEntry?.fail(error));
 </script>
 <script>
 /* NUVIO Health v2: import, activity analytics and Telegram reminders */
