@@ -2694,6 +2694,7 @@ function showTab(key){
   if(previous==='w'&&key!=='w'&&wdV.open)wdShow(false);
   if(key==='p'&&previous!=='p')profileReturn=previous;
   activeTab=key;
+  if(previous!==key)window.nvFunnel?.mark('section_'+key);
   document.body.dataset.nuvioSection=key;
   for(const root of $('nvMain').children)root.hidden=root.id!==key;
   const home=key==='home';
@@ -2747,7 +2748,7 @@ async function api(path,body,options={}){
   if((path.startsWith('/intelligence')||path==='/style-profile')&&!r.ok){let detail={};try{detail=await r.json()}catch{}const error=new Error(r.status===401?t('e3'):t('e4'));error.code=detail.error||'';error.status=r.status;throw error}
   if((path==='/subscription'||path==='/plus'||path.startsWith('/plus/'))&&!r.ok){let detail={};try{detail=await r.json()}catch{}const error=new Error(r.status===401?t('e3'):r.status===403?t('e5'):window.nuvioPlus?.errorText(detail)||t('e1'));error.code=detail.error||'';error.status=r.status;error.detail=detail;throw error}
   if(r.status===429)throw new Error(t('e2'));if(r.status===401)throw new Error(t('e3'));if(r.status===403)throw new Error(t('e5'));if(!r.ok){if(path==='/fipi'&&r.status>=500)throw new Error(lang==='en'?'NUVIO could not load tasks from the FIPI bank. Retry later or open the bank directly.':'NUVIO не удалось загрузить задания из банка ФИПИ. Повтори попытку позже или открой банк напрямую.');throw new Error(t('e4'))}
-  const result=options.onEvent&&r.headers.get('Content-Type')?.includes('text/event-stream')?await nvReadEventStream(r,options.onEvent):await r.json();window.nuvioPlus?.settled(attempt);if(['/advice','/outfit','/fitness','/food','/health','/study','/wardrobe','/intelligence','/intelligence/stream'].includes(path)||path==='/style-profile'&&body.action==='analyze')window.nuvioPlus?.invalidate();return result;
+  const result=options.onEvent&&r.headers.get('Content-Type')?.includes('text/event-stream')?await nvReadEventStream(r,options.onEvent):await r.json();window.nuvioPlus?.settled(attempt);if(path==='/reminders'&&body.action==='create'&&result?.reminder?.id)window.nvFunnel?.mark('reminder_saved');if(['/advice','/outfit','/fitness','/food','/health','/study','/wardrobe','/intelligence','/intelligence/stream'].includes(path)||path==='/style-profile'&&body.action==='analyze')window.nuvioPlus?.invalidate();return result;
 }
 
 /* ================= ФИТНЕС ================= */
@@ -5741,7 +5742,7 @@ window.nuvioPlanEvents=async()=>{await load();return clone(bases().map(e=>e.repe
 window.nuvioPlanHistory=async()=>{await load();const out=bases().filter(e=>!e.repeat&&e.kind==='task'&&e.done).map(e=>({...e,date:e.doneAt?dayKey(new Date(e.doneAt)):e.date}));for(const mark of events.filter(e=>e.for)){const base=bases().find(e=>String(e.id)===mark.for);if(base&&base.kind==='task'&&occurs(base,mark.date)){const occurrence=onDay(base,mark.date);if(occurrence.done)out.push(occurrence)}}return clone(out)};
 window.nuvioPlanOccurrences=async(from,to=from)=>{await load();return clone(occurrences(from,to))};
 function changed(){document.dispatchEvent(new CustomEvent('nuvio-data-changed',{detail:{scope:'plan'}}));window.renderHome?.()}
-async function saveChange(){saving=true;error='';render();try{await persist();editing=null;changed();try{tg?.HapticFeedback?.selectionChanged?.()}catch{}}catch(e){error=e.message||String(e)}finally{saving=false;render();if(error)root()?.querySelector('.pl-status')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+async function saveChange(){saving=true;error='';render();try{await persist();editing=null;changed();window.nvFunnel?.mark('plan_saved');try{tg?.HapticFeedback?.selectionChanged?.()}catch{}}catch(e){error=e.message||String(e)}finally{saving=false;render();if(error)root()?.querySelector('.pl-status')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
 function setDone(e,k,done,step){
  if(e.kind!=='task'||!occurs(e,k))throw Error('changed');const current=onDay(e,k),steps=current.steps||[];
  if(step){const item=steps.find(s=>s.id===step);if(!item)throw Error('changed');item.done=done;done=steps.length>0&&steps.every(s=>s.done)}else steps.forEach(s=>s.done=done);
@@ -6882,7 +6883,7 @@ window.nuvioStudyPlanMonth=async m=>JSON.parse(JSON.stringify(await planMonth(m)
 window.nuvioStudySave=async()=>{const ok=await savePlan();render();return ok};
 window.nuvioGoalLinks=async(id,restore,readOnly=false)=>{await load();const links=D.prof.goalOf||(D.prof.goalOf={}),saved={};if(readOnly)return Object.fromEntries(Object.entries(links).filter(([,v])=>v===id));if(restore){for(const[k,v]of Object.entries(restore))if(!links[k])links[k]=v}else for(const[k,v]of Object.entries(links))if(v===id){saved[k]=v;delete links[k]}await put(KEYS.prof,D.prof);return saved};
 window.nuvioStudyFocus=async id=>{await load();if(!D.plan.some(x=>x.id===id))return;studyRoute('home','plan');V.pe=id;showTab('study')};
-window.nuvioStudyToggle=async(id,done)=>{await load();const x=D.plan.find(x=>String(x.id)===String(id));if(!x)throw Error('changed');x.done=!!done;x.doneAt=done?Date.now():null;if(!await savePlan())throw Error('pending');render();document.dispatchEvent(new Event('nuvio-data-changed'))};
+window.nuvioStudyToggle=async(id,done)=>{await load();const x=D.plan.find(x=>String(x.id)===String(id));if(!x)throw Error('changed');x.done=!!done;x.doneAt=done?Date.now():null;if(!await savePlan())throw Error('pending');if(done)window.nvFunnel?.mark('study_done');render();document.dispatchEvent(new Event('nuvio-data-changed'))};
 window.nuvioStudyContext=async()=>{await load();return JSON.parse(JSON.stringify({profile:D.prof,subjects:D.subj,sessions:D.sess,tasks:D.plan,results:await Promise.all((D.prof.exams||[]).map(async id=>({exam:id,results:await jget('sy_r_'+id,[]),errors:await jget('sy_e_'+id,[])}))),stats:await Promise.all(Object.entries(D.prof.subj||{}).flatMap(([exam,subs])=>(Array.isArray(subs)?subs:[]).map(async sub=>({exam,sub,stats:await jget('sy_g_'+exam+'_'+sub,{})})))),exams:EXAMS.map(x=>({id:x.id,name:exName(x),facts:x.facts||null,url:x.url}))}))};
 window.nuvioStudyProContext=async()=>{await load();await Promise.all(D.subj.map(s=>subjData(s.id)));return{...await nuvioStudyContext(),topics:Object.fromEntries(D.subj.map(s=>[s.id,(D.topics[s.id]||[]).map(t=>({title:t.n,mastery:Math.round((t.m||0)*25)}))])),cards:Object.fromEntries(D.subj.map(s=>[s.id,{total:(D.cards[s.id]||[]).length,due:dueCards(s.id)}]))}};
 window.nuvioStudyApply=async (call,defer=false)=>{await load();const a=call.args,id=a.id??call.key,i=D.plan.findIndex(x=>String(x.id)===String(id)),old=D.plan[i];
@@ -9069,7 +9070,7 @@ function admin(){
     +'<h4 id="npAuditTitle">'+tx('Administrative history','История действий')+'</h4>'+(adminData.audit.length?'<ul class="np-audit" tabindex="0" aria-labelledby="npAuditTitle">'+adminData.audit.map(auditEntry).join('')+'</ul>':'<p class="np-help">'+tx('No actions yet.','Действий пока нет.')+'</p>')
     +(!adminData.auditComplete&&adminData.audit.length?'<button type="button" data-np="audit-more">'+tx('Older actions','Более ранние действия')+'</button>':'')+'</section>'
     :'<button type="button" data-np="admin-refresh">'+tx('Refresh statistics','Обновить статистику')+'</button>';
-  return renderStarAdmin()+'<form id="npFind" class="np-form"><label>Telegram ID<input name="user_id" inputmode="numeric" pattern="[0-9]+" required value="'+E(adminUser?.user_id||'')+'"></label><button>'+tx('Find user','Найти пользователя')+'</button></form>'+account+stats;
+   return '<section class="np-panel" id="nvFunnelAdmin"><h3>'+tx('Usage funnel','Воронка использования')+'</h3><button type="button" data-nv-funnel-report>'+tx('Show report','Показать отчёт')+'</button><div data-nv-funnel-result></div></section>'+renderStarAdmin()+'<form id="npFind" class="np-form"><label>Telegram ID<input name="user_id" inputmode="numeric" pattern="[0-9]+" required value="'+E(adminUser?.user_id||'')+'"></label><button>'+tx('Find user','Найти пользователя')+'</button></form>'+account+stats;
 }
 function draw(){const el=panel();if(!el||!opened)return;const y=scrollY,focus=document.activeElement?.name,compareOpen=el.querySelector('#npCompare')?.open;const heading=view==='main'?'NUVIO Plus':view==='personal'?tx('Plus personalization','Персонализация Plus'):view==='admin'?tx('Manage NUVIO Plus','Управление NUVIO Plus'):title(view);el.innerHTML='<header class="np-head"><h2>'+E(heading)+'</h2><button data-np="refresh" aria-label="'+tx('Refresh plan','Обновить тариф')+'">'+ico('rotate-cw')+'</button></header>'+(error?'<p class="np-error" role="alert">'+E(error)+'</p>':'')+(view==='main'?main():view==='admin'?admin():view==='personal'?(can('themes_plus')?personal():'<button data-np="upgrade" data-feature="themes_plus">'+tx('Explore Plus','Возможности Plus')+'</button>'):!can(view)?'<p class="np-empty">'+E(desc(view))+'</p><button data-np="upgrade" data-feature="'+view+'">'+tx('Explore Plus','Возможности Plus')+'</button>':view==='study_pro'?study():view==='smart_planning'||view==='schedule_templates'?planning(view==='schedule_templates'):analytics(view==='fitness_pro'));if(compareOpen&&view==='main')el.querySelector('#npCompare')?.setAttribute('open','');if(busy)el.setAttribute('aria-busy','true');else el.removeAttribute('aria-busy');if(focus)el.querySelector('[name="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});if(scrollY!==y)scrollTo(0,y)}
 const formDrafts=new Map();let renderedView='';const renderPlus=draw;
@@ -9903,6 +9904,7 @@ function content(){
 }
 function draw(focus=true){clearTimeout(ageTimer);const active=document.activeElement,entry=Object.entries(active?.dataset||{}).find(([key])=>key.startsWith('ob')),focusPath=active?.id?'#'+CSS.escape(active.id):entry?'[data-'+entry[0].replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+'="'+CSS.escape(entry[1])+'"]':null;const editing=mode!=='setup',title=mode==='settings'?tx('Save changes','Сохранить изменения'):step===8?tx('Go to NUVIO','В NUVIO'):editing?tx('Save answer','Сохранить ответ'):step===0?tx('Make it mine','Настроить под себя'):tx('Continue','Продолжить');
  const scroll=dialog.querySelector('.ob-scroll')?.scrollTop||0;dialog.innerHTML='<form class="ob-shell" novalidate><header class="ob-top"><button type="button" data-ob="back" aria-label="'+tx(editing?'Close or back':'Back',editing?'Закрыть или назад':'Назад')+'">'+icon(editing&&mode==='settings'?'x':'chevron-left')+'</button><span class="ob-brand">nuvio.</span><button type="button" data-ob="skip">'+tx(editing?'Cancel':'Skip',editing?'Отмена':'Пропустить')+'</button></header>'+(!editing?'<div class="ob-progress" role="progressbar" aria-label="'+tx('Getting to know you','Знакомство')+'" aria-valuemin="0" aria-valuemax="9" aria-valuenow="'+(step+1)+'" aria-valuetext="'+(step+1)+' / 9">'+Array.from({length:9},(_,i)=>'<i class="'+(i<=step?'ob-done':'')+'"></i>').join('')+'</div>':'')+'<main class="ob-scroll '+(step===0?'ob-welcome':'')+'">'+content()+'</main><footer class="ob-footer"><p class="ob-error" role="status" aria-live="polite">'+E(error)+'</p><button class="ob-primary" type="submit" '+(busy?'disabled':'')+'>'+ (busy?tx('Saving…','Сохраняем…'):title)+(!busy?icon('arrow-right'):'')+'</button><small>'+tx('You can change everything in Profile','Всё можно изменить в Профиле')+'</small></footer></form>';
+ dialog.dataset.nvFunnelStage=mode==='setup'?String(step):'';
  if(step===3&&mode!=='settings'){const el=q('obAge');el.scrollTop=draft.age==null?0:(draft.age-7)*44;el.addEventListener('scroll',()=>{clearTimeout(ageTimer);ageTimer=setTimeout(readAge,100)},{passive:true})}
  if(focus){q('obTitle')?.focus({preventScroll:true});if(!matchMedia('(prefers-reduced-motion:reduce)').matches)dialog.querySelector('.ob-scroll').animate([{opacity:.4,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.16,1,.3,1)'})}else{dialog.querySelector('.ob-scroll').scrollTop=scroll;if(focusPath)dialog.querySelector(focusPath)?.focus({preventScroll:true})}dialog.querySelector('.ob-scroll').scrollLeft=0;
 }
@@ -9910,12 +9912,12 @@ function readAge(){const el=q('obAge');if(!el)return;const i=Math.max(0,Math.min
 async function open(edit=false){if(busy)return;returnFocus=document.activeElement;origin=profile?structuredClone(profile):blank();if(profile?.done){origin.appearance.theme=document.documentElement.dataset.theme;origin.appearance.live=window.nuvioAdaptive?.config.on===true}draft=clean(origin);mode=edit?'settings':'setup';step=0;error='';if(!edit){const saved=await jget(DRAFT,null);if(saved?.profile){draft=clean(saved.profile);step=Math.max(0,Math.min(8,Number(saved.step)||0))}}preview(draft);if(!dialog.open)dialog.showModal();setInert(true);draw();persist()}
 async function boot(){return bootJob??=(async()=>{try{profile=clean(await jget(KEY,null));document.documentElement.dataset.obGlass=profile.appearance.glass?'on':'off';renderHubGreeting();if(!profile.done)await open(false);else refresh()}catch{profile=null;draft=blank();mode='setup';step=0;error=tx('Could not read your profile. Reload before continuing.','Не удалось прочитать профиль. Перезагрузи приложение перед продолжением.');dialog.showModal();setInert(true);draw()}})()}
 function close(){revision++;dialog.close();setInert(false);preview(origin||profile);returnFocus?.focus?.({preventScroll:true});refresh()}
-async function finish(){if(busy)return;if(step===3)readAge();busy=true;error='';draw(false);try{
+async function finish(skipped=false){if(busy)return;if(step===3)readAge();busy=true;error='';draw(false);try{
  {
   for(const {tag,title}of goalItems()){if(mode!=='setup'&&draft.goalKeys?.includes(tag))continue;const id='np_'+draft.session+'_'+tag;let g=goals.find(g=>g.id===id)||await jget('g_'+id,null);if(!g){const deadline=new Date();deadline.setDate(deadline.getDate()+30);g={id,title,unit:'',from:null,to:null,created:Date.now(),made:Date.now(),deadline:iso(deadline),log:[],steps:[],sd:[],nd:0}}if(!goals.some(x=>x.id===id))goals.push(g);if(!await saveGoal(g)){if(!await st.get('g_'+id))goals=goals.filter(x=>x.id!==id);throw Error(tx('A goal could not be saved. Check connection and retry, or go back and remove it.','Не удалось сохранить цель. Проверь соединение и повтори или вернись и убери её.'))}}
  }
  const next=clean({...draft,done:true,goalKeys:[...new Set([...(draft.goalKeys||[]),...goalItems().map(g=>g.tag)])]});await queue;if(!await st.set(KEY,JSON.stringify(next)))throw Error(tx('Saving is pending. Check connection and retry.','Сохранение ожидает подтверждения. Проверь соединение и повтори.'));profile=next;origin=structuredClone(next);
- await st.set('theme',next.appearance.theme);await st.set('liquid_glass',next.appearance.glass?'on':'off');if(window.nuvioPlus?.can('themes_plus'))await st.set('ae_bg',JSON.stringify({...window.nuvioAdaptive?.config,on:next.appearance.live}));await st.del(DRAFT);renderGoals();renderProfile();renderHubGreeting();close();document.dispatchEvent(new Event('nuvio-personal-changed'));
+ await st.set('theme',next.appearance.theme);await st.set('liquid_glass',next.appearance.glass?'on':'off');if(window.nuvioPlus?.can('themes_plus'))await st.set('ae_bg',JSON.stringify({...window.nuvioAdaptive?.config,on:next.appearance.live}));await st.del(DRAFT);renderGoals();renderProfile();renderHubGreeting();if(mode==='setup'){window.nvFunnel?.mark(skipped?'onboard_skip':'onboard_done');window.nvFunnel?.stage(null)}close();document.dispatchEvent(new Event('nuvio-personal-changed'));
  }catch(e){error=e.message;draw(false)}finally{busy=false;if(dialog.open)draw(false)}}
 async function next(){if(busy)return;error='';if(mode==='settings')return finish();if(step===1){const name=q('obName').value.trim();if(!name){error=tx('Enter a name, or use Skip.','Введи имя или нажми «Пропустить».');draw(false);q('obName').focus();return}draft.name=name}if(step===3)readAge();if(mode==='edit'){mode='settings';draw();persist();return}if(step===8)return finish();if(!draft.session)draft.session=Date.now().toString(36);step++;persist();draw()}
 dialog.addEventListener('submit',e=>{e.preventDefault();next()});dialog.addEventListener('cancel',e=>{e.preventDefault();if(mode==='setup'){step=Math.max(0,step-1);persist();draw()}else close()});
@@ -9925,7 +9927,7 @@ dialog.addEventListener('keydown',e=>{if(e.target.id==='obCustom'&&e.key==='Ente
 function addCustom(){const field=q('obCustom'),value=field.value.trim();if(!value)return field.focus();if(picked()>=goalLimit()){error=tx('You have reached the available goal limit. Remove one to add another.','Достигнут доступный лимит целей. Убери одну, чтобы добавить другую.');draw(false);return}draft.customGoals.push(value.slice(0,80));error='';persist();draw(false);q('obCustom').focus({preventScroll:true})}
 dialog.addEventListener('click',async e=>{const b=e.target.closest('button,[data-ob-age]');if(!b||busy)return;const d=b.dataset;
  if(d.ob==='back'){if(mode==='settings')return close();if(mode==='edit')mode='settings';else step=Math.max(0,step-1);error='';persist();draw();return}
- if(d.ob==='skip'){if(mode!=='setup')return close();if(step===0){draft.ai=false;draft.goalPicks=[];draft.customGoals=[];return finish()}if(step===1)draft.name=blank().name;if(step===2){draft.gender='universal';draft.modules={cycle:false,care:false}}if(step===3)draft.age=null;if(step===4)draft.interests=[];if(step===5){draft.goalPicks=[];draft.customGoals=[]}if(step===7)draft.ai=false;if(step===8)return finish();step++;persist();draw();return}
+ if(d.ob==='skip'){if(mode!=='setup')return close();if(step===0){draft.ai=false;draft.goalPicks=[];draft.customGoals=[];return finish(true)}if(step===1)draft.name=blank().name;if(step===2){draft.gender='universal';draft.modules={cycle:false,care:false}}if(step===3)draft.age=null;if(step===4)draft.interests=[];if(step===5){draft.goalPicks=[];draft.customGoals=[]}if(step===7)draft.ai=false;if(step===8)return finish();step++;persist();draw();return}
  if(d.ob==='add-goal')return addCustom();if(d.obEdit){step=Number(d.obEdit);mode='edit';error='';draw();return}
  if(d.obGender){draft.gender=d.obGender;draft.modules={cycle:d.obGender==='female',care:d.obGender==='male'};persist();pulse();draw(false);return}
  if(d.obInterest){const i=draft.interests.indexOf(d.obInterest);i<0?draft.interests.push(d.obInterest):draft.interests.splice(i,1);b.setAttribute('aria-pressed',String(i<0));persist();pulse();return}
@@ -10120,4 +10122,142 @@ html[data-nv-effects=lite] #nvLive .ae-landscape:after{animation:none!important}
 html[data-nv-effects=lite] #nvMain :is(button,summary,[role=button]){transition:opacity 65ms linear!important}
 html[data-nv-effects=lite] #nvMain :is(button,summary,[role=button]):active:not(:disabled){opacity:.82}
 </style>
+<style id="nuvio-funnel-ui">
+.nv-analytics-choice{margin-block:14px;padding:12px 14px;border:1px solid var(--nv-rim,#59677b);border-radius:16px;line-height:1.45}
+.nv-analytics-choice label{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:650;cursor:pointer}
+.nv-analytics-choice input{width:20px;height:20px;flex:none;accent-color:var(--nv-blue,#6fabff)}
+.nv-analytics-choice p{margin:4px 0 0;font-size:.86rem;color:var(--nv-secondary,inherit)}
+.nv-analytics-choice p:empty{display:none}
+</style>
+<script id="nuvio-funnel-client">
+(function(){
+ if(!tg?.initData)return;
+ const langText=(ru,en)=>lang==='en'?en:ru, id=tg?.initDataUnsafe?.user?.id;
+ const denyKey='nv_analytics_pending_off:'+String(id||'local');
+ const get=()=>{try{return localStorage.getItem(denyKey)==='1'}catch{return false}};
+ const set=value=>{try{value?localStorage.setItem(denyKey,'1'):localStorage.removeItem(denyKey)}catch{}};
+ const session=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+ let enabled=false,ready=false,changing=false,error='',queue=[],n=0,timer=0,sending=false,retries=0,stage=null,opened=false;
+ async function req(payload){
+  const res=await fetch(API_URL+'/telemetry',{method:'POST',headers:{'Content-Type':'application/json','X-Init-Data':tg.initData},
+    body:JSON.stringify(payload),keepalive:true});
+  if(!res.ok)throw Error('telemetry');
+  return res.json();
+ }
+ function draw(){
+  for(const node of document.querySelectorAll('.nv-analytics-choice')){
+   node.querySelector('input').checked=enabled; node.querySelector('input').disabled=!ready||changing;
+   node.querySelector('b').textContent=langText('Делиться статистикой использования','Share usage analytics');
+   node.querySelector('.nv-analytics-note').textContent=langText(
+    'Добровольно. Записываем только открытые разделы, шаги знакомства и факт сохранения. Без текста и личных записей, до 30 дней. Данные видит админ под кодом.',
+    'Optional. We record screens, onboarding steps and whether an action was saved. No text or personal entries. Retained up to 30 days and shown to the admin under a code.');
+   node.querySelector('[role=status]').textContent=error;
+  }
+ }
+ function attach(container){
+  if(!container||container.querySelector('.nv-analytics-choice'))return;
+  const node=document.createElement('section');node.className='nv-analytics-choice';
+  node.innerHTML='<label><input type="checkbox"><b></b></label><p class="nv-analytics-note"></p><p role="status"></p>';
+  node.querySelector('input').addEventListener('change',e=>choose(e.target.checked));
+  container.append(node);draw();
+ }
+ function begin(){
+  if(!enabled)return;
+  if(!opened){opened=true;mark('app_open')}
+  if(stage!==null)mark('onboard_'+stage);
+ }
+ function mark(k,immediate=false){
+  if(!enabled||changing||n>=100)return;
+  if((/^onboard_[0-8]$/.test(k)||k==='app_background')&&queue.at(-1)?.k===k)return;
+  queue.push({n:++n,k});
+  if(immediate){clearTimeout(timer);flush()}
+  else if(!timer)timer=setTimeout(flush,350);
+ }
+ async function flush(){
+  clearTimeout(timer);timer=0;
+  if(!enabled||changing||sending||!queue.length)return;
+  sending=true;const batch=queue.splice(0,20);
+  try{
+   const r=await req({action:'record',session,events:batch});
+   retries=0;if(!r.enabled){enabled=false;queue=[];draw()}
+  }catch{if(enabled&&!changing&&retries++<2)queue.unshift(...batch)}
+  finally{sending=false;if(queue.length&&enabled&&!changing)timer=setTimeout(flush,retries?1200:350)}
+ }
+ async function choose(next){
+  if(!ready||changing)return;
+  changing=true;error='';
+  if(!next){set(true);enabled=false;queue=[];clearTimeout(timer);timer=0}
+  draw();
+  try{
+   const result=await req({action:'choice',enabled:next});
+   enabled=result.enabled===true;set(false);opened=false;
+  }catch{error=next?langText('Не удалось включить. Попробуй ещё раз.','Could not enable. Try again.'):
+    langText('На этом устройстве сбор выключен. Для удаления истории нужно восстановить связь.','Collection is off on this device. Reconnect to delete past usage.')}
+  finally{changing=false;draw();begin()}
+ }
+ window.nvFunnel={
+  mark,
+  stage(n){if(stage===n)return;stage=n;if(n!==null)mark('onboard_'+n)},
+  attach
+ };
+ const profile=document.getElementById('p');
+ if(profile){
+  const paintProfile=()=>attach(profile);
+  new MutationObserver(paintProfile).observe(profile,{childList:true});
+  paintProfile();
+ }
+ const onboarding=document.getElementById('nvOnboard');
+ if(onboarding){
+  const paintOnboarding=()=>{
+   const value=onboarding.dataset.nvFunnelStage;
+   if(!onboarding.open||!/^\d$/.test(value||'')){window.nvFunnel.stage(null);return}
+   window.nvFunnel.stage(Number(value));
+   if(value==='0')attach(onboarding.querySelector('.ob-scroll'));
+  };
+  new MutationObserver(paintOnboarding).observe(onboarding,{childList:true,attributes:true,attributeFilter:['open','data-nv-funnel-stage']});
+  paintOnboarding();
+ }
+ document.addEventListener('nuvio-language',draw);
+ document.addEventListener('click',async e=>{
+  const button=e.target.closest('[data-nv-funnel-report]');if(!button||button.disabled)return;
+  const section=button.closest('#nvFunnelAdmin'),out=section?.querySelector('[data-nv-funnel-result]');if(!out)return;
+  button.disabled=true;out.textContent=langText('Загрузка…','Loading…');
+  try{
+   const data=await req({action:'report'});
+   if(!out.isConnected)return;
+   out.replaceChildren();
+   const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
+   const list=add(out,'dl','');list.className='np-admin-usage';
+   for(const [label,count] of data.rows){const group=add(list,'div','');add(group,'dt',label);add(group,'dd',String(count))}
+   add(out,'p',langText('В воронке учитываются только участники, которые включили аналитику. Запуски бота считаются отдельно.',
+    'The funnel includes only people who opted in. Bot starts are counted separately.'));
+   if(data.steps?.length){
+    add(out,'h4',langText('Шаги знакомства','Onboarding steps'));
+    const steps=add(out,'dl','');steps.className='np-admin-usage';
+    for(const [label,count] of data.steps){const group=add(steps,'div','');add(group,'dt',label);add(group,'dd',String(count))}
+   }
+   add(out,'h4',langText('Последние шаги сессий','Last steps in recent sessions'));
+   if(!data.detail.length)add(out,'p',langText('Данных пока нет.','No data yet.'));
+   else{
+    const history=add(out,'ul','');history.className='np-audit';
+    for(const [code,step] of data.detail)add(history,'li',code+' · '+step);
+   }
+   add(out,'p',langText('Сворачивание не значит выход. При закрытии виден последний полученный шаг.',
+    'Backgrounding does not prove an exit. Only the last received step is shown.'));
+  }catch{if(out.isConnected)out.textContent=langText('Не удалось загрузить отчёт.','Could not load the report.')}
+  finally{button.disabled=false}
+ });
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){mark('app_background',true);return}
+  if(get()&&!changing&&ready)choose(false);
+ });
+ (async()=>{
+  try{
+   if(get()){await req({action:'choice',enabled:false});set(false)}
+   else{const pref=await req({action:'status'});enabled=!!pref.enabled}
+  }catch{error=langText('Настройка пока недоступна.','Analytics settings are unavailable.')}
+  finally{ready=true;draw();begin()}
+ })();
+})();
+</script>
 </body></html>
