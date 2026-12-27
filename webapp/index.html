@@ -13848,13 +13848,21 @@ function themeIcon(){
  const b=q('cityTheme');b.innerHTML=dark()?SUNI:MOONI;b.setAttribute('aria-label',dark()?tx('Light theme','Светлая тема'):tx('Dark theme','Тёмная тема'));
 }
 let today='',revision=0,focus=null;
+// Telegram storage notifications can trigger another refresh between touch-down
+// and click. Keep unchanged controls mounted so taps and focus survive it.
+const lastMarkup=new Map();
+function updateBlock(id,markup){
+ if(lastMarkup.get(id)===markup)return;
+ q(id).innerHTML=markup;
+ lastMarkup.set(id,markup);
+}
 function cards(g){
  focus=g;
  const progress=g?clamp(pct(g)||0,0,100):0;
  const main=g?(isNum(g)?E(curVal(g))+' <small>'+tx('of ','из ')+E(g.to)+' '+E(g.unit)+'</small>':progress+'%'):tx('Create','Создать');
  const goal='<button class="city-goal" data-city="focus"><span>'+E(g?.title||tx('My goal','Моя цель'))+I(g?'chevron-right':'plus')+'</span><b>'+main+'</b><span class="city-meter"><i style="width:'+progress+'%"></i></span></button>';
  const ml=wToday(),cups=clamp(Math.round(wGoal()/NW.cfg.cup),1,12),litres=(ml/1000).toLocaleString(loc(),{maximumFractionDigits:2});
- q('cityShorts').innerHTML=goal+'<div class="city-water"><button data-city="water-page"><span>'+tx('Water','Вода')+'</span><b>'+litres+tx(' L',' л')+'</b><span class="city-meter">'+Array.from({length:cups},(_,i)=>'<i style="opacity:'+(ml*cups/wGoal()>i?1:.2)+'"></i>').join('')+'</span></button><button data-city="water" aria-label="'+tx('Add ','Добавить ')+NW.cfg.cup+tx(' ml',' мл')+'">'+I('plus')+'</button></div>';
+ updateBlock('cityShorts',goal+'<div class="city-water"><button data-city="water-page"><span>'+tx('Water','Вода')+'</span><b>'+litres+tx(' L',' л')+'</b><span class="city-meter">'+Array.from({length:cups},(_,i)=>'<i style="opacity:'+(ml*cups/wGoal()>i?1:.2)+'"></i>').join('')+'</span></button><button data-city="water" aria-label="'+tx('Add ','Добавить ')+NW.cfg.cup+tx(' ml',' мл')+'">'+I('plus')+'</button></div>');
 }
 async function refresh(plan,d,g){
  const turn=++revision;today=d;
@@ -13870,14 +13878,15 @@ async function refresh(plan,d,g){
   const summary=tasks.length?tasks.filter(e=>e.done).length+tx(' of ',' из ')+tasks.length:'';
   q('cityProgress').textContent=summary;
   if(summary)q('nvPlanNote').textContent=summary+tx(' complete',' выполнено');
-  q('cityAgenda').innerHTML=events.slice(0,5).map(e=>{
+  const agenda=events.slice(0,5).map(e=>{
    const note=[e.endTime&&tx('Until ','До ')+e.endTime,e.note].filter(Boolean).join(' · ');
    const id=E(e.id),tag=e.done?' class="city-complete"':'';
    return '<div'+tag+'><button data-city="edit" data-id="'+id+'"><time>'+E(e.time||'—')+'</time><span>'+E(e.title)+(note?'<small>'+E(note)+'</small>':'')+'</span></button>'+
     (e.kind==='task'?'<button data-city="done" data-id="'+id+'" aria-pressed="'+!!e.done+'" aria-label="'+(e.done?tx('Reopen','Вернуть в план'):tx('Complete','Выполнить'))+' '+E(e.title)+'">'+(e.done?I('check'):'<i></i>')+'</button>':'<button data-city="edit" data-id="'+id+'" aria-label="'+tx('Edit','Изменить')+'">'+I('chevron-right')+'</button>')+'</div>';
   }).join('')+(events.length>5?'<button data-city="plan">'+tx('View all','Весь план')+' ('+events.length+')</button>':!events.length?'<button data-city="new">'+I('plus')+tx('Add your first task today','Добавить дело на сегодня')+'</button>':'');
+  updateBlock('cityAgenda',agenda);
   cards(g);
- }catch(e){if(turn===revision){q('cityAgenda').innerHTML='<button data-city="plan">'+tx('Open planner','Открыть план')+'</button>';q('cityProgress').textContent=''}}
+ }catch(e){if(turn===revision){updateBlock('cityAgenda','<button data-city="plan">'+tx('Open planner','Открыть план')+'</button>');q('cityProgress').textContent=''}}
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-city]');if(!b||b.disabled)return;
